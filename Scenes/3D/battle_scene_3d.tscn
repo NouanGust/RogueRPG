@@ -170,15 +170,7 @@ alpha_cut = 1
 
 [node name="UILayer" parent="." unique_id=760799296 instance=ExtResource("3_sakwf")]
 
-[node name="StatusBadges" parent="UILayer/BattleUI/MarginContainer/VBoxContainer/Actions/HBoxContainer/StatusSection" index="0"]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 8
-
-[node name="LootPanel" parent="UILayer/BattleUI" parent_id_path=PackedInt32Array(760799296, 2146490657) index="3" unique_id=1826055585]
-visible = true
-
-[node name="LevelUpPanel" parent="UILayer/BattleUI" parent_id_path=PackedInt32Array(760799296, 2146490657) index="4" unique_id=131000923 instance=ExtResource("22_levelup")]
+[node name="LevelUpPanel" parent="UILayer/BattleUI" parent_id_path=PackedInt32Array(760799296, 2146490657) unique_id=131000923 instance=ExtResource("22_levelup")]
 
 [node name="DiceRoller" type="Node" parent="." unique_id=1341412926]
 script = ExtResource("21_e6731")
@@ -911,4 +903,3 @@ texture = ExtResource("32_fern")
 
 [editable path="PlayerActor3D"]
 [editable path="UILayer"]
-[editable path="UILayer/BattleUI/LootPanel"]

@@ -160,6 +160,8 @@ func _spawn_enemy_for_level(level: int) -> void:
 	var enemy_data: EnemyData = active_pool.pick_random()
 	var rolled_value := (level - 1) * 2 + (2 if enemy_data.is_elite else 0)
 	enemy_node.setup(enemy_data, rolled_value)
+	if ui.has_method("set_enemy_info"):
+		ui.set_enemy_info(enemy_data.display_name, level, enemy_data.is_elite)
 	var enemy_scale := 1.14 if enemy_data.is_elite else 1.0
 	enemy_node.scale = Vector3.ONE * enemy_scale
 	if enemy_data.is_elite:
@@ -736,6 +738,9 @@ func _on_enemy_died() -> void:
 	GameState.add_xp(reward)
 	var coins_dropped := Progression.coin_reward(current_level) + (enemy_node.enemy_data.elite_coin_bonus if defeated_elite else 0)
 	SaveManager.profile_data.coins += coins_dropped
+	if ui.has_method("show_coin_drop"):
+		var coin_screen_pos: Vector2 = main_camera.unproject_position(enemy_anchor.global_position) if main_camera != null else Vector2(640.0, 320.0)
+		ui.show_coin_drop(coins_dropped, coin_screen_pos)
 	GameState.encounters_won += 1
 	if defeated_elite:
 		rounds_since_last_elite = 0
@@ -784,7 +789,8 @@ func _on_enemy_died() -> void:
 			AudioManager.play_ui_choose()
 			var new_limit := SaveManager.get_backpack_limit()
 			if ui.has_method("show_backpack_drop_toast"):
-				ui.show_backpack_drop_toast(new_limit)
+				var drop_screen_pos: Vector2 = main_camera.unproject_position(enemy_anchor.global_position) if main_camera != null else Vector2.ZERO
+				ui.show_backpack_drop_toast(new_limit, drop_screen_pos)
 			ui.log_heal("Drop raro! Você encontrou +1 espaço de mochila (capacidade: %d)." % new_limit)
 	var loot_chance := 0.85 if defeated_elite else 0.4
 	if randf() <= loot_chance and not loot_pool.is_empty():
@@ -813,7 +819,10 @@ func _on_loot_decision(decision: String, item: ItemData) -> void:
 				ui.show_loot_screen(item)
 				return
 		"stash": SaveManager.add_to_stash(item)
-		"sell": SaveManager.add_coins(maxi(1, int(item.cost / 2)))
+		"sell":
+			SaveManager.add_coins(maxi(1, int(item.cost / 2)))
+			if ui.has_method("update_coin_counter"):
+				ui.update_coin_counter(true)
 		_: return
 	pending_loot = null
 	ui.inventory_panel.refresh_items()

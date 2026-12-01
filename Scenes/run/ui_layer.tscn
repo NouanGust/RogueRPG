@@ -12,6 +12,7 @@
 [ext_resource type="StyleBox" uid="uid://chx4w0kb4pgjc" path="res://Assets/Themes/confirm_button_hover.tres" id="10_confirm_hover"]
 [ext_resource type="StyleBox" uid="uid://ct4x5o58daw7h" path="res://Assets/Themes/quit_button.tres" id="11_quit"]
 [ext_resource type="StyleBox" uid="uid://dtcbonbkcydbn" path="res://Assets/Themes/quit_button_hover.tres" id="12_quit_hover"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/Amarante-Regular.ttf" id="13_amarante"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_4ro08"]
 content_margin_left = 20.0
@@ -27,30 +28,30 @@ texture_margin_bottom = 12.0
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ehi7y"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
-bg_color = Color(0.09, 0.1, 0.14, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.75, 0.65, 0.42, 0.9)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+bg_color = Color(0.14, 0.18, 0.25, 0.58)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.22)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_enemy_fill"]
-bg_color = Color(0.82, 0.2, 0.24, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+bg_color = Color(0.68, 0.16, 0.26, 0.9)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_player_fill"]
-bg_color = Color(0.22, 0.72, 0.36, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+bg_color = Color(0.32, 0.62, 0.34, 0.9)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lk1r3"]
 content_margin_left = 20.0
@@ -105,7 +106,8 @@ theme_override_constants/separation = 6
 
 [node name="TitleLabel" type="Label" parent="BattleUI/MarginContainer/VBoxContainer/PanelContainer/TopHeader" unique_id=499217304]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_fonts/font = ExtResource("13_amarante")
+theme_override_font_sizes/font_size = 24
 text = "Rogue RPG"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -130,14 +132,14 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="EnemyPanel" type="PanelContainer" parent="BattleUI/MarginContainer/VBoxContainer" unique_id=1423311679]
-custom_minimum_size = Vector2(210, 26)
+custom_minimum_size = Vector2(180, 22)
 layout_mode = 2
 size_flags_horizontal = 6
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("StyleBoxEmpty_ehi7y")
 
 [node name="EnemyHPBar" type="ProgressBar" parent="BattleUI/MarginContainer/VBoxContainer/EnemyPanel" unique_id=196398989]
-custom_minimum_size = Vector2(210, 26)
+custom_minimum_size = Vector2(180, 22)
 layout_mode = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_enemy_fill")
@@ -239,7 +241,7 @@ size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxEmpty_qxt0f")
 
 [node name="ProgressBar" type="ProgressBar" parent="BattleUI/MarginContainer/VBoxContainer/Actions/HBoxContainer/PanelContainer" unique_id=238705539]
-custom_minimum_size = Vector2(210, 26)
+custom_minimum_size = Vector2(180, 22)
 layout_mode = 2
 size_flags_vertical = 8
 theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")

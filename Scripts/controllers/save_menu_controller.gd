@@ -19,6 +19,30 @@ func _ready() -> void:
 	delete_button.pressed.connect(_on_delete_pressed)
 	profile_list.item_selected.connect(_on_profile_selected)
 	profile_list.item_activated.connect(func(_index: int): _on_load_pressed())
+	new_profile_input.virtual_keyboard_enabled = true
+	new_profile_input.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_DEFAULT
+	new_profile_input.gui_input.connect(_on_name_input_gui_input)
+
+
+func _on_name_input_gui_input(event: InputEvent) -> void:
+	if not DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+		return
+	var is_tap_release: bool = (
+		(event is InputEventScreenTouch and not (event as InputEventScreenTouch).pressed)
+		or (event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and not (event as InputEventMouseButton).pressed)
+	)
+	if is_tap_release:
+		if not new_profile_input.has_focus():
+			new_profile_input.grab_focus()
+		var caret := new_profile_input.caret_column
+		DisplayServer.virtual_keyboard_show(
+			new_profile_input.text,
+			Rect2(),
+			DisplayServer.KEYBOARD_TYPE_DEFAULT,
+			new_profile_input.max_length,
+			caret,
+			caret
+		)
 	
 
 func _refresh_profile_list() -> void:

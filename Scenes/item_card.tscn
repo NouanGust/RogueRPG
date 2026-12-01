@@ -3,6 +3,7 @@
 [ext_resource type="StyleBox" uid="uid://b5lmuvviual4" path="res://Assets/Themes/confirm_button.tres" id="2_confirm"]
 [ext_resource type="StyleBox" uid="uid://chx4w0kb4pgjc" path="res://Assets/Themes/confirm_button_hover.tres" id="3_confirm_hover"]
 [ext_resource type="StyleBox" uid="uid://deqy0stw5v850" path="res://Assets/Themes/confirm_button_disable.tres" id="4_confirm_dis"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/Amarante-Regular.ttf" id="5_amarante"]
 
 [node name="ItemCard" type="PanelContainer"]
 custom_minimum_size = Vector2(0, 108)
@@ -28,7 +29,8 @@ theme_override_constants/separation = 6
 [node name="NameLabel" type="Label" parent="Row/Info"]
 layout_mode = 2
 text = "Poção"
-theme_override_font_sizes/font_size = 17
+theme_override_fonts/font = ExtResource("5_amarante")
+theme_override_font_sizes/font_size = 18
 autowrap_mode = 2
 
 [node name="DescLabel" type="Label" parent="Row/Info"]

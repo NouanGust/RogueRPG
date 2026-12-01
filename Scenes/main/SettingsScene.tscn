@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://vb01rocv2w8o"]
 [ext_resource type="Script" path="res://settings_scene.gd" id="1"]
 [ext_resource type="Theme" path="res://Scenes/ui/adventure_theme.tres" id="2"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/Amarante-Regular.ttf" id="3_amarante"]
 
 [node name="Settings" type="Control"]
 layout_mode = 1
@@ -42,6 +43,7 @@ theme_override_colors/font_color = Color(0.82, 0.65, 0.38, 1)
 [node name="Title" type="Label" parent="Panel/VBox"]
 layout_mode = 2
 text = "Configurações"
+theme_override_fonts/font = ExtResource("3_amarante")
 theme_override_font_sizes/font_size = 32
 
 [node name="Subtitle" type="Label" parent="Panel/VBox"]

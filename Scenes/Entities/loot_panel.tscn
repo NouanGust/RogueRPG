@@ -8,6 +8,7 @@
 [ext_resource type="StyleBox" uid="uid://chx4w0kb4pgjc" path="res://Assets/Themes/confirm_button_hover.tres" id="5_confirm_hover"]
 [ext_resource type="StyleBox" uid="uid://ct4x5o58daw7h" path="res://Assets/Themes/quit_button.tres" id="6_quit"]
 [ext_resource type="StyleBox" uid="uid://dtcbonbkcydbn" path="res://Assets/Themes/quit_button_hover.tres" id="7_quit_hover"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/Amarante-Regular.ttf" id="8_amarante"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_p2kyt"]
 texture = ExtResource("1_prng2")
@@ -24,6 +25,7 @@ shader_parameter/shine_width = 0.1210000057475
 shader_parameter/shine_angle = 37.622001787045
 
 [node name="LootPanel" type="PanelContainer" unique_id=1826055585]
+visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -55,7 +57,8 @@ stretch_mode = 5
 
 [node name="Label" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1346469769]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_fonts/font = ExtResource("8_amarante")
+theme_override_font_sizes/font_size = 22
 text = "O Inimigo dropou: Poção"
 horizontal_alignment = 1
 vertical_alignment = 1

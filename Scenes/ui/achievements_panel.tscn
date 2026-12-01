@@ -4,6 +4,7 @@
 [ext_resource type="Theme" uid="uid://dog2thwrjj5pg" path="res://Scenes/ui/adventure_theme.tres" id="2_theme"]
 [ext_resource type="StyleBox" uid="uid://ct4x5o58daw7h" path="res://Assets/Themes/quit_button.tres" id="3_quit"]
 [ext_resource type="StyleBox" uid="uid://dtcbonbkcydbn" path="res://Assets/Themes/quit_button_hover.tres" id="4_quit_hover"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/Amarante-Regular.ttf" id="5_amarante"]
 
 [node name="AchievementsPanel" type="Control"]
 layout_mode = 3
@@ -49,7 +50,8 @@ theme_override_constants/separation = 12
 
 [node name="TitleLabel" type="Label" parent="CenterContainer/Panel/MarginContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_fonts/font = ExtResource("5_amarante")
+theme_override_font_sizes/font_size = 26
 text = "CONQUISTAS (0 / 5)"
 horizontal_alignment = 1
 

@@ -47,6 +47,8 @@
 [ext_resource type="Texture2D" uid="uid://dh2scpx25ju8w" path="res://Assets/2D/bushes/bush24.png" id="40_bush2"]
 [ext_resource type="Shader" uid="uid://dyfwn58tfv0dk" path="res://Assets/Shadders/foliage_sway.gdshader" id="41_sway"]
 [ext_resource type="Theme" uid="uid://dog2thwrjj5pg" path="res://Scenes/ui/adventure_theme.tres" id="42_theme"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/FrederickatheGreat-Regular.ttf" id="43_fredericka"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/Amarante-Regular.ttf" id="44_amarante"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_y0unm"]
 panorama = ExtResource("3_nnteq")
@@ -190,6 +192,7 @@ alignment = 1
 
 [node name="TitleLabel" type="Label" parent="UILayer/TitleMenuUI/MarginContainer/VBoxContainer" unique_id=2045825344]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("43_fredericka")
 theme_override_font_sizes/font_size = 120
 text = "ROGUE RPG"
 horizontal_alignment = 1
@@ -308,6 +311,7 @@ alignment = 1
 
 [node name="TitleLabel" type="Label" parent="UILayer/CreationUI/BackgroundPanel/MarginContainer/VBoxContainer" unique_id=315897409]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("44_amarante")
 theme_override_font_sizes/font_size = 32
 text = "ESCOLHA SUA CLASSE"
 horizontal_alignment = 1
@@ -392,6 +396,7 @@ layout_mode = 2
 
 [node name="TitleLabel" type="Label" parent="UILayer/AtrributesScene/MarginContainer/VBoxContainer" unique_id=2053740497]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("44_amarante")
 theme_override_font_sizes/font_size = 44
 text = "ROLAGEM DE ATRIBUTOS"
 horizontal_alignment = 1
@@ -413,6 +418,7 @@ layout_mode = 2
 
 [node name="SelectedClassLabel" type="Label" parent="UILayer/AtrributesScene/MarginContainer/VBoxContainer/ClassInfoPanel/ClassInfoMargin/ClassInfoVBox" unique_id=1793624356]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("44_amarante")
 theme_override_font_sizes/font_size = 24
 text = "CLASSES"
 horizontal_alignment = 1
@@ -651,6 +657,7 @@ custom_minimum_size = Vector2(80, 20)
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
+theme_override_fonts/font = ExtResource("44_amarante")
 theme_override_font_sizes/font_size = 24
 text = "Perfil"
 horizontal_alignment = 1
@@ -751,6 +758,7 @@ theme_override_constants/separation = 16
 
 [node name="Title" type="Label" parent="UILayer/SaveUI/Panel/Margin/VBox" unique_id=1263704562]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("44_amarante")
 theme_override_font_sizes/font_size = 30
 text = "PERFIS DE AVENTURA"
 horizontal_alignment = 1

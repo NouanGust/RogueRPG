@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://br4nmej8jgch1" path="res://Assets/UI/panel-border-003.png" id="3_border"]
 [ext_resource type="StyleBox" uid="uid://jwjs7u0sndse" path="res://Assets/Themes/chose_button.tres" id="4_chose"]
 [ext_resource type="StyleBox" uid="uid://b4mai6yv25014" path="res://Assets/Themes/chose_button_hover.tres" id="5_chose_hover"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/Amarante-Regular.ttf" id="6_amarante"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_i4ldi"]
 texture = ExtResource("3_border")
@@ -32,6 +33,7 @@ theme_override_constants/separation = 10
 
 [node name="NameLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=96469448]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("6_amarante")
 theme_override_font_sizes/font_size = 22
 text = "NOME DA CLASSE"
 horizontal_alignment = 1

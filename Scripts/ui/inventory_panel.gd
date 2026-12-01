@@ -1,6 +1,8 @@
 class_name InventoryPanel
 extends PanelContainer
 
+const FONT_ITEM_NAME: FontFile = preload("res://Assets/Fonts/Amarante-Regular.ttf")
+
 signal item_selected(item: ItemData)
 
 @onready var title_label: Label = $Panel/MarginContainer/VBoxContainer/Label
@@ -57,7 +59,8 @@ func refresh_items() -> void:
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.add_theme_constant_override("icon_max_width", 28)
-		btn.add_theme_font_size_override("font_size", 16)
+		btn.add_theme_font_override("font", FONT_ITEM_NAME)
+		btn.add_theme_font_size_override("font_size", 17)
 		btn.tooltip_text = "%s\n%s" % [item.item_name, item.description]
 		btn.pressed.connect(_on_item_button_pressed.bind(item))
 		item_grid.add_child(btn)

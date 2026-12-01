@@ -2,7 +2,7 @@ extends Node
 
 signal input_mode_changed(is_keyboard: bool)
 
-const KEY_SHEET: Texture2D = preload("res://Assets/2D/SimpleUI_Keyboard_thin_v2/SimpleUI_Keyboard_Thin_Unclicked.png")
+const KEY_SHEET: Texture2D = preload("res://Assets/2D/SimpleUI_Keyboard_Thin_v2/SimpleUI_Keyboard_Thin_Unclicked.png")
 const ADVENTURE_THEME: Theme = preload("res://Scenes/ui/adventure_theme.tres")
 const CELL_SIZE := 18
 

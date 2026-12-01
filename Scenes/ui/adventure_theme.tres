@@ -4,6 +4,7 @@
 [ext_resource type="StyleBox" uid="uid://jwjs7u0sndse" path="res://Assets/Themes/chose_button.tres" id="2_btn_norm"]
 [ext_resource type="StyleBox" uid="uid://b4mai6yv25014" path="res://Assets/Themes/chose_button_hover.tres" id="3_btn_hover"]
 [ext_resource type="StyleBox" uid="uid://deqy0stw5v850" path="res://Assets/Themes/confirm_button_disable.tres" id="4_btn_dis"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/GlassAntiqua-Regular.ttf" id="5_glass"]
 
 [sub_resource type="StyleBoxFlat" id="Focus"]
 bg_color = Color(1, 0.92, 0.55, 0.14)
@@ -57,7 +58,8 @@ region_rect = Rect2(0, 0, 96, 96)
 modulate_color = Color(1.08, 1.08, 1.12, 0.98)
 
 [resource]
-default_font_size = 16
+default_font = ExtResource("5_glass")
+default_font_size = 18
 Button/colors/font_color = Color(0.96, 0.95, 0.91, 1)
 Button/colors/font_disabled_color = Color(0.65, 0.68, 0.7, 1)
 Button/styles/disabled = ExtResource("4_btn_dis")

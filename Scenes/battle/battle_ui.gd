@@ -14,6 +14,8 @@ const STYLE_CHOSE: StyleBox = preload("res://Assets/Themes/chose_button.tres")
 const STYLE_CHOSE_HOVER: StyleBox = preload("res://Assets/Themes/chose_button_hover.tres")
 const STYLE_QUIT: StyleBox = preload("res://Assets/Themes/quit_button.tres")
 const STYLE_QUIT_HOVER: StyleBox = preload("res://Assets/Themes/quit_button_hover.tres")
+const COIN_ICON: Texture2D = preload("res://Assets/Images/UI/coin_pouch.png")
+const FONT_SUBTITLE: FontFile = preload("res://Assets/Fonts/Amarante-Regular.ttf")
 
 @onready var title_label: Label = $MarginContainer/VBoxContainer/PanelContainer/TopHeader/TitleLabel
 @onready var expedition_dots: HBoxContainer = $MarginContainer/VBoxContainer/PanelContainer/TopHeader/ExpeditionRow/ExpeditionDots
@@ -47,7 +49,11 @@ const STYLE_QUIT_HOVER: StyleBox = preload("res://Assets/Themes/quit_button_hove
 var controller
 var current_loot: ItemData
 var camp_back_button: Button
+var progress_box: VBoxContainer
 var progress_label: Label
+var xp_bar: ProgressBar
+var coin_counter_label: Label
+var enemy_info_label: Label
 var moves_container: HBoxContainer
 var moves_grid: GridContainer
 var move_buttons: Array[Button] = []
@@ -57,7 +63,7 @@ var _elite_intro_overlay: Control = null
 func _ready() -> void:
 	camp_back_button = Button.new()
 	camp_back_button.text = "Voltar ao acampamento"
-	camp_back_button.position = Vector2(24, 76)
+	camp_back_button.position = Vector2(24, 58)
 	camp_back_button.custom_minimum_size = Vector2(210, 40)
 	camp_back_button.theme = preload("res://Scenes/ui/adventure_theme.tres")
 	camp_back_button.add_theme_stylebox_override("normal", STYLE_QUIT)
@@ -69,12 +75,13 @@ func _ready() -> void:
 		if controller.phase == controller.Phase.CAMP:
 			controller._finish_expedition()
 			controller.player_escape())
-	progress_label = Label.new()
-	progress_label.position = Vector2(24, 22)
-	progress_label.theme = preload("res://Scenes/ui/adventure_theme.tres")
-	add_child(progress_label)
+
+	_build_player_progress_hud()
+	_build_enemy_info_label()
 	GameState.xp_changed.connect(func(_xp: int): _update_progress())
-	_update_progress()
+	GameState.level_changed.connect(func(_lvl: int): _update_progress())
+	_update_progress(false)
+	update_coin_counter(false)
 	_build_moves_menu()
 	attack_button.pressed.connect(_on_attack_button_pressed)
 	item_button.pressed.connect(_on_item_button_pressed)
@@ -159,10 +166,12 @@ func _populate_status_panel(panel: VBoxContainer, owner_title: String, buff: Dic
 
 	var header := Label.new()
 	header.text = owner_title
-	header.add_theme_font_size_override("font_size", 11)
-	header.add_theme_color_override("font_color", Color(0.92, 0.86, 0.68, 0.92))
+	header.theme = preload("res://Scenes/ui/adventure_theme.tres")
+	header.add_theme_font_override("font", FONT_SUBTITLE)
+	header.add_theme_font_size_override("font_size", 13)
+	header.add_theme_color_override("font_color", Color(0.96, 0.94, 0.88, 0.95))
 	header.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08, 1.0))
-	header.add_theme_constant_override("outline_size", 3)
+	header.add_theme_constant_override("outline_size", 4)
 	if panel == enemy_status_panel:
 		header.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	panel.add_child(header)
@@ -188,34 +197,39 @@ func _make_status_badge(buff: Dictionary) -> PanelContainer:
 	var sign_str := "+" if amount > 0 else ""
 
 	var badge := PanelContainer.new()
+	badge.theme = preload("res://Scenes/ui/adventure_theme.tres")
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
 	style.content_margin_left = 10.0
-	style.content_margin_top = 6.0
+	style.content_margin_top = 5.0
 	style.content_margin_right = 10.0
-	style.content_margin_bottom = 6.0
+	style.content_margin_bottom = 5.0
 	style.corner_radius_top_left = 8
 	style.corner_radius_top_right = 8
 	style.corner_radius_bottom_right = 8
 	style.corner_radius_bottom_left = 8
-	style.border_width_left = 2
-	style.border_width_top = 2
-	style.border_width_right = 2
-	style.border_width_bottom = 2
+	style.border_width_left = 1
+	style.border_width_top = 1
+	style.border_width_right = 1
+	style.border_width_bottom = 1
 
 	var stat_color := _color_for_stat(stat_key)
 	if is_debuff:
-		style.bg_color = Color(stat_color.r * 0.16, stat_color.g * 0.16, stat_color.b * 0.16, 0.94)
-		style.border_color = stat_color.darkened(0.12)
+		style.bg_color = Color(0.32, 0.09, 0.14, 0.58)
+		style.border_color = Color(stat_color.r, stat_color.g, stat_color.b, 0.45)
 	else:
-		style.bg_color = Color(stat_color.r * 0.28, stat_color.g * 0.28, stat_color.b * 0.28, 0.92)
-		style.border_color = stat_color
+		style.bg_color = Color(0.14, 0.18, 0.25, 0.58)
+		style.border_color = Color(stat_color.r, stat_color.g, stat_color.b, 0.55)
 
 	badge.add_theme_stylebox_override("panel", style)
 	var lbl := Label.new()
+	lbl.theme = preload("res://Scenes/ui/adventure_theme.tres")
 	var tag := "DEBUFF" if is_debuff else "BUFF"
-	lbl.text = "[%s] %s %s%d (%dt)" % [tag, stat_pt, sign_str, amount, turns]
-	lbl.add_theme_font_size_override("font_size", 13)
+	lbl.text = "%s: %s %s%d (%dt)" % [tag, stat_pt, sign_str, amount, turns]
+	lbl.add_theme_font_size_override("font_size", 14)
+	lbl.add_theme_color_override("font_color", Color(0.97, 0.95, 0.9, 1.0))
+	lbl.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08, 1.0))
+	lbl.add_theme_constant_override("outline_size", 3)
 	badge.add_child(lbl)
 	return badge
 
@@ -541,17 +555,54 @@ func set_turn_text(text: String) -> void:
 	title_label.text = text
 
 func set_player_bar_position(screen_pos: Vector2) -> void:
-	# Centraliza horizontalmente e posiciona um pouco acima
-	player_hp_bar.global_position = screen_pos - Vector2(player_hp_bar.size.x * 0.5, player_hp_bar.size.y)
+	var bar_size: Vector2 = player_hp_bar.size
+	var bar_pos := Vector2(screen_pos.x - bar_size.x * 0.5, screen_pos.y - bar_size.y + 18.0)
+	player_hp_bar.global_position = bar_pos
+	if progress_label != null:
+		var lbl_size: Vector2 = progress_label.get_combined_minimum_size()
+		progress_label.global_position = Vector2(
+			screen_pos.x - lbl_size.x * 0.5,
+			bar_pos.y - lbl_size.y - 3.0
+		)
+	if xp_bar != null:
+		xp_bar.size.x = bar_size.x
+		xp_bar.global_position = Vector2(
+			bar_pos.x,
+			bar_pos.y + bar_size.y + 3.0
+		)
 
 func set_player_bar_visible(is_visible: bool) -> void:
 	player_hp_bar.visible = is_visible
+	if progress_label != null:
+		progress_label.visible = is_visible
+	if xp_bar != null:
+		xp_bar.visible = is_visible
 
 func set_enemy_bar_position(screen_pos: Vector2) -> void:
-	enemy_hp_bar.global_position = screen_pos - Vector2(enemy_hp_bar.size.x * 0.5, enemy_hp_bar.size.y)
+	var bar_size: Vector2 = enemy_hp_bar.size
+	var bar_pos := Vector2(screen_pos.x - bar_size.x * 0.5, screen_pos.y - bar_size.y + 18.0)
+	enemy_hp_bar.global_position = bar_pos
+	if enemy_info_label != null:
+		var lbl_size: Vector2 = enemy_info_label.get_combined_minimum_size()
+		enemy_info_label.global_position = Vector2(
+			screen_pos.x - lbl_size.x * 0.5,
+			bar_pos.y - lbl_size.y - 3.0
+		)
 
 func set_enemy_bar_visible(is_visible: bool) -> void:
 	enemy_hp_bar.visible = is_visible
+	if enemy_info_label != null:
+		enemy_info_label.visible = is_visible
+
+func set_enemy_info(enemy_name: String, enemy_level: int, is_elite: bool = false) -> void:
+	if enemy_info_label == null:
+		return
+	var prefix: String = "ELITE " if is_elite else ""
+	enemy_info_label.text = "%s%s - Nv. %d" % [prefix, enemy_name, maxi(1, enemy_level)]
+	if is_elite:
+		enemy_info_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.36, 1.0))
+	else:
+		enemy_info_label.add_theme_color_override("font_color", Color(0.97, 0.95, 0.9, 1.0))
 
 func show_level_up(growth: Dictionary) -> void:
 	loot_panel.hide()
@@ -655,8 +706,166 @@ func show_learn_attack(new_attack: AttackData, current_attacks: Array[AttackData
 	overlay.queue_free()
 	return chosen
 
-func _update_progress() -> void:
-	progress_label.text = "Nível %d - XP %d / %d" % [GameState.current_level, GameState.current_xp, GameState.get_xp_required()]
+func _build_player_progress_hud() -> void:
+	var insert_idx: int = inventory_panel.get_index() if inventory_panel != null else get_child_count()
+
+	progress_box = VBoxContainer.new()
+	progress_box.position = Vector2(24, 22)
+	progress_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	progress_box.theme = preload("res://Scenes/ui/adventure_theme.tres")
+	add_child(progress_box)
+	move_child(progress_box, insert_idx)
+
+	var coin_row := HBoxContainer.new()
+	coin_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	coin_row.add_theme_constant_override("separation", 6)
+	progress_box.add_child(coin_row)
+
+	var coin_tex := TextureRect.new()
+	coin_tex.texture = COIN_ICON
+	coin_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	coin_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	coin_tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	coin_tex.custom_minimum_size = Vector2(20, 20)
+	coin_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	coin_row.add_child(coin_tex)
+
+	coin_counter_label = Label.new()
+	coin_counter_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	coin_counter_label.add_theme_font_size_override("font_size", 15)
+	coin_counter_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.38, 1.0))
+	coin_counter_label.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08, 1.0))
+	coin_counter_label.add_theme_constant_override("outline_size", 4)
+	coin_row.add_child(coin_counter_label)
+
+	progress_label = Label.new()
+	progress_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	progress_label.theme = preload("res://Scenes/ui/adventure_theme.tres")
+	progress_label.add_theme_font_override("font", FONT_SUBTITLE)
+	progress_label.add_theme_font_size_override("font_size", 14)
+	progress_label.add_theme_color_override("font_color", Color(0.97, 0.95, 0.9, 1.0))
+	progress_label.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08, 1.0))
+	progress_label.add_theme_constant_override("outline_size", 4)
+	progress_label.visible = false
+	add_child(progress_label)
+	move_child(progress_label, inventory_panel.get_index())
+
+	xp_bar = ProgressBar.new()
+	xp_bar.custom_minimum_size = Vector2(180, 8)
+	xp_bar.size = Vector2(180, 8)
+	xp_bar.show_percentage = false
+	xp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var xp_bg := StyleBoxFlat.new()
+	xp_bg.bg_color = Color(0.14, 0.18, 0.25, 0.58)
+	xp_bg.border_width_left = 1
+	xp_bg.border_width_top = 1
+	xp_bg.border_width_right = 1
+	xp_bg.border_width_bottom = 1
+	xp_bg.border_color = Color(1.0, 1.0, 1.0, 0.22)
+	xp_bg.corner_radius_top_left = 4
+	xp_bg.corner_radius_top_right = 4
+	xp_bg.corner_radius_bottom_right = 4
+	xp_bg.corner_radius_bottom_left = 4
+	var xp_fill := StyleBoxFlat.new()
+	xp_fill.bg_color = Color(0.24, 0.58, 0.78, 0.9)
+	xp_fill.corner_radius_top_left = 3
+	xp_fill.corner_radius_top_right = 3
+	xp_fill.corner_radius_bottom_right = 3
+	xp_fill.corner_radius_bottom_left = 3
+	xp_bar.add_theme_stylebox_override("background", xp_bg)
+	xp_bar.add_theme_stylebox_override("fill", xp_fill)
+	xp_bar.visible = false
+	add_child(xp_bar)
+	move_child(xp_bar, inventory_panel.get_index())
+
+func _build_enemy_info_label() -> void:
+	enemy_info_label = Label.new()
+	enemy_info_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	enemy_info_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	enemy_info_label.theme = preload("res://Scenes/ui/adventure_theme.tres")
+	enemy_info_label.add_theme_font_override("font", FONT_SUBTITLE)
+	enemy_info_label.add_theme_font_size_override("font_size", 14)
+	enemy_info_label.add_theme_color_override("font_color", Color(0.97, 0.95, 0.9, 1.0))
+	enemy_info_label.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08, 1.0))
+	enemy_info_label.add_theme_constant_override("outline_size", 4)
+	enemy_info_label.visible = false
+	add_child(enemy_info_label)
+	if inventory_panel != null:
+		move_child(enemy_info_label, inventory_panel.get_index())
+
+func _update_progress(animate: bool = true) -> void:
+	var req_xp: int = maxi(1, GameState.get_xp_required())
+	progress_label.text = "Nv. %d  |  XP %d/%d" % [GameState.current_level, GameState.current_xp, req_xp]
+	if xp_bar != null:
+		xp_bar.max_value = req_xp
+		if animate and is_inside_tree():
+			var tw: Tween = create_tween()
+			tw.tween_property(xp_bar, "value", float(GameState.current_xp), 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		else:
+			xp_bar.value = float(GameState.current_xp)
+
+func update_coin_counter(pulse: bool = true) -> void:
+	if coin_counter_label == null:
+		return
+	var total_coins: int = SaveManager.get_coins() if SaveManager != null else 0
+	coin_counter_label.text = "%d moedas" % total_coins
+	if pulse and is_inside_tree():
+		coin_counter_label.pivot_offset = coin_counter_label.size * 0.5
+		coin_counter_label.scale = Vector2(1.25, 1.25)
+		var tw: Tween = create_tween()
+		tw.tween_property(coin_counter_label, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func show_coin_drop(amount: int, screen_pos: Vector2) -> void:
+	if amount <= 0:
+		return
+	update_coin_counter(true)
+	_spawn_floating_drop(COIN_ICON, "+%d" % amount, Color(1.0, 0.9, 0.45, 1.0), screen_pos)
+
+func _spawn_floating_drop(icon_tex: Texture2D, value_text: String, text_color: Color, screen_pos: Vector2) -> void:
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.z_index = 40
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 6)
+
+	var icon := TextureRect.new()
+	icon.texture = icon_tex
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.custom_minimum_size = Vector2(28, 28)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(icon)
+
+	var lbl := Label.new()
+	lbl.text = value_text
+	lbl.theme = preload("res://Scenes/ui/adventure_theme.tres")
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.add_theme_font_size_override("font_size", 20)
+	lbl.add_theme_color_override("font_color", text_color)
+	lbl.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08, 1.0))
+	lbl.add_theme_constant_override("outline_size", 5)
+	row.add_child(lbl)
+
+	add_child(row)
+	var row_size: Vector2 = row.get_combined_minimum_size()
+	var vp_size: Vector2 = get_viewport_rect().size
+	var target_pos: Vector2 = screen_pos if screen_pos != Vector2.ZERO else Vector2(vp_size.x * 0.5, vp_size.y * 0.42)
+	var pos := Vector2(
+		clampf(target_pos.x - row_size.x * 0.5, 24.0, maxf(24.0, vp_size.x - row_size.x - 24.0)),
+		clampf(target_pos.y - row_size.y - 12.0, 72.0, maxf(72.0, vp_size.y - row_size.y - 140.0))
+	)
+	row.global_position = pos
+	row.pivot_offset = row_size * 0.5
+	row.scale = Vector2(0.7, 0.7)
+
+	var tw: Tween = create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(row, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(row, "global_position:y", pos.y - 42.0, 1.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.chain().tween_property(row, "modulate:a", 0.0, 0.35).set_delay(0.55)
+	tw.finished.connect(row.queue_free)
 
 func show_achievement_toast(achievement: AchievementData) -> void:
 	if achievement == null:
@@ -694,7 +903,8 @@ func show_achievement_toast(achievement: AchievementData) -> void:
 
 	var name_lbl := Label.new()
 	name_lbl.text = achievement.title
-	name_lbl.add_theme_font_size_override("font_size", 17)
+	name_lbl.add_theme_font_override("font", FONT_SUBTITLE)
+	name_lbl.add_theme_font_size_override("font_size", 18)
 	name_lbl.add_theme_color_override("font_color", Color(1.0, 0.9, 0.48, 1.0))
 	vbox.add_child(name_lbl)
 
@@ -722,8 +932,8 @@ func begin_elite_intro(enemy_data: EnemyData) -> void:
 	_close_moves_menu()
 	if has_node("MarginContainer"):
 		$MarginContainer.hide()
-	if progress_label != null:
-		progress_label.hide()
+	if progress_box != null:
+		progress_box.hide()
 	if player_status_panel != null:
 		player_status_panel.hide()
 	if enemy_status_panel != null:
@@ -794,7 +1004,8 @@ func begin_elite_intro(enemy_data: EnemyData) -> void:
 	var name_lbl := Label.new()
 	name_lbl.text = enemy_name
 	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_lbl.add_theme_font_size_override("font_size", 32)
+	name_lbl.add_theme_font_override("font", FONT_SUBTITLE)
+	name_lbl.add_theme_font_size_override("font_size", 34)
 	name_lbl.add_theme_color_override("font_color", Color(0.98, 0.96, 0.92, 1.0))
 	name_lbl.add_theme_color_override("font_outline_color", Color(0.03, 0.03, 0.06, 1.0))
 	name_lbl.add_theme_constant_override("outline_size", 5)
@@ -848,110 +1059,36 @@ func end_elite_intro() -> void:
 	_elite_intro_overlay = null
 	if has_node("MarginContainer"):
 		$MarginContainer.show()
-	if progress_label != null:
-		progress_label.show()
+	if progress_box != null:
+		progress_box.show()
 
 func show_enemy_action_banner(enemy_name: String, attack_name: String) -> void:
-	var callout := PanelContainer.new()
-	callout.theme = preload("res://Scenes/ui/adventure_theme.tres")
-	callout.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.18, 0.06, 0.09, 0.92)
-	style.border_color = Color(0.95, 0.42, 0.35, 0.95)
-	style.border_width_left = 2
-	style.border_width_top = 2
-	style.border_width_right = 2
-	style.border_width_bottom = 2
-	style.corner_radius_top_left = 8
-	style.corner_radius_top_right = 8
-	style.corner_radius_bottom_right = 8
-	style.corner_radius_bottom_left = 8
-	style.content_margin_left = 18.0
-	style.content_margin_right = 18.0
-	style.content_margin_top = 7.0
-	style.content_margin_bottom = 7.0
-	callout.add_theme_stylebox_override("panel", style)
-
 	var lbl := Label.new()
 	lbl.text = "%s usou %s" % [enemy_name, attack_name]
+	lbl.theme = preload("res://Scenes/ui/adventure_theme.tres")
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_size_override("font_size", 16)
-	lbl.add_theme_color_override("font_color", Color(1.0, 0.92, 0.85, 1.0))
-	callout.add_child(lbl)
-
-	callout.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	callout.offset_left = -210.0
-	callout.offset_right = 210.0
-	callout.offset_top = 114.0
-	callout.offset_bottom = 152.0
-	callout.modulate.a = 0.0
-	add_child(callout)
-
-	var tw := create_tween()
-	tw.tween_property(callout, "modulate:a", 1.0, 0.16)
-	tw.tween_interval(1.35)
-	tw.tween_property(callout, "modulate:a", 0.0, 0.3)
-	tw.finished.connect(callout.queue_free)
-
-func show_backpack_drop_toast(new_limit: int) -> void:
-	var toast := PanelContainer.new()
-	toast.theme = preload("res://Scenes/ui/adventure_theme.tres")
-	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.1, 0.22, 0.16, 0.96)
-	style.border_color = Color(0.42, 0.98, 0.62, 1.0)
-	style.border_width_left = 2
-	style.border_width_top = 2
-	style.border_width_right = 2
-	style.border_width_bottom = 2
-	style.corner_radius_top_left = 8
-	style.corner_radius_top_right = 8
-	style.corner_radius_bottom_right = 8
-	style.corner_radius_bottom_left = 8
-	style.content_margin_left = 14.0
-	style.content_margin_right = 16.0
-	style.content_margin_top = 10.0
-	style.content_margin_bottom = 10.0
-	toast.add_theme_stylebox_override("panel", style)
-
-	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 12)
-	toast.add_child(hbox)
-
-	var icon := TextureRect.new()
-	icon.texture = preload("res://Assets/Images/UI/backpack.png")
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.custom_minimum_size = Vector2(36, 36)
-	hbox.add_child(icon)
-
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 2)
-	hbox.add_child(vbox)
-
-	var hdr := Label.new()
-	hdr.text = "DROP RARO DE MOCHILA"
-	hdr.add_theme_font_size_override("font_size", 12)
-	hdr.add_theme_color_override("font_color", Color(0.55, 1.0, 0.68, 1.0))
-	vbox.add_child(hdr)
-
-	var body := Label.new()
-	body.text = "+1 Espaço de Mochila (Capacidade: %d)" % new_limit
-	body.add_theme_font_size_override("font_size", 15)
-	body.add_theme_color_override("font_color", Color(1.0, 0.94, 0.68, 1.0))
-	vbox.add_child(body)
-
-	toast.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	toast.offset_left = -380.0
-	toast.offset_right = -24.0
-	toast.offset_top = 122.0
-	toast.offset_bottom = 198.0
-	toast.modulate.a = 0.0
-	add_child(toast)
+	lbl.add_theme_font_override("font", FONT_SUBTITLE)
+	lbl.add_theme_font_size_override("font_size", 20)
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.9, 0.82, 1.0))
+	lbl.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08, 1.0))
+	lbl.add_theme_constant_override("outline_size", 5)
+	lbl.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	lbl.offset_left = -260.0
+	lbl.offset_right = 260.0
+	lbl.offset_top = 116.0
+	lbl.offset_bottom = 148.0
+	lbl.modulate.a = 0.0
+	add_child(lbl)
 
 	var tw := create_tween()
-	tw.tween_property(toast, "modulate:a", 1.0, 0.25)
-	tw.tween_interval(3.0)
-	tw.tween_property(toast, "modulate:a", 0.0, 0.45)
-	tw.finished.connect(toast.queue_free)
+	tw.set_parallel(true)
+	tw.tween_property(lbl, "modulate:a", 1.0, 0.16)
+	tw.tween_property(lbl, "offset_top", 106.0, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.chain().tween_interval(1.25)
+	tw.tween_property(lbl, "modulate:a", 0.0, 0.3)
+	tw.finished.connect(lbl.queue_free)
+
+func show_backpack_drop_toast(_new_limit: int, screen_pos: Vector2 = Vector2.ZERO) -> void:
+	var offset_pos: Vector2 = (screen_pos + Vector2(0.0, -34.0)) if screen_pos != Vector2.ZERO else Vector2.ZERO
+	_spawn_floating_drop(preload("res://Assets/Images/UI/backpack.png"), "+1", Color(0.62, 1.0, 0.72, 1.0), offset_pos)
