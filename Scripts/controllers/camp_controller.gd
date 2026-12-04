@@ -19,6 +19,8 @@ const GUI_ATLAS: Texture2D = preload("res://Assets/UI/GUI_4x.png")
 var stash_items: Array[ItemData] = []
 var _slot_style: StyleBoxTexture
 var _slot_hover_style: StyleBoxTexture
+var _equipped_box: VBoxContainer
+var _equipped_row: HBoxContainer
 
 func _get_slot_style(hovered: bool = false) -> StyleBoxTexture:
 	if _slot_style == null:
@@ -33,6 +35,7 @@ func _get_slot_style(hovered: bool = false) -> StyleBoxTexture:
 		_slot_hover_style.modulate_color = Color(1.25, 1.25, 1.35, 1.0)
 	return _slot_hover_style if hovered else _slot_style
 func _ready() -> void:
+	_build_equipped_slots_section()
 	refresh_from_profile()
 	
 	
@@ -41,11 +44,71 @@ func _ready() -> void:
 	
 	_generate_shop()
 
+func _build_equipped_slots_section() -> void:
+	var bag_vbox := $MarginContainer/VBoxContainer/HBoxContainer2/Bag/VBoxContainer
+	if bag_vbox == null or _equipped_box != null:
+		return
+	_equipped_box = VBoxContainer.new()
+	_equipped_box.add_theme_constant_override("separation", 6)
+	var eq_title := Label.new()
+	eq_title.name = "EquipTitle"
+	eq_title.text = "EQUIPADOS / TRAÇOS (0 / 3)"
+	eq_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	eq_title.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45, 1.0))
+	_equipped_box.add_child(eq_title)
+
+	_equipped_row = HBoxContainer.new()
+	_equipped_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_equipped_row.add_theme_constant_override("separation", 10)
+	_equipped_box.add_child(_equipped_row)
+
+	bag_vbox.add_child(_equipped_box)
+	bag_vbox.move_child(_equipped_box, 0)
+
 func refresh_from_profile() -> void:
 	stash_items = SaveManager.get_saved_stash()
 	_update_ui()
+	_update_equipped_ui()
 	_update_backpack_ui()
 	_update_stash_ui()
+
+func _update_equipped_ui() -> void:
+	if _equipped_box == null or _equipped_row == null:
+		return
+	var title_lbl := _equipped_box.get_node_or_null("EquipTitle") as Label
+	if title_lbl:
+		title_lbl.text = "EQUIPADOS / TRAÇOS (%d / 3)" % GameState.get_equipped_count()
+	for child in _equipped_row.get_children():
+		child.queue_free()
+
+	var slot_labels := {"defense": "DEFESA", "attack": "ATAQUE", "special": "ESPECIAL"}
+	for slot in GameState.EQUIPMENT_SLOTS:
+		var slot_col := VBoxContainer.new()
+		slot_col.alignment = BoxContainer.ALIGNMENT_CENTER
+		slot_col.add_theme_constant_override("separation", 2)
+
+		var lbl := Label.new()
+		lbl.text = slot_labels[slot]
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.add_theme_font_size_override("font_size", 11)
+		lbl.add_theme_color_override("font_color", Color(0.85, 0.82, 0.72, 1.0))
+		slot_col.add_child(lbl)
+
+		var item: ItemData = GameState.get_equipped_item(slot)
+		if item != null:
+			var btn := _create_item_button(item)
+			btn.tooltip_text = "%s\n\n[Clique para desequipar e guardar no Baú]" % item.get_full_tooltip()
+			btn.pressed.connect(_on_equipped_slot_clicked.bind(slot))
+			slot_col.add_child(btn)
+		else:
+			var empty_slot := Panel.new()
+			empty_slot.custom_minimum_size = Vector2(64, 64)
+			empty_slot.add_theme_stylebox_override("panel", _get_slot_style(false))
+			empty_slot.modulate.a = 0.45
+			empty_slot.tooltip_text = "Slot de %s vazio.\nClique em um item de %s no Baú ou Mochila para equipar." % [slot_labels[slot], slot_labels[slot]]
+			slot_col.add_child(empty_slot)
+
+		_equipped_row.add_child(slot_col)
 
 func _update_ui() -> void:
 	profile_name_label.text = "Perfil: %s" % SaveManager.current_profile_name
@@ -92,7 +155,9 @@ func _create_item_button(item: ItemData) -> Button:
 	btn.add_theme_stylebox_override("normal", _get_slot_style(false))
 	btn.add_theme_stylebox_override("hover", _get_slot_style(true))
 	btn.add_theme_stylebox_override("pressed", _get_slot_style(true))
-	btn.tooltip_text = item.item_name + "\n" + item.description
+	btn.tooltip_text = item.get_full_tooltip()
+	if item.is_equipment():
+		btn.modulate = item.get_rarity_color().lerp(Color.WHITE, 0.55)
 	
 	btn.pivot_offset = Vector2(32, 32)
 	btn.pivot_offset = Vector2(32, 32)
@@ -121,6 +186,9 @@ func _generate_shop() -> void:
 			card.setup(offer_item, self)
 
 func _roll_item_rng() -> ItemData:
+	var catalog_item := ItemCatalog.roll_shop_item()
+	if catalog_item != null:
+		return catalog_item
 	var pool: Array[ItemData] = []
 	
 	for item in all_items:
@@ -155,6 +223,25 @@ func buy_item(item: ItemData, card_node: Control) -> bool:
 		$MarginContainer/VBoxContainer/Status.text = "Capacidade da mochila aumentada para %d espaços." % SaveManager.get_backpack_limit()
 		_update_ui()
 		_update_backpack_ui()
+		AudioManager.play_ui_choose()
+		return true
+
+	if item.is_equipment():
+		var previous_data_eq := SaveManager.profile_data.duplicate(true)
+		SaveManager.profile_data.coins -= item.cost
+		if GameState.has_equipped_slot_free(item.item_type):
+			GameState.equip_item(item)
+			$MarginContainer/VBoxContainer/Status.text = "Você comprou e equipou %s!" % item.item_name
+		else:
+			stash_items.append(item)
+			$MarginContainer/VBoxContainer/Status.text = "Slot ocupado! %s foi guardado no Baú." % item.item_name
+		if not SaveManager.save_inventory(GameState.inventory, stash_items, GameState.equipped_items):
+			SaveManager.profile_data = previous_data_eq
+			refresh_from_profile()
+			return false
+		_update_ui()
+		_update_equipped_ui()
+		_update_stash_ui()
 		AudioManager.play_ui_choose()
 		return true
 
@@ -206,8 +293,30 @@ func _on_start_button_pressed() -> void:
 		GameState.returning_from_battle = SaveManager.current_profile_name != ""
 		SceneTransition.change_scene("res://Scenes/3D/lobby_3d.tscn")
 
+func _on_equipped_slot_clicked(slot: String) -> void:
+	var removed := GameState.unequip_slot(slot)
+	if removed == null:
+		return
+	AudioManager.play_ui_click()
+	stash_items.append(removed)
+	SaveManager.save_inventory(GameState.inventory, stash_items, GameState.equipped_items)
+	$MarginContainer/VBoxContainer/Status.text = "%s desequipado e guardado no Baú." % removed.item_name
+	_update_equipped_ui()
+	_update_stash_ui()
+
 func _on_backpack_item_clicked(item: ItemData) -> void:
 	AudioManager.play_ui_click()
+	if item.is_equipment():
+		GameState.inventory.erase(item)
+		var prev := GameState.equip_item(item)
+		if prev != null:
+			stash_items.append(prev)
+		SaveManager.save_inventory(GameState.inventory, stash_items, GameState.equipped_items)
+		$MarginContainer/VBoxContainer/Status.text = "%s equipado no slot de %s." % [item.item_name, item.get_slot_label()]
+		_update_equipped_ui()
+		_update_backpack_ui()
+		_update_stash_ui()
+		return
 	var previous_backpack := GameState.inventory.duplicate()
 	var previous_stash := stash_items.duplicate()
 	GameState.inventory.erase(item)
@@ -224,6 +333,17 @@ func _on_backpack_item_clicked(item: ItemData) -> void:
 
 
 func _on_stash_item_clicked(item: ItemData) -> void:
+	if item.is_equipment():
+		AudioManager.play_ui_click()
+		stash_items.erase(item)
+		var prev := GameState.equip_item(item)
+		if prev != null:
+			stash_items.append(prev)
+		SaveManager.save_inventory(GameState.inventory, stash_items, GameState.equipped_items)
+		$MarginContainer/VBoxContainer/Status.text = "%s equipado no slot de %s!" % [item.item_name, item.get_slot_label()]
+		_update_equipped_ui()
+		_update_stash_ui()
+		return
 	if not GameState.has_inventory_space():
 		$MarginContainer/VBoxContainer/Status.text = "Mochila cheia. Guarde um item no baú para liberar espaço."
 		AudioManager.play_ui_cancel()

@@ -5,10 +5,16 @@
 
 [resource]
 script = ExtResource("1_vdkea")
-item_name = "Elixir pequeno"
-description = "Uma bebida que te dá vantagens em algum stat."
+id = &"elixir_small"
+item_name = "Elixir Comum"
+description = "+1 a 2 em atributo por 2 turnos e +1d4 no próximo ataque."
 icon = ExtResource("1_8002j")
 cost = 8
 item_type = "elixir"
-effect_value = 5
+rarity = "common"
+effect_value = 2
+min_base_value = 1
+max_base_value = 2
+dice_sides = 4
+duration_turns = 2
 metadata/_custom_type_script = "uid://dclj8oiffd528"

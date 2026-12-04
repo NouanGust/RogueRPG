@@ -12,7 +12,7 @@ config_version=5
 
 config/name="RogueRPG"
 run/main_scene="res://Scenes/3D/lobby_3d.tscn"
-config/features=PackedStringArray("4.6", "Forward Plus")
+config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.png"
 config/windows_native_icon="res://icon.ico"
 
@@ -52,3 +52,13 @@ debug={
 
 textures/canvas_textures/default_texture_filter=0
 rendering_device/driver.windows="d3d12"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+renderer/rendering_method.linuxbsd="gl_compatibility"
+
+[shader_globals]
+
+foliage_sway_enabled={
+"type": "float",
+"value": 1.0
+}

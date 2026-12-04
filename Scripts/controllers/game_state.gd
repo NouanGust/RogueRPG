@@ -11,10 +11,123 @@ signal level_changed(new_level: int)
 signal xp_changed(current_xp: int)
 signal enemy_selected(enemy_data: EnemyData)
 signal run_finished(victory: bool)
+signal visual_settings_changed(settings: Dictionary)
 
-#const MAX_LEVEL: int = 3
-#const MAX_INVENTORY_SLOTS: int = 5
+const VISUAL_SETTINGS_PATH := "user://visual_settings.cfg"
+const DEFAULT_VISUAL_SETTINGS := {
+	"gamma": 1.18,
+	"contrast": 1.12,
+	"saturation": 1.16,
+	"brightness": 1.0,
+	"vignette_strength": 0.28,
+	"tree_sway": 1.0,
+}
+
+var visual_settings: Dictionary = DEFAULT_VISUAL_SETTINGS.duplicate()
+var _fps_layer: CanvasLayer = null
+var _fps_label: Label = null
+
+func _ready() -> void:
+	load_visual_settings()
+	_apply_global_shader_settings()
+	_setup_fps_overlay()
+
+func _setup_fps_overlay() -> void:
+	_fps_layer = CanvasLayer.new()
+	_fps_layer.name = "FPSOverlayLayer"
+	_fps_layer.layer = 128
+	add_child(_fps_layer)
+
+	var panel := PanelContainer.new()
+	panel.name = "FPSPanel"
+	panel.position = Vector2(12, 12)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.visible = false
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.06, 0.08, 0.72)
+	sb.border_width_left = 1
+	sb.border_width_right = 1
+	sb.border_width_top = 1
+	sb.border_width_bottom = 1
+	sb.border_color = Color(0.95, 0.85, 0.45, 0.6)
+	sb.corner_radius_top_left = 4
+	sb.corner_radius_top_right = 4
+	sb.corner_radius_bottom_left = 4
+	sb.corner_radius_bottom_right = 4
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	panel.add_theme_stylebox_override("panel", sb)
+	_fps_layer.add_child(panel)
+
+	_fps_label = Label.new()
+	_fps_label.name = "FPSLabel"
+	_fps_label.text = "FPS: 0"
+	_fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fps_label.add_theme_font_size_override("font_size", 16)
+	_fps_label.add_theme_color_override("font_color", Color(0.98, 0.94, 0.65, 1.0))
+	panel.add_child(_fps_label)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F7:
+		if _fps_label != null and _fps_label.get_parent() is Control:
+			var panel: Control = _fps_label.get_parent()
+			panel.visible = not panel.visible
+			if panel.visible:
+				_fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
+		get_viewport().set_input_as_handled()
+
+func _process(_delta: float) -> void:
+	if _fps_label != null and _fps_label.get_parent() is Control and _fps_label.get_parent().visible:
+		_fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
+
+func _apply_global_shader_settings() -> void:
+	RenderingServer.global_shader_parameter_set("foliage_sway_enabled", float(visual_settings.get("tree_sway", 1.0)))
+
+func get_visual_settings() -> Dictionary:
+	return visual_settings.duplicate()
+
+func set_visual_setting(key: String, value: float, persist: bool = true) -> void:
+	if not DEFAULT_VISUAL_SETTINGS.has(key):
+		return
+	visual_settings[key] = value
+	_apply_global_shader_settings()
+	visual_settings_changed.emit(visual_settings.duplicate())
+	if persist:
+		save_visual_settings()
+
+func reset_visual_settings() -> void:
+	visual_settings = DEFAULT_VISUAL_SETTINGS.duplicate()
+	_apply_global_shader_settings()
+	visual_settings_changed.emit(visual_settings.duplicate())
+	save_visual_settings()
+
+func load_visual_settings() -> void:
+	visual_settings = DEFAULT_VISUAL_SETTINGS.duplicate()
+	var cfg := ConfigFile.new()
+	if cfg.load(VISUAL_SETTINGS_PATH) != OK:
+		_apply_global_shader_settings()
+		return
+	for key in DEFAULT_VISUAL_SETTINGS.keys():
+		visual_settings[key] = float(cfg.get_value("visual", key, DEFAULT_VISUAL_SETTINGS[key]))
+	_apply_global_shader_settings()
+
+func save_visual_settings() -> void:
+	var cfg := ConfigFile.new()
+	for key in DEFAULT_VISUAL_SETTINGS.keys():
+		cfg.set_value("visual", key, float(visual_settings.get(key, DEFAULT_VISUAL_SETTINGS[key])))
+	cfg.save(VISUAL_SETTINGS_PATH)
+
+const EQUIPMENT_SLOTS := ["defense", "attack", "special"]
 var inventory: Array[ItemData] = []
+var equipped_items: Dictionary = {
+	"defense": null,
+	"attack": null,
+	"special": null,
+}
+
+signal equipment_changed(equipped: Dictionary)
 
 var selected_class: ClassData
 var rolled_attributes: Dictionary = {}
@@ -36,6 +149,7 @@ func start_new_run() -> void:
 
 func reset_run() -> void:
 	inventory.clear()
+	equipped_items = {"defense": null, "attack": null, "special": null}
 	encounters_won = 0
 	returning_from_battle = false
 	selected_class = null
@@ -45,6 +159,7 @@ func reset_run() -> void:
 	current_level = 1
 	current_xp = 0
 	run_active = false
+	equipment_changed.emit(equipped_items.duplicate())
 	run_reset.emit()
 	
 	
@@ -171,3 +286,50 @@ func sync_inventory_to_save() -> void:
 
 func load_inventory_from_save() -> void:
 	inventory = SaveManager.get_saved_backpack()
+	equipped_items = SaveManager.get_saved_equipped()
+	equipment_changed.emit(equipped_items.duplicate())
+
+#===================
+# Equipamentos (3 slots fixos: Defesa, Ataque, Especial)
+#===================
+
+func equip_item(item: ItemData) -> ItemData:
+	if item == null or not item.is_equipment():
+		return null
+	var slot := item.item_type
+	var previous: ItemData = equipped_items.get(slot, null)
+	equipped_items[slot] = item
+	SaveManager.save_equipped(equipped_items)
+	equipment_changed.emit(equipped_items.duplicate())
+	return previous
+
+func unequip_slot(slot: String) -> ItemData:
+	if slot not in EQUIPMENT_SLOTS:
+		return null
+	var previous: ItemData = equipped_items.get(slot, null)
+	if previous == null:
+		return null
+	equipped_items[slot] = null
+	SaveManager.save_equipped(equipped_items)
+	equipment_changed.emit(equipped_items.duplicate())
+	return previous
+
+func sacrifice_equipped_item(slot: String) -> ItemData:
+	return unequip_slot(slot)
+
+func get_equipped_item(slot: String) -> ItemData:
+	return equipped_items.get(slot, null)
+
+func get_equipped_list() -> Array[ItemData]:
+	var result: Array[ItemData] = []
+	for slot in EQUIPMENT_SLOTS:
+		var item: ItemData = equipped_items.get(slot, null)
+		if item != null:
+			result.append(item)
+	return result
+
+func get_equipped_count() -> int:
+	return get_equipped_list().size()
+
+func has_equipped_slot_free(slot: String) -> bool:
+	return slot in EQUIPMENT_SLOTS and equipped_items.get(slot, null) == null

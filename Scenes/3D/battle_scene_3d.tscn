@@ -46,6 +46,8 @@
 [ext_resource type="Resource" uid="uid://b55vtbu52ji7d" path="res://Scripts/resources/gorgon.tres" id="39_elite_gorgon"]
 [ext_resource type="Resource" uid="uid://bfeumn7eplfeh" path="res://Scripts/resources/yamabushi_tengu.tres" id="40_elite_yamabushi"]
 [ext_resource type="Resource" uid="uid://dw286hfar8057" path="res://Scripts/resources/karasu_tengu.tres" id="41_elite_karasu"]
+[ext_resource type="Shader" uid="uid://co3boywv2g8t7" path="res://Assets/Shadders/post_process_grading.gdshader" id="42_post_grading"]
+[ext_resource type="Script" uid="uid://d0es2cxq1op44" path="res://Scripts/ui/post_process_sync.gd" id="43_post_sync"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_bwk33"]
 panorama = ExtResource("18_sf1r6")
@@ -55,18 +57,10 @@ sky_material = SubResource("PanoramaSkyMaterial_bwk33")
 
 [sub_resource type="Environment" id="Environment_ty8l0"]
 background_mode = 2
+background_energy_multiplier = 0.95
 sky = SubResource("Sky_idpok")
+ambient_light_sky_contribution = 0.7
 tonemap_mode = 2
-glow_enabled = true
-glow_intensity = 0.45
-glow_strength = 0.85
-glow_bloom = 0.12
-glow_hdr_threshold = 1.05
-fog_enabled = true
-fog_mode = 1
-fog_light_color = Color(0.35561672, 0.5253969, 0.49321038, 1)
-fog_density = 1.0
-fog_sky_affect = 0.395
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_plnp8"]
 albedo_texture = ExtResource("18_trnot")
@@ -81,7 +75,18 @@ uv1_scale = Vector3(20, 20, 20)
 material = SubResource("StandardMaterial3D_plnp8")
 size = Vector2(20, 20)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_n2ykv"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_post_grading"]
+shader = ExtResource("42_post_grading")
+shader_parameter/gamma = 1.17999998480064
+shader_parameter/contrast = 1.05999998748288
+shader_parameter/saturation = 0.68999998457712
+shader_parameter/brightness = 0.8499999921768
+shader_parameter/shadow_tint = Color(0.94, 0.97, 1.05, 1)
+shader_parameter/highlight_tint = Color(1.04, 1.01, 0.96, 1)
+shader_parameter/vignette_strength = 0.1999999955296
+shader_parameter/vignette_softness = 0.29999999701972
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1h28g"]
 resource_local_to_scene = true
 render_priority = 1
 shader = ExtResource("28_g4tfs")
@@ -149,13 +154,27 @@ environment = SubResource("Environment_ty8l0")
 transform = Transform3D(0.5274898, 0, 0.8495614, 0, 1, 0, -0.8495614, 0, 0.5274898, 1.0636337, 0.6195564, 2.5123453)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1382959672]
-transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 0, 1.1920929e-07, 1.1920929e-07)
+transform = Transform3D(2.3492277, 0, 0, 0, 10, 0, 0, 0, 2.3281937, 0, 1.1920929e-07, 1.1920929e-07)
 mesh = SubResource("PlaneMesh_no5v7")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1893119812]
 transform = Transform3D(0.42999116, -0.47960404, 0.76491034, -1.3593224e-09, 0.8472333, 0.53122115, -0.90283316, -0.22842053, 0.36430275, 0, 4.417688, 5.3882446)
-light_energy = 0.63
+light_color = Color(1, 0.98, 0.94, 1)
+light_energy = 0.72
 shadow_enabled = true
+
+[node name="PostProcessLayer" type="CanvasLayer" parent="." unique_id=1168608935]
+layer = 0
+
+[node name="PostProcessRect" type="ColorRect" parent="PostProcessLayer" unique_id=538611286]
+material = SubResource("ShaderMaterial_post_grading")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("43_post_sync")
 
 [node name="EnemyActor3D" parent="." unique_id=336036032 instance=ExtResource("1_35m3w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.666, 0)
@@ -164,13 +183,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.666, 0)
 transform = Transform3D(-0.31357816, 0, 0.9495624, 0, 1, 0, -0.9495624, 0, -0.31357816, 0, 0.666, 2.299)
 
 [node name="AnimSprite" parent="PlayerActor3D" index="0" unique_id=1166428044]
-material_overlay = SubResource("ShaderMaterial_n2ykv")
+material_overlay = SubResource("ShaderMaterial_1h28g")
 shaded = true
 alpha_cut = 1
 
+[node name="LevelUpLight" parent="PlayerActor3D" index="7" unique_id=1805458049]
+transform = Transform3D(1.0000001, 0, 8.940697e-08, 0, 1, 0, -5.9604645e-08, 0, 1.0000001, -0.8268461, 0.9825709, -1.4786329)
+
 [node name="UILayer" parent="." unique_id=760799296 instance=ExtResource("3_sakwf")]
 
-[node name="LevelUpPanel" parent="UILayer/BattleUI" parent_id_path=PackedInt32Array(760799296, 2146490657) unique_id=131000923 instance=ExtResource("22_levelup")]
+[node name="LevelUpPanel" parent="UILayer/BattleUI" parent_id_path=PackedInt32Array(760799296, 2146490657) index="6" unique_id=131000923 instance=ExtResource("22_levelup")]
 
 [node name="DiceRoller" type="Node" parent="." unique_id=1341412926]
 script = ExtResource("21_e6731")
@@ -903,3 +925,4 @@ texture = ExtResource("32_fern")
 
 [editable path="PlayerActor3D"]
 [editable path="UILayer"]
+[editable path="UILayer/BattleUI/LootPanel"]

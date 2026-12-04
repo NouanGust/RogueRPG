@@ -44,6 +44,9 @@ metadata/_custom_type_script = "uid://d3tx70s82u3ma"
 script = ExtResource("5_rieus")
 stats_component = NodePath("../StatsComponent")
 health_component = NodePath("../HealthComponent")
+crit_bag_size = 8
+crit_marbles = 1
+scale_crit_with_agility = false
 metadata/_custom_type_script = "uid://b5js5veqeeo81"
 
 [node name="HealthBarAnchor" type="Marker3D" parent="." unique_id=958448306]

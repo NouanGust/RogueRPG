@@ -10,7 +10,9 @@ var profile_data: Dictionary = _default_profile()
 func _default_profile() -> Dictionary:
 	return {
 		"version": SAVE_VERSION, "coins": 0, "backpack_level": 1,
-		"backpack_items": [], "stash_items": [], "active_class_path": "",
+		"backpack_items": [], "stash_items": [],
+		"equipped_items": {"defense": "", "attack": "", "special": ""},
+		"active_class_path": "",
 		"active_attributes": {}, "active_level": 1, "active_xp": 0,
 		"active_attacks": [],
 		"unlocked_achievements": [], "defeated_elites": [],
@@ -101,7 +103,16 @@ func _valid_profile_data(data: Dictionary) -> bool:
 		if not data[key] is Array:
 			return false
 		for path in data[key]:
-			if not path is String or not path.begins_with("res://Scripts/resources/Items/"):
+			if not _is_valid_item_entry(path):
+				return false
+	if data.has("equipped_items"):
+		if not data.equipped_items is Dictionary:
+			return false
+		for slot in ["defense", "attack", "special"]:
+			var entry: Variant = data.equipped_items.get(slot, "")
+			if not entry is String:
+				return false
+			if entry != "" and not _is_valid_item_entry(entry):
 				return false
 	if not data.active_class_path is String or not data.active_attributes is Dictionary:
 		return false
@@ -174,6 +185,8 @@ func clear_active_run() -> bool:
 	profile_data.active_level = 1
 	profile_data.active_xp = 0
 	profile_data.active_attacks = []
+	profile_data.backpack_items = []
+	profile_data.equipped_items = {"defense": "", "attack": "", "special": ""}
 	return save_game()
 
 func delete_profile(profile_name: String) -> bool:
@@ -187,28 +200,63 @@ func delete_profile(profile_name: String) -> bool:
 		GameState.reset_run()
 	return true
 
+func _is_valid_item_entry(entry: Variant) -> bool:
+	if not entry is String:
+		return false
+	var s: String = entry
+	return s.begins_with("res://Scripts/resources/Items/") or ItemCatalog.is_valid_key(s)
+
+func _serialize_item(item: ItemData) -> String:
+	if item == null:
+		return ""
+	return item.get_serialization_id()
+
+func _deserialize_item(entry: String) -> ItemData:
+	if entry == "":
+		return null
+	if entry.begins_with("item:"):
+		return ItemCatalog.parse_key(entry)
+	if ResourceLoader.exists(entry):
+		return load(entry) as ItemData
+	return null
+
 func _item_paths(items: Array[ItemData]) -> Array[String]:
 	var paths: Array[String] = []
 	for item in items:
-		if item != null:
-			paths.append(item.resource_path)
+		var serialized := _serialize_item(item)
+		if serialized != "":
+			paths.append(serialized)
 	return paths
+
+func _equipped_to_dict(equipped: Dictionary) -> Dictionary:
+	var out := {"defense": "", "attack": "", "special": ""}
+	for slot in ["defense", "attack", "special"]:
+		out[slot] = _serialize_item(equipped.get(slot, null))
+	return out
 
 func save_backpack(inventory: Array[ItemData]) -> void:
 	profile_data.backpack_items = _item_paths(inventory)
 	save_game()
 
+func save_equipped(equipped: Dictionary) -> bool:
+	profile_data.equipped_items = _equipped_to_dict(equipped)
+	return save_game()
+
 func add_to_stash(item: ItemData) -> void:
-	profile_data.stash_items.append(item.resource_path)
-	save_game()
+	var serialized := _serialize_item(item)
+	if serialized != "":
+		profile_data.stash_items.append(serialized)
+		save_game()
 
 func save_stash(stash: Array[ItemData]) -> void:
 	profile_data.stash_items = _item_paths(stash)
 	save_game()
 
-func save_inventory(backpack: Array[ItemData], stash: Array[ItemData]) -> bool:
+func save_inventory(backpack: Array[ItemData], stash: Array[ItemData], equipped: Dictionary = {}) -> bool:
 	profile_data.backpack_items = _item_paths(backpack)
 	profile_data.stash_items = _item_paths(stash)
+	if not equipped.is_empty():
+		profile_data.equipped_items = _equipped_to_dict(equipped)
 	return save_game()
 
 func get_coins() -> int:
@@ -248,11 +296,21 @@ func upgrade_backpack(amount: int = 1) -> bool:
 func _load_items(paths: Array) -> Array[ItemData]:
 	var items: Array[ItemData] = []
 	for path in paths:
-		if ResourceLoader.exists(path):
-			var item := load(path) as ItemData
+		if path is String:
+			var item := _deserialize_item(path)
 			if item != null:
 				items.append(item)
 	return items
+
+func get_saved_equipped() -> Dictionary:
+	var out := {"defense": null, "attack": null, "special": null}
+	var raw: Variant = profile_data.get("equipped_items", {})
+	if raw is Dictionary:
+		for slot in ["defense", "attack", "special"]:
+			var entry: Variant = raw.get(slot, "")
+			if entry is String and entry != "":
+				out[slot] = _deserialize_item(entry)
+	return out
 
 func _attack_paths(attacks: Array[AttackData]) -> Array[String]:
 	var paths: Array[String] = []

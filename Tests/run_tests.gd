@@ -39,8 +39,10 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(SaveManager.save_directory)
 	_test_progression()
 	_test_stats()
+	_test_crit_bag()
 	_test_profiles()
 	await _test_flow()
+	_test_items_rarity_and_sacrifice()
 	# Let the headless audio backend release active MP3 playbacks before shutdown.
 	for player in AudioManager.get_children():
 		if player is AudioStreamPlayer:
@@ -99,6 +101,114 @@ func _test_stats() -> void:
 	stats.free()
 	reloaded.free()
 	health.free()
+
+func _test_crit_bag() -> void:
+	var attacker_stats := StatsComponent.new()
+	var attacker_health := HealthComponent.new()
+	var target_stats := StatsComponent.new()
+	var target_health := HealthComponent.new()
+	var combat := CombatComponent.new()
+	combat.stats_component = attacker_stats
+	combat.health_component = attacker_health
+	combat.crit_bag_size = 8
+	combat.crit_marbles = 2
+	combat.scale_crit_with_agility = false
+	attacker_stats.setup_from_class(warrior, {"strength": 6, "intelligence": 2, "faith": 3, "agility": 3})
+	attacker_health.setup(30)
+	target_stats.setup_from_class(warrior, {"strength": 4, "intelligence": 2, "faith": 2, "agility": 2})
+	target_health.setup(500)
+	var atk := AttackData.new()
+	atk.effect_type = "damage"
+	atk.power_multiplier = 1.0
+	atk.accuracy = 100
+	var crits_first_bag := 0
+	var crits_second_bag := 0
+	for i in range(8):
+		var res := combat.execute_attack(atk, target_stats, target_health, true)
+		if bool(res.get("is_critical", false)):
+			crits_first_bag += 1
+	for i in range(8):
+		var res := combat.execute_attack(atk, target_stats, target_health, true)
+		if bool(res.get("is_critical", false)):
+			crits_second_bag += 1
+	check(crits_first_bag == 2 and crits_second_bag == 2, "Marble Bag guarantees exact 2 crits per 8-hit cycle")
+	combat.crit_bag_size = 20
+	combat.crit_marbles = 4
+	combat.scale_crit_with_agility = true
+	attacker_stats.setup_from_class(warrior, {"strength": 6, "intelligence": 2, "faith": 3, "agility": 99})
+	check(combat.get_effective_crit_marbles() == 7, "Critical chance is capped at 35% (7/20 marbles)")
+	combat.free()
+	attacker_stats.free()
+	attacker_health.free()
+	target_stats.free()
+	target_health.free()
+
+func _test_items_rarity_and_sacrifice() -> void:
+	# 1. Catálogo, raridades e nomes BR aprovados
+	var expected_br := {
+		"geladinho": "Geladinho",
+		"havaiana_de_pau": "Havaiana de Pau",
+		"conserva_pimenta": "Conserva de pimenta",
+		"cafezin": "Cafezin",
+		"filtro_barro": "Filtro de Barro",
+		"dog_caramelo": "Pingente do Dog caramelo",
+		"pacoquita": "Paçoquita",
+		"guarana": "Guaraná",
+	}
+	for id in expected_br.keys():
+		var br_item := ItemCatalog.get_item(id, "epic")
+		check(br_item != null and br_item.item_name == expected_br[id] and br_item.get_dice_sides() == 12, "Catalog item %s matches name and d12 epic dice" % id)
+
+	# 2. Poções com raridade e dado atrelado (d4, d6, d12, d20)
+	var p_com := ItemCatalog.get_item("potion", "common")
+	var p_rar := ItemCatalog.get_item("potion", "rare")
+	var p_epi := ItemCatalog.get_item("potion", "epic")
+	var p_len := ItemCatalog.get_item("potion", "legendary")
+	check(p_com.min_base_value == 1 and p_com.max_base_value == 3 and p_com.get_dice_sides() == 4, "Common potion uses 1-3 + d4")
+	check(p_rar.min_base_value == 3 and p_rar.max_base_value == 7 and p_rar.get_dice_sides() == 6, "Rare potion uses 3-7 + d6")
+	check(p_epi.min_base_value == 8 and p_epi.max_base_value == 10 and p_epi.get_dice_sides() == 12, "Epic potion uses 8-10 + d12")
+	check(p_len.min_base_value == 10 and p_len.max_base_value == 20 and p_len.get_dice_sides() == 20, "Legendary potion uses 10-20 + d20")
+	check(is_equal_approx(ItemCatalog.LOOT_CONSUMABLE_CHANCE, 0.65), "Loot drop split is 65% consumables / 35% equipment")
+
+	# 3. 3 slots fixos + bônus passivos (defesa física, mágica, HP e dano)
+	check(SaveManager.create_new_profile("EquipTest"), "Create equipment test profile")
+	GameState.start_new_run()
+	var def_item := ItemCatalog.get_item("escudo_bastiao", "rare")
+	var atk_item := ItemCatalog.get_item("espada_veterano", "epic")
+	var esp_item := ItemCatalog.get_item("pacoquita", "legendary")
+	GameState.equip_item(def_item)
+	GameState.equip_item(atk_item)
+	GameState.equip_item(esp_item)
+	check(GameState.get_equipped_count() == 3, "Three fixed equipment slots can be filled")
+	var st := StatsComponent.new()
+	st.setup_from_class(warrior, {"strength": 6, "intelligence": 2, "faith": 2, "agility": 4})
+	var base_def := st.get_value("defense")
+	var base_mdef := st.get_value("magic_defense")
+	var base_hp := st.get_value("max_hp")
+	st.set_equipment_bonuses(GameState.get_equipped_list())
+	check(st.get_value("defense") == base_def + def_item.bonus_defense, "Defense item adds physical defense")
+	check(st.get_value("magic_defense") == base_mdef + def_item.bonus_magic_defense, "Defense item adds magic defense")
+	check(st.get_value("max_hp") == base_hp + esp_item.bonus_max_hp, "Paçoquita adds max HP")
+	st.free()
+
+	# 4. Cálculo de cura por sacrifício escalado + dobro da Paçoquita
+	var dice := DiceRoller.new()
+	var sac := EquipmentEffects.calculate_sacrifice_heal(esp_item, 20, dice)
+	check(bool(sac["is_pacoquita"]) and int(sac["base"]) == 10 and int(sac["dice_bonus"]) == int(sac["dice_roll"]) * 2, "Paçoquita doubles sacrifice dice bonus")
+	dice.free()
+
+	# 5. Permadeath limpa equipados + mochila, mas mantém Baú/Estoque
+	var stash_relic := ItemCatalog.get_item("havaiana_de_pau", "legendary")
+	SaveManager.add_to_stash(stash_relic)
+	GameState.add_item(potion)
+	check(SaveManager.get_saved_backpack().size() == 1 and SaveManager.get_saved_stash().size() == 1, "Backpack and stash saved before death")
+	check(SaveManager.clear_active_run(), "Permadeath clears active run")
+	check(SaveManager.get_saved_backpack().is_empty(), "Permadeath wipes backpack items")
+	var eq_after := SaveManager.get_saved_equipped()
+	check(eq_after["defense"] == null and eq_after["attack"] == null and eq_after["special"] == null, "Permadeath wipes equipped items")
+	var stash_after := SaveManager.get_saved_stash()
+	check(stash_after.size() == 1 and stash_after[0].item_name == "Havaiana de Pau", "Permadeath preserves stash items")
+	GameState.reset_run()
 
 func _test_profiles() -> void:
 	check(SaveManager.create_new_profile("Regression"), "Create profile")
@@ -215,7 +325,7 @@ func _test_flow() -> void:
 	var coins_before_loot := SaveManager.get_coins()
 	battle._on_loot_decision("sell", potion)
 	battle._on_loot_decision("sell", potion)
-	if not await wait_until(func(): return battle.phase == battle.Phase.PLAYER, "Loot choice advances once"):
+	if not await wait_until(func(): return battle.phase in [battle.Phase.PLAYER, battle.Phase.CAMP], "Loot choice advances once"):
 		return
 	check(SaveManager.get_coins() == coins_before_loot + maxi(1, int(potion.cost / 2)), "Duplicate loot choice cannot pay twice")
 	# Safe return, save, reload and re-enter with the same living character.
@@ -241,10 +351,23 @@ func _test_flow() -> void:
 		return
 	var coins_before_death := SaveManager.get_coins()
 	SaveManager.profile_data.backpack_level = 3
+	# Testa sacrifício de Traço (Último Suspiro) antes da morte definitiva
+	var test_trait := ItemCatalog.get_item("geladinho", "rare")
+	GameState.equip_item(test_trait)
+	battle._sync_player_equipment_stats(true)
+	battle.player_node.health_component.take_damage(99999)
+	check(battle.phase == battle.Phase.SACRIFICE and battle._sacrifice_pending, "Fatal damage with equipped item triggers Last Breath sacrifice modal")
+	await battle._set_turn("enemy")
+	check(battle.phase == battle.Phase.SACRIFICE and battle._sacrifice_pending, "Enemy turns remain paused while sacrifice modal is open")
+	battle.resolve_sacrifice("special")
+	check(battle.phase == battle.Phase.PLAYER and battle.player_node.health_component.current_hp > 0 and GameState.get_equipped_count() == 0 and is_equal_approx(battle.player_node.sprite.modulate.a, 1.0), "Sacrificing equipped item revives player, restores sprite visibility and destroys item")
+	# Agora sem itens equipados, morte definitiva apaga personagem, mochila e equipados
+	SaveManager.add_to_stash(ItemCatalog.get_item("cafezin", "epic"))
 	battle.player_node.health_component.take_damage(99999)
 	check(SaveManager.profile_data.active_class_path == "", "Death clears save before animation completes")
 	check(GameState.current_level == 1 and GameState.current_xp == 0 and GameState.selected_class == null, "Death resets character level and XP")
 	check(SaveManager.load_profile("UIFlow") and GameState.selected_class == null, "Reload after death cannot resurrect character")
+	check(SaveManager.get_saved_backpack().is_empty() and SaveManager.get_saved_stash().size() == 1, "Death wipes backpack and preserves stash")
 	check(SaveManager.get_coins() == coins_before_death and SaveManager.get_backpack_limit() == 5, "Death preserves coins and permanent backpack upgrade")
 	await get_tree().create_timer(1.7).timeout
 	battle.player_escape()
@@ -252,7 +375,7 @@ func _test_flow() -> void:
 		return
 	lobby = get_tree().current_scene
 	check(lobby.creation_ui.visible and GameState.current_level == 1, "Next character starts at level one")
-	check(lobby.player_node.sprite.material_overlay.get_shader_parameter("dissolve_amount") == 0.0, "New player instance does not inherit death dissolve")
+	check(is_equal_approx(lobby.player_node.sprite.modulate.a, 1.0), "New player instance does not inherit death fade")
 	await get_tree().create_timer(0.8).timeout
 	get_tree().current_scene = null
 	lobby.queue_free()

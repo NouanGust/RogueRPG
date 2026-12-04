@@ -7,6 +7,7 @@ extends Resource
 
 @export_group("Efeito")
 @export_enum("damage", "heal", "buff", "debuff", "damage_debuff", "drain") var effect_type: String = "damage"
+@export_enum("physical", "magic") var damage_type: String = "physical"
 @export var power_multiplier: float = 1.0
 @export var flat_bonus: int = 0
 @export_range(1, 100) var accuracy: int = 100

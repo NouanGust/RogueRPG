@@ -13,8 +13,9 @@ func setup(item_data: ItemData, shop: CampController) -> void:
 	current_item = item_data
 	shop_reference = shop
 	
-	name_label.text = current_item.item_name
-	desc_label.text = current_item.description
+	name_label.text = current_item.get_display_title()
+	name_label.add_theme_color_override("font_color", current_item.get_rarity_color())
+	desc_label.text = "[%s] %s" % [current_item.get_slot_label(), current_item.description]
 	
 	if current_item.icon:
 		item_icon.texture = current_item.icon

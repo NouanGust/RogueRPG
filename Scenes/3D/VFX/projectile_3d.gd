@@ -69,7 +69,7 @@ func launch(start_pos: Vector3, target_pos: Vector3, config: Dictionary = {}) ->
 		anim_sprite.material_override = null
 
 	# Luz sutil para projéteis mágicos (desligada se cor for branca padrão ou light_energy == 0)
-	var light_energy: float = float(config.get("light_energy", 1.2 if tint != Color.WHITE else 0.0))
+	var light_energy: float = float(config.get("light_energy", 0.55 if tint != Color.WHITE else 0.0))
 	glow_light.light_color = tint
 	glow_light.light_energy = light_energy
 

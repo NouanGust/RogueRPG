@@ -20,19 +20,19 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.01, 0.025, 0.025, 0.2)
+color = Color(0.01, 0.025, 0.025, 0.14)
 mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="."]
 layout_mode = 1
 anchor_left = 0.54
-anchor_top = 0.1
-anchor_right = 0.94
-anchor_bottom = 0.9
+anchor_top = 0.06
+anchor_right = 0.95
+anchor_bottom = 0.94
 
 [node name="VBox" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 14
 
 [node name="Eyebrow" type="Label" parent="Panel/VBox"]
 layout_mode = 2
@@ -44,117 +44,310 @@ theme_override_colors/font_color = Color(0.82, 0.65, 0.38, 1)
 layout_mode = 2
 text = "Configurações"
 theme_override_fonts/font = ExtResource("3_amarante")
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 30
 
 [node name="Subtitle" type="Label" parent="Panel/VBox"]
 layout_mode = 2
-text = "Encontre o som da sua aventura."
-theme_override_font_sizes/font_size = 16
+text = "Ajuste o som e as cores da sua aventura."
+theme_override_font_sizes/font_size = 15
 
 [node name="Separator" type="HSeparator" parent="Panel/VBox"]
 layout_mode = 2
 
-[node name="Master" type="VBoxContainer" parent="Panel/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Heading" type="HBoxContainer" parent="Panel/VBox/Master"]
-layout_mode = 2
-
-[node name="Name" type="Label" parent="Panel/VBox/Master/Heading"]
-layout_mode = 2
-text = "Volume geral"
-theme_override_font_sizes/font_size = 18
-size_flags_horizontal = 3
-
-[node name="Value" type="Label" parent="Panel/VBox/Master/Heading"]
-layout_mode = 2
-text = "100%"
-theme_override_font_sizes/font_size = 18
-custom_minimum_size = Vector2(55, 0)
-horizontal_alignment = 2
-
-[node name="Slider" type="HSlider" parent="Panel/VBox/Master"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 28)
-max_value = 1.0
-step = 0.01
-
-[node name="Hint" type="Label" parent="Panel/VBox/Master"]
-layout_mode = 2
-text = "Todo o áudio do jogo"
-theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.67, 0.74, 0.68, 1)
-
-[node name="Music" type="VBoxContainer" parent="Panel/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Heading" type="HBoxContainer" parent="Panel/VBox/Music"]
-layout_mode = 2
-
-[node name="Name" type="Label" parent="Panel/VBox/Music/Heading"]
-layout_mode = 2
-text = "Música"
-theme_override_font_sizes/font_size = 18
-size_flags_horizontal = 3
-
-[node name="Value" type="Label" parent="Panel/VBox/Music/Heading"]
-layout_mode = 2
-text = "100%"
-theme_override_font_sizes/font_size = 18
-custom_minimum_size = Vector2(55, 0)
-horizontal_alignment = 2
-
-[node name="Slider" type="HSlider" parent="Panel/VBox/Music"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 28)
-max_value = 1.0
-step = 0.01
-
-[node name="Hint" type="Label" parent="Panel/VBox/Music"]
-layout_mode = 2
-text = "Trilha do acampamento e da jornada"
-theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.67, 0.74, 0.68, 1)
-
-[node name="SFX" type="VBoxContainer" parent="Panel/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Heading" type="HBoxContainer" parent="Panel/VBox/SFX"]
-layout_mode = 2
-
-[node name="Name" type="Label" parent="Panel/VBox/SFX/Heading"]
-layout_mode = 2
-text = "Efeitos"
-theme_override_font_sizes/font_size = 18
-size_flags_horizontal = 3
-
-[node name="Value" type="Label" parent="Panel/VBox/SFX/Heading"]
-layout_mode = 2
-text = "100%"
-theme_override_font_sizes/font_size = 18
-custom_minimum_size = Vector2(55, 0)
-horizontal_alignment = 2
-
-[node name="Slider" type="HSlider" parent="Panel/VBox/SFX"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 28)
-max_value = 1.0
-step = 0.01
-
-[node name="Hint" type="Label" parent="Panel/VBox/SFX"]
-layout_mode = 2
-text = "Ataques, dados e interface"
-theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.67, 0.74, 0.68, 1)
-
-[node name="Spacer" type="Control" parent="Panel/VBox"]
+[node name="Scroll" type="ScrollContainer" parent="Panel/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="Back" type="Button" parent="Panel/VBox"]
+[node name="List" type="VBoxContainer" parent="Panel/VBox/Scroll"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="AudioSection" type="Label" parent="Panel/VBox/Scroll/List"]
+layout_mode = 2
+text = "ÁUDIO"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.82, 0.65, 0.38, 1)
+
+[node name="Master" type="VBoxContainer" parent="Panel/VBox/Scroll/List"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="HBoxContainer" parent="Panel/VBox/Scroll/List/Master"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Panel/VBox/Scroll/List/Master/Heading"]
+layout_mode = 2
+text = "Volume geral"
+theme_override_font_sizes/font_size = 17
+size_flags_horizontal = 3
+
+[node name="Value" type="Label" parent="Panel/VBox/Scroll/List/Master/Heading"]
+layout_mode = 2
+text = "100%"
+theme_override_font_sizes/font_size = 17
+custom_minimum_size = Vector2(58, 0)
+horizontal_alignment = 2
+
+[node name="Slider" type="HSlider" parent="Panel/VBox/Scroll/List/Master"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 24)
+max_value = 1.0
+step = 0.01
+
+[node name="Hint" type="Label" parent="Panel/VBox/Scroll/List/Master"]
+layout_mode = 2
+text = "Todo o áudio do jogo"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.67, 0.74, 0.68, 1)
+
+[node name="Music" type="VBoxContainer" parent="Panel/VBox/Scroll/List"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="HBoxContainer" parent="Panel/VBox/Scroll/List/Music"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Panel/VBox/Scroll/List/Music/Heading"]
+layout_mode = 2
+text = "Música"
+theme_override_font_sizes/font_size = 17
+size_flags_horizontal = 3
+
+[node name="Value" type="Label" parent="Panel/VBox/Scroll/List/Music/Heading"]
+layout_mode = 2
+text = "100%"
+theme_override_font_sizes/font_size = 17
+custom_minimum_size = Vector2(58, 0)
+horizontal_alignment = 2
+
+[node name="Slider" type="HSlider" parent="Panel/VBox/Scroll/List/Music"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 24)
+max_value = 1.0
+step = 0.01
+
+[node name="Hint" type="Label" parent="Panel/VBox/Scroll/List/Music"]
+layout_mode = 2
+text = "Trilha do acampamento e da jornada"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.67, 0.74, 0.68, 1)
+
+[node name="SFX" type="VBoxContainer" parent="Panel/VBox/Scroll/List"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="HBoxContainer" parent="Panel/VBox/Scroll/List/SFX"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Panel/VBox/Scroll/List/SFX/Heading"]
+layout_mode = 2
+text = "Efeitos"
+theme_override_font_sizes/font_size = 17
+size_flags_horizontal = 3
+
+[node name="Value" type="Label" parent="Panel/VBox/Scroll/List/SFX/Heading"]
+layout_mode = 2
+text = "100%"
+theme_override_font_sizes/font_size = 17
+custom_minimum_size = Vector2(58, 0)
+horizontal_alignment = 2
+
+[node name="Slider" type="HSlider" parent="Panel/VBox/Scroll/List/SFX"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 24)
+max_value = 1.0
+step = 0.01
+
+[node name="Hint" type="Label" parent="Panel/VBox/Scroll/List/SFX"]
+layout_mode = 2
+text = "Ataques, dados e interface"
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.67, 0.74, 0.68, 1)
+
+[node name="VisualSeparator" type="HSeparator" parent="Panel/VBox/Scroll/List"]
+layout_mode = 2
+
+[node name="VisualSection" type="Label" parent="Panel/VBox/Scroll/List"]
+layout_mode = 2
+text = "VISUAL E CORES"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.82, 0.65, 0.38, 1)
+
+[node name="Gamma" type="VBoxContainer" parent="Panel/VBox/Scroll/List"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="HBoxContainer" parent="Panel/VBox/Scroll/List/Gamma"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Panel/VBox/Scroll/List/Gamma/Heading"]
+layout_mode = 2
+text = "Gamma"
+theme_override_font_sizes/font_size = 17
+size_flags_horizontal = 3
+
+[node name="Value" type="Label" parent="Panel/VBox/Scroll/List/Gamma/Heading"]
+layout_mode = 2
+text = "1.18"
+theme_override_font_sizes/font_size = 17
+custom_minimum_size = Vector2(58, 0)
+horizontal_alignment = 2
+
+[node name="Slider" type="HSlider" parent="Panel/VBox/Scroll/List/Gamma"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 24)
+min_value = 0.5
+max_value = 2.0
+step = 0.01
+value = 1.18
+
+[node name="Contrast" type="VBoxContainer" parent="Panel/VBox/Scroll/List"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="HBoxContainer" parent="Panel/VBox/Scroll/List/Contrast"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Panel/VBox/Scroll/List/Contrast/Heading"]
+layout_mode = 2
+text = "Contraste"
+theme_override_font_sizes/font_size = 17
+size_flags_horizontal = 3
+
+[node name="Value" type="Label" parent="Panel/VBox/Scroll/List/Contrast/Heading"]
+layout_mode = 2
+text = "1.12"
+theme_override_font_sizes/font_size = 17
+custom_minimum_size = Vector2(58, 0)
+horizontal_alignment = 2
+
+[node name="Slider" type="HSlider" parent="Panel/VBox/Scroll/List/Contrast"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 24)
+min_value = 0.5
+max_value = 2.0
+step = 0.01
+value = 1.12
+
+[node name="Saturation" type="VBoxContainer" parent="Panel/VBox/Scroll/List"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="HBoxContainer" parent="Panel/VBox/Scroll/List/Saturation"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Panel/VBox/Scroll/List/Saturation/Heading"]
+layout_mode = 2
+text = "Saturação"
+theme_override_font_sizes/font_size = 17
+size_flags_horizontal = 3
+
+[node name="Value" type="Label" parent="Panel/VBox/Scroll/List/Saturation/Heading"]
+layout_mode = 2
+text = "1.16"
+theme_override_font_sizes/font_size = 17
+custom_minimum_size = Vector2(58, 0)
+horizontal_alignment = 2
+
+[node name="Slider" type="HSlider" parent="Panel/VBox/Scroll/List/Saturation"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 24)
+min_value = 0.0
+max_value = 2.0
+step = 0.01
+value = 1.16
+
+[node name="Brightness" type="VBoxContainer" parent="Panel/VBox/Scroll/List"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="HBoxContainer" parent="Panel/VBox/Scroll/List/Brightness"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Panel/VBox/Scroll/List/Brightness/Heading"]
+layout_mode = 2
+text = "Brilho"
+theme_override_font_sizes/font_size = 17
+size_flags_horizontal = 3
+
+[node name="Value" type="Label" parent="Panel/VBox/Scroll/List/Brightness/Heading"]
+layout_mode = 2
+text = "1.00"
+theme_override_font_sizes/font_size = 17
+custom_minimum_size = Vector2(58, 0)
+horizontal_alignment = 2
+
+[node name="Slider" type="HSlider" parent="Panel/VBox/Scroll/List/Brightness"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 24)
+min_value = 0.5
+max_value = 1.5
+step = 0.01
+value = 1.0
+
+[node name="Vignette" type="VBoxContainer" parent="Panel/VBox/Scroll/List"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="HBoxContainer" parent="Panel/VBox/Scroll/List/Vignette"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Panel/VBox/Scroll/List/Vignette/Heading"]
+layout_mode = 2
+text = "Vinheta"
+theme_override_font_sizes/font_size = 17
+size_flags_horizontal = 3
+
+[node name="Value" type="Label" parent="Panel/VBox/Scroll/List/Vignette/Heading"]
+layout_mode = 2
+text = "28%"
+theme_override_font_sizes/font_size = 17
+custom_minimum_size = Vector2(58, 0)
+horizontal_alignment = 2
+
+[node name="Slider" type="HSlider" parent="Panel/VBox/Scroll/List/Vignette"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 24)
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+value = 0.28
+
+[node name="TreeSway" type="HBoxContainer" parent="Panel/VBox/Scroll/List"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Panel/VBox/Scroll/List/TreeSway"]
+layout_mode = 2
+text = "Movimento das árvores"
+theme_override_font_sizes/font_size = 17
+size_flags_horizontal = 3
+
+[node name="Toggle" type="CheckButton" parent="Panel/VBox/Scroll/List/TreeSway"]
+layout_mode = 2
+button_pressed = true
+text = "Ativado"
+
+[node name="Actions" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ResetVisual" type="Button" parent="Panel/VBox/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Restaurar cores"
+custom_minimum_size = Vector2(0, 44)
+
+[node name="Back" type="Button" parent="Panel/VBox/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Voltar"
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 44)
+
+[node name="QuitGame" type="Button" parent="Panel/VBox/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Sair do jogo"
+custom_minimum_size = Vector2(0, 44)

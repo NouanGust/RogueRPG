@@ -16,6 +16,7 @@ signal setup_finished
 @export var frames: SpriteFrames
 var class_data: ClassData
 var _aura_active: bool = false
+var _death_tween: Tween = null
 
 func _process(_delta: float) -> void:
 	if _aura_active:
@@ -114,8 +115,17 @@ func _on_health_changed(_current: int, _maximum: int) -> void:
 
 func _on_died() -> void:
 	_on_aura_changed("none", "")
-	var tween := create_tween()
-	tween.tween_property(sprite, "modulate:a", 0.0, 1.4).set_trans(Tween.TRANS_CUBIC)
+	if is_instance_valid(_death_tween):
+		_death_tween.kill()
+	_death_tween = create_tween()
+	_death_tween.tween_property(sprite, "modulate:a", 0.0, 1.4).set_trans(Tween.TRANS_CUBIC)
+
+func revive_visual() -> void:
+	if is_instance_valid(_death_tween):
+		_death_tween.kill()
+		_death_tween = null
+	sprite.modulate.a = 1.0
+	play_idle()
 
 
 func play_anim(anim_name: String) -> void:

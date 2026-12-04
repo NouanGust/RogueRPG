@@ -47,6 +47,7 @@ func setup(data: EnemyData, rolled_value:int) -> void:
 	
 	stats_component.setup_from_enemy(enemy_data, rolled_value)
 	health_component.setup(stats_component.get_value("max_hp"))
+	combat_component.reset_crit_bag()
 	setup_finished.emit()
 
 func _on_aura_changed(aura_type: String, stat_name: String) -> void:

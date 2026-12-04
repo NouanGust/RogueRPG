@@ -152,6 +152,10 @@ func _update_main_ui_info() -> void:
 		profile_label.text = "Nenhum Perfil"
 
 	if GameState.selected_class != null:
+		player_node.stats_component.set_equipment_bonuses(GameState.get_equipped_list())
+		var eq_max_hp := player_node.stats_component.get_value("max_hp")
+		if player_node.health_component.max_hp != eq_max_hp:
+			player_node.health_component.setup(eq_max_hp)
 		var char_class = GameState.selected_class.display_name
 		var attrs = GameState.rolled_attributes
 		var current_level = GameState.current_level
@@ -197,8 +201,10 @@ func _update_main_ui_info() -> void:
 		var def_tooltip = "Defesa da Classe: %d | Bónus (Agilidade): +%d | Modificadores: %d" % [class_base_def, int(agi_value / 2), mod_def]
 		if mod_def > 0: def_tooltip = "Defesa da Classe: %d | Bónus (Agilidade): +%d | Modificadores: +%d" % [class_base_def, int(agi_value / 2), mod_def]
 		
+		var total_mdef := player_node.stats_component.get_value("magic_defense")
 		info_text += "[hint=%s][b]Dano:[/b] %d[/hint]\n" % [atk_tooltip, total_base_atk + mod_atk]
-		info_text += "[hint=%s][b]Defesa:[/b] %d[/hint]\n\n" % [def_tooltip, total_base_def + mod_def]
+		info_text += "[hint=%s][b]Defesa Física:[/b] %d[/hint]\n" % [def_tooltip, total_base_def + mod_def]
+		info_text += "[b]Defesa Mágica:[/b] %d\n\n" % total_mdef
 		# --- ATRIBUTOS PRINCIPAIS ---
 		var stat_names = {
 			"strength": "Força",
@@ -220,6 +226,15 @@ func _update_main_ui_info() -> void:
 			if mod_val >= 0: stat_tooltip = "Valor Base (Dado): %d | Modificador: +%d" % [base_val, mod_val]
 			
 			info_text += "[hint=%s]%s: %d[/hint]\n" % [stat_tooltip, stat_names[stat_key], total_val]
+
+		info_text += "\n[b]Traços Equipados (%d/3):[/b]\n" % GameState.get_equipped_count()
+		var slot_pt := {"defense": "Def", "attack": "Atq", "special": "Esp"}
+		for slot in GameState.EQUIPMENT_SLOTS:
+			var eq_item: ItemData = GameState.get_equipped_item(slot)
+			if eq_item != null:
+				info_text += "[color=#%s]%s: %s (d%d)[/color]\n" % [eq_item.get_rarity_hex(), slot_pt[slot], eq_item.item_name, eq_item.get_dice_sides()]
+			else:
+				info_text += "[color=#888888]%s: —[/color]\n" % slot_pt[slot]
 		
 		stats_label.text = info_text
 	else:

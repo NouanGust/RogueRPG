@@ -260,9 +260,9 @@ animations = [{
 [resource]
 script = ExtResource("1_p0hvy")
 sprite_frames = SubResource("SpriteFrames_nfcsj")
-base_hp = 7
-base_attack = 2
-base_defense = 3
+base_hp = 20
+base_attack = 7
+base_defense = 4
 xp_reward = 12
 slash_palette = 3
 attacks = Array[ExtResource("7_atk_script")]([ExtResource("8_es1"), ExtResource("9_es2"), ExtResource("10_es3"), ExtResource("11_es4")])

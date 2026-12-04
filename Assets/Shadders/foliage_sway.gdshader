@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled;
 
+global uniform float foliage_sway_enabled;
+
 uniform sampler2D albedo_texture : source_color, filter_nearest;
 uniform vec4 tint_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform float sway_speed : hint_range(0.1, 6.0) = 1.6;
@@ -24,14 +26,17 @@ void vertex() {
 		MODEL_MATRIX[3]
 	);
 
-	// Movimento leve de vento com fase única por posição no mundo
-	float world_phase = MODEL_MATRIX[3].x * 1.7 + MODEL_MATRIX[3].z * 1.3 + phase_offset;
-	float height_factor = mix(base_sway, 1.0, clamp(1.0 - UV.y, 0.0, 1.0));
-	float gust = sin(TIME * sway_speed + world_phase) * 0.72
-		+ sin(TIME * sway_speed * 2.15 + world_phase * 1.37) * 0.28;
+	// Movimento leve de vento com fase única por posição no mundo (controlado via configuração)
+	float effective_sway = sway_strength * foliage_sway_enabled;
+	if (effective_sway > 0.0001) {
+		float world_phase = MODEL_MATRIX[3].x * 1.7 + MODEL_MATRIX[3].z * 1.3 + phase_offset;
+		float height_factor = mix(base_sway, 1.0, clamp(1.0 - UV.y, 0.0, 1.0));
+		float gust = sin(TIME * sway_speed + world_phase) * 0.72
+			+ sin(TIME * sway_speed * 2.15 + world_phase * 1.37) * 0.28;
 
-	VERTEX.x += gust * sway_strength * height_factor;
-	VERTEX.y += cos(TIME * sway_speed * 1.3 + world_phase) * sway_strength * 0.12 * height_factor;
+		VERTEX.x += gust * effective_sway * height_factor;
+		VERTEX.y += cos(TIME * sway_speed * 1.3 + world_phase) * effective_sway * 0.12 * height_factor;
+	}
 }
 
 void fragment() {

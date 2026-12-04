@@ -54,11 +54,19 @@ var progress_label: Label
 var xp_bar: ProgressBar
 var coin_counter_label: Label
 var enemy_info_label: Label
+var elite_mechanic_label: Label
 var moves_container: HBoxContainer
 var moves_grid: GridContainer
 var move_buttons: Array[Button] = []
 var current_attacks: Array[AttackData] = []
 var _elite_intro_overlay: Control = null
+var _current_shield: int = 0
+var _last_player_hp: int = 0
+var _last_player_max_hp: int = 1
+var _traits_hud_box: HBoxContainer = null
+var _sacrifice_overlay: Control = null
+var _loot_equip_button: Button = null
+var _settings_ui: Control = null
 
 func _ready() -> void:
 	camp_back_button = Button.new()
@@ -78,6 +86,8 @@ func _ready() -> void:
 
 	_build_player_progress_hud()
 	_build_enemy_info_label()
+	_build_equipped_traits_hud()
+	_build_loot_equip_button()
 	GameState.xp_changed.connect(func(_xp: int): _update_progress())
 	GameState.level_changed.connect(func(_lvl: int): _update_progress())
 	_update_progress(false)
@@ -104,6 +114,13 @@ func _ready() -> void:
 	backpack_button.pressed.connect(func(): _on_loot_chosen("backpack"))
 	stash_button.pressed.connect(func(): _on_loot_chosen("stash"))
 	sell_button.pressed.connect(func(): _on_loot_chosen("sell"))
+	_settings_ui = preload("res://Scenes/main/SettingsScene.tscn").instantiate()
+	_settings_ui.z_index = 50
+	if _settings_ui.has_node("Shade"):
+		_settings_ui.get_node("Shade").mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_settings_ui)
+	_settings_ui.hide()
+	_settings_ui.back_requested.connect(_close_settings_menu)
 
 func _build_moves_menu() -> void:
 	moves_container = HBoxContainer.new()
@@ -382,10 +399,34 @@ func _close_moves_menu() -> void:
 	if KeyboardNav.is_keyboard_mode() and attack_button != null and attack_button.is_visible_in_tree() and not attack_button.disabled:
 		attack_button.grab_focus()
 
+func _open_settings_menu() -> void:
+	if _settings_ui == null:
+		return
+	_close_moves_menu()
+	if inventory_panel != null and inventory_panel.visible:
+		inventory_panel.close_panel()
+	if AudioManager.has_method("play_ui_click"):
+		AudioManager.play_ui_click()
+	_settings_ui.show()
+	if _settings_ui.has_node("Panel/VBox/Actions/Back"):
+		_settings_ui.get_node("Panel/VBox/Actions/Back").grab_focus()
+
+func _close_settings_menu() -> void:
+	if _settings_ui == null:
+		return
+	_settings_ui.hide()
+	if KeyboardNav.is_keyboard_mode() and attack_button != null and attack_button.is_visible_in_tree() and not attack_button.disabled:
+		attack_button.grab_focus()
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
-	if _elite_intro_overlay != null:
+	if _elite_intro_overlay != null or _sacrifice_overlay != null:
+		return
+	if _settings_ui != null and _settings_ui.visible:
+		if event.is_action_pressed("ui_cancel"):
+			_close_settings_menu()
+			get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("ui_cancel"):
 		if inventory_panel != null and inventory_panel.visible:
@@ -397,6 +438,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			if AudioManager.has_method("play_ui_cancel"):
 				AudioManager.play_ui_cancel()
 			_close_moves_menu()
+			get_viewport().set_input_as_handled()
+		elif log_container != null and log_container.visible:
+			log_container.hide()
+			get_viewport().set_input_as_handled()
+		else:
+			_open_settings_menu()
 			get_viewport().set_input_as_handled()
 		return
 
@@ -452,10 +499,22 @@ func set_controller(value ) -> void:
 	controller.battle_finished.connect(_on_battle_finished)
 
 func update_player_health(current: int, maximum: int) -> void:
-	player_hp_label.text = "HP: %d/%d" % [current, maximum]
+	_last_player_hp = current
+	_last_player_max_hp = maximum
+	_refresh_player_hp_text()
 	player_hp_bar.max_value = maximum
 	var tween := create_tween()
 	tween.tween_property(player_hp_bar, "value", current, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+func update_player_shield(current_shield: int) -> void:
+	_current_shield = maxi(0, current_shield)
+	_refresh_player_hp_text()
+
+func _refresh_player_hp_text() -> void:
+	if _current_shield > 0:
+		player_hp_label.text = "HP: %d/%d (+%d Escudo)" % [_last_player_hp, _last_player_max_hp, _current_shield]
+	else:
+		player_hp_label.text = "HP: %d/%d" % [_last_player_hp, _last_player_max_hp]
 
 func update_enemy_health(current: int, maximum: int) -> void:
 	enemy_hp_label.text = "HP: %d/%d" % [current, maximum]
@@ -498,10 +557,22 @@ func _on_item_selected(id: int) -> void:
 func show_loot_screen(item: ItemData) -> void:
 	var tween = create_tween()
 	current_loot = item
-	loot_label.text = "O inimigo dropou:\n%s" % item.item_name
+	loot_label.text = "O inimigo dropou:\n%s\n%s" % [item.get_display_title(), item.description]
+	loot_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	loot_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	loot_label.custom_minimum_size = Vector2(360, 0)
+	if _loot_equip_button != null:
+		_loot_equip_button.visible = item.is_equipment()
+		if item.is_equipment():
+			_loot_equip_button.text = "EQUIPAR (%s)" % item.get_slot_label().to_upper()
 	
 	backpack_button.disabled = not GameState.has_inventory_space()
 	item_sprite.texture = item.icon
+	item_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	item_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	item_sprite.custom_minimum_size = Vector2(88, 88)
+	item_sprite.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	item_sprite.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if backpack_button.disabled:
 		backpack_button.text = "MOCHILA CHEIA!"
 	else:
@@ -510,15 +581,188 @@ func show_loot_screen(item: ItemData) -> void:
 	sell_button.text = "VENDER (%d MOEDAS)" % max(1, item.cost/2)
 	
 	loot_panel.show()
-	if not backpack_button.disabled:
+	if _loot_equip_button != null and _loot_equip_button.visible:
+		_loot_equip_button.grab_focus()
+	elif not backpack_button.disabled:
 		backpack_button.grab_focus()
 	else:
 		stash_button.grab_focus()
 	
-	item_sprite.pivot_offset = item_sprite.size / 2.0
+	item_sprite.pivot_offset = Vector2(44, 44)
 	item_sprite.scale = Vector2.ZERO
 	
-	tween.tween_property(item_sprite, "scale", Vector2.ONE, 0.8).set_trans(Tween.TRANS_SPRING).set_ease(Tween.EASE_OUT)
+	tween.tween_property(item_sprite, "scale", Vector2.ONE, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _build_loot_equip_button() -> void:
+	if _loot_equip_button != null or backpack_button == null:
+		return
+	var parent_vbox := backpack_button.get_parent()
+	if parent_vbox == null:
+		return
+	_loot_equip_button = Button.new()
+	_loot_equip_button.text = "EQUIPAR"
+	_loot_equip_button.add_theme_stylebox_override("normal", STYLE_CONFIRM)
+	_loot_equip_button.add_theme_stylebox_override("hover", STYLE_CONFIRM_HOVER)
+	_loot_equip_button.add_theme_stylebox_override("pressed", STYLE_CONFIRM_HOVER)
+	_loot_equip_button.pressed.connect(func(): _on_loot_chosen("equip"))
+	parent_vbox.add_child(_loot_equip_button)
+	parent_vbox.move_child(_loot_equip_button, backpack_button.get_index())
+	_loot_equip_button.hide()
+
+func _build_equipped_traits_hud() -> void:
+	if _traits_hud_box != null:
+		return
+	_traits_hud_box = HBoxContainer.new()
+	_traits_hud_box.position = Vector2(24, 108)
+	_traits_hud_box.add_theme_constant_override("separation", 6)
+	add_child(_traits_hud_box)
+	update_equipped_traits(GameState.equipped_items)
+
+func update_equipped_traits(equipped: Dictionary) -> void:
+	if _traits_hud_box == null:
+		return
+	for child in _traits_hud_box.get_children():
+		child.queue_free()
+	var slot_short := {"defense": "DEF", "attack": "ATQ", "special": "ESP"}
+	for slot in GameState.EQUIPMENT_SLOTS:
+		var item: ItemData = equipped.get(slot, null)
+		var pill := PanelContainer.new()
+		pill.custom_minimum_size = Vector2(46, 46)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.08, 0.09, 0.12, 0.85)
+		sb.border_width_left = 2
+		sb.border_width_right = 2
+		sb.border_width_top = 2
+		sb.border_width_bottom = 2
+		sb.corner_radius_top_left = 6
+		sb.corner_radius_top_right = 6
+		sb.corner_radius_bottom_left = 6
+		sb.corner_radius_bottom_right = 6
+		sb.border_color = item.get_rarity_color() if item != null else Color(0.32, 0.34, 0.40, 0.7)
+		pill.add_theme_stylebox_override("panel", sb)
+		var inner := VBoxContainer.new()
+		inner.alignment = BoxContainer.ALIGNMENT_CENTER
+		pill.add_child(inner)
+		if item != null:
+			var tex := TextureRect.new()
+			tex.texture = item.icon
+			tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			tex.custom_minimum_size = Vector2(28, 28)
+			inner.add_child(tex)
+			pill.tooltip_text = "%s\n(Traço de %s — pode ser sacrificado ao chegar a 0 HP)" % [item.get_full_tooltip(), item.get_slot_label()]
+		else:
+			var lbl := Label.new()
+			lbl.text = slot_short[slot]
+			lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lbl.add_theme_font_size_override("font_size", 11)
+			lbl.add_theme_color_override("font_color", Color(0.5, 0.52, 0.58, 0.85))
+			inner.add_child(lbl)
+			pill.tooltip_text = "Slot de %s vazio" % slot_short[slot]
+		_traits_hud_box.add_child(pill)
+
+func show_sacrifice_modal(equipped: Array[ItemData], max_hp: int) -> void:
+	hide_sacrifice_modal()
+	_close_moves_menu()
+	if inventory_panel != null and inventory_panel.visible:
+		inventory_panel.close_panel()
+	var overlay := ColorRect.new()
+	overlay.name = "SacrificeModal"
+	overlay.color = Color(0.03, 0.02, 0.04, 0.78)
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(overlay)
+	_sacrifice_overlay = overlay
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(540, 0)
+	panel.theme = preload("res://Scenes/ui/adventure_theme.tres")
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.10, 0.08, 0.12, 0.96)
+	sb.border_width_left = 3
+	sb.border_width_right = 3
+	sb.border_width_top = 3
+	sb.border_width_bottom = 3
+	sb.border_color = Color(0.95, 0.68, 0.22, 1.0)
+	sb.corner_radius_top_left = 10
+	sb.corner_radius_top_right = 10
+	sb.corner_radius_bottom_left = 10
+	sb.corner_radius_bottom_right = 10
+	sb.content_margin_left = 24
+	sb.content_margin_right = 24
+	sb.content_margin_top = 20
+	sb.content_margin_bottom = 20
+	panel.add_theme_stylebox_override("panel", sb)
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	panel.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "ÚLTIMO SUSPIRO — SACRIFICAR UM TRAÇO?"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_override("font", FONT_SUBTITLE)
+	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.25, 1.0))
+	vbox.add_child(title)
+
+	var subtitle := Label.new()
+	subtitle.text = "Sua vida chegou a 0! Escolha um item equipado para DESTRUIR permanentemente e voltar ao combate, ou aceite a derrota."
+	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(subtitle)
+
+	var first_btn: Button = null
+	for item in equipped:
+		if item == null:
+			continue
+		var base_heal := maxi(1, roundi(float(max_hp) * item.get_sacrifice_heal_ratio()))
+		var sides := item.get_dice_sides()
+		var dice_txt := "2×(1d%d)" % sides if item.special_effect_id == &"pacoquita" else "1d%d" % sides
+		var btn := Button.new()
+		btn.text = "Sacrificar %s [%s | %s]\nRecupera %d + %s HP" % [item.item_name, item.get_slot_label(), item.get_rarity_label(), base_heal, dice_txt]
+		btn.icon = item.icon
+		btn.expand_icon = true
+		btn.custom_minimum_size = Vector2(0, 56)
+		btn.add_theme_constant_override("icon_max_width", 36)
+		btn.add_theme_color_override("font_color", item.get_rarity_color())
+		btn.pressed.connect(func():
+			if AudioManager.has_method("play_ui_choose"):
+				AudioManager.play_ui_choose()
+			if controller != null and controller.has_method("resolve_sacrifice"):
+				controller.resolve_sacrifice(item.item_type)
+		)
+		vbox.add_child(btn)
+		if first_btn == null:
+			first_btn = btn
+
+	var give_up := Button.new()
+	give_up.text = "ACEITAR DERROTA (Perder personagem, mochila e equipamentos)"
+	give_up.custom_minimum_size = Vector2(0, 42)
+	give_up.add_theme_stylebox_override("normal", STYLE_QUIT)
+	give_up.add_theme_stylebox_override("hover", STYLE_QUIT_HOVER)
+	give_up.add_theme_stylebox_override("pressed", STYLE_QUIT_HOVER)
+	give_up.pressed.connect(func():
+		if AudioManager.has_method("play_ui_cancel"):
+			AudioManager.play_ui_cancel()
+		if controller != null and controller.has_method("resolve_sacrifice"):
+			controller.resolve_sacrifice("")
+	)
+	vbox.add_child(give_up)
+	if first_btn != null:
+		first_btn.grab_focus()
+	else:
+		give_up.grab_focus()
+
+func hide_sacrifice_modal() -> void:
+	if is_instance_valid(_sacrifice_overlay):
+		_sacrifice_overlay.queue_free()
+	_sacrifice_overlay = null
 
 
 func _on_loot_chosen(decision: String) -> void:
@@ -588,11 +832,26 @@ func set_enemy_bar_position(screen_pos: Vector2) -> void:
 			screen_pos.x - lbl_size.x * 0.5,
 			bar_pos.y - lbl_size.y - 3.0
 		)
+		if elite_mechanic_label != null and not elite_mechanic_label.text.is_empty():
+			var mech_size: Vector2 = elite_mechanic_label.get_combined_minimum_size()
+			elite_mechanic_label.global_position = Vector2(
+				screen_pos.x - mech_size.x * 0.5,
+				enemy_info_label.global_position.y - mech_size.y - 2.0
+			)
 
 func set_enemy_bar_visible(is_visible: bool) -> void:
 	enemy_hp_bar.visible = is_visible
 	if enemy_info_label != null:
 		enemy_info_label.visible = is_visible
+	if elite_mechanic_label != null:
+		elite_mechanic_label.visible = is_visible and not elite_mechanic_label.text.is_empty()
+
+func set_elite_mechanic_hint(hint_text: String, accent: Color = Color(1.0, 0.85, 0.36, 1.0)) -> void:
+	if elite_mechanic_label == null:
+		return
+	elite_mechanic_label.text = hint_text
+	elite_mechanic_label.add_theme_color_override("font_color", accent)
+	elite_mechanic_label.visible = enemy_hp_bar.visible and not hint_text.is_empty()
 
 func set_enemy_info(enemy_name: String, enemy_level: int, is_elite: bool = false) -> void:
 	if enemy_info_label == null:
@@ -793,6 +1052,19 @@ func _build_enemy_info_label() -> void:
 	add_child(enemy_info_label)
 	if inventory_panel != null:
 		move_child(enemy_info_label, inventory_panel.get_index())
+
+	elite_mechanic_label = Label.new()
+	elite_mechanic_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	elite_mechanic_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	elite_mechanic_label.theme = preload("res://Scenes/ui/adventure_theme.tres")
+	elite_mechanic_label.add_theme_font_size_override("font_size", 13)
+	elite_mechanic_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.36, 1.0))
+	elite_mechanic_label.add_theme_color_override("font_outline_color", Color(0.04, 0.05, 0.08, 0.95))
+	elite_mechanic_label.add_theme_constant_override("outline_size", 4)
+	elite_mechanic_label.visible = false
+	add_child(elite_mechanic_label)
+	if inventory_panel != null:
+		move_child(elite_mechanic_label, inventory_panel.get_index())
 
 func _update_progress(animate: bool = true) -> void:
 	var req_xp: int = maxi(1, GameState.get_xp_required())

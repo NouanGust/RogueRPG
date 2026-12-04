@@ -47,8 +47,11 @@
 [ext_resource type="Texture2D" uid="uid://dh2scpx25ju8w" path="res://Assets/2D/bushes/bush24.png" id="40_bush2"]
 [ext_resource type="Shader" uid="uid://dyfwn58tfv0dk" path="res://Assets/Shadders/foliage_sway.gdshader" id="41_sway"]
 [ext_resource type="Theme" uid="uid://dog2thwrjj5pg" path="res://Scenes/ui/adventure_theme.tres" id="42_theme"]
-[ext_resource type="FontFile" path="res://Assets/Fonts/FrederickatheGreat-Regular.ttf" id="43_fredericka"]
-[ext_resource type="FontFile" path="res://Assets/Fonts/Amarante-Regular.ttf" id="44_amarante"]
+[ext_resource type="FontFile" uid="uid://pd37cqq1ph6j" path="res://Assets/Fonts/FrederickatheGreat-Regular.ttf" id="43_fredericka"]
+[ext_resource type="FontFile" uid="uid://dr7j1qoxbp4co" path="res://Assets/Fonts/Amarante-Regular.ttf" id="44_amarante"]
+[ext_resource type="Texture2D" uid="uid://br4nmej8jgch1" path="res://Assets/UI/panel-border-003.png" id="45_card_border"]
+[ext_resource type="Shader" path="res://Assets/Shadders/post_process_grading.gdshader" id="46_post_grading"]
+[ext_resource type="Script" path="res://Scripts/ui/post_process_sync.gd" id="47_post_sync"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_y0unm"]
 panorama = ExtResource("3_nnteq")
@@ -58,7 +61,21 @@ sky_material = SubResource("PanoramaSkyMaterial_y0unm")
 
 [sub_resource type="Environment" id="Environment_mow7t"]
 background_mode = 2
+background_energy_multiplier = 0.95
 sky = SubResource("Sky_w1iuc")
+ambient_light_sky_contribution = 0.7
+tonemap_mode = 2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_post_grading"]
+shader = ExtResource("46_post_grading")
+shader_parameter/gamma = 1.18
+shader_parameter/contrast = 1.12
+shader_parameter/saturation = 1.16
+shader_parameter/brightness = 1.0
+shader_parameter/shadow_tint = Color(0.94, 0.97, 1.05, 1)
+shader_parameter/highlight_tint = Color(1.04, 1.01, 0.96, 1)
+shader_parameter/vignette_strength = 0.26
+shader_parameter/vignette_softness = 0.65
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qmoyw"]
 albedo_texture = ExtResource("4_wimh0")
@@ -67,17 +84,21 @@ albedo_texture = ExtResource("4_wimh0")
 material = SubResource("StandardMaterial3D_qmoyw")
 size = Vector2(20, 20)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bcmnq"]
-bg_color = Color(1, 1, 1, 0)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1l5k2"]
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5hc7j"]
 bg_color = Color(0, 0, 0, 0.5019608)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1l5k2"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_attr_card"]
+texture = ExtResource("45_card_border")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_h14am"]
 texture = ExtResource("26_1l5k2")
@@ -132,14 +153,25 @@ environment = SubResource("Environment_mow7t")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1036842808]
 transform = Transform3D(1, 0, 0, 0, 0.8927353, 0.45058152, 0, -0.45058152, 0.8927353, 0, 1.1852698, 0)
+light_color = Color(1, 0.98, 0.94, 1)
+light_energy = 0.85
 shadow_enabled = true
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=354282780]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7697296e-05, -2.3841858e-07, 0.009364903)
-mesh = SubResource("PlaneMesh_mjxr5")
+[node name="PostProcessLayer" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="PostProcessRect" type="ColorRect" parent="PostProcessLayer"]
+material = SubResource("ShaderMaterial_post_grading")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("47_post_sync")
 
 [node name="MeshInstance3D2" type="MeshInstance3D" parent="." unique_id=51508455]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7697296e-05, -2.3841858e-07, 0.009364903)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.8294408, -5.7697296e-05, -2.3841858e-07, 0.009364903)
 mesh = SubResource("PlaneMesh_mjxr5")
 
 [node name="DynamicCamera" type="Camera3D" parent="." unique_id=1590885466]
@@ -253,7 +285,8 @@ offset_top = -23.0
 offset_right = 42.5
 grow_horizontal = 2
 grow_vertical = 0
-text = "0.1.0 beta"
+text = "versão 2.0 alpha"
+horizontal_alignment = 1
 
 [node name="StashUI" parent="UILayer" unique_id=1886277990 instance=ExtResource("13_wimh0")]
 visible = false
@@ -290,7 +323,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_bcmnq")
+theme_override_styles/panel = SubResource("StyleBoxFlat_5hc7j")
 
 [node name="MarginContainer" type="MarginContainer" parent="UILayer/CreationUI/BackgroundPanel" unique_id=1143754328]
 layout_mode = 1
@@ -374,7 +407,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_1l5k2")
+theme_override_styles/panel = SubResource("StyleBoxFlat_5hc7j")
 
 [node name="MarginContainer" type="MarginContainer" parent="UILayer/AtrributesScene" unique_id=1727410077]
 layout_mode = 1
@@ -404,7 +437,7 @@ vertical_alignment = 1
 
 [node name="ClassInfoPanel" type="PanelContainer" parent="UILayer/AtrributesScene/MarginContainer/VBoxContainer" unique_id=506747971]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_5hc7j")
+theme_override_styles/panel = SubResource("StyleBoxEmpty_1l5k2")
 
 [node name="ClassInfoMargin" type="MarginContainer" parent="UILayer/AtrributesScene/MarginContainer/VBoxContainer/ClassInfoPanel" unique_id=263780812]
 layout_mode = 2
@@ -440,6 +473,7 @@ columns = 4
 [node name="StrengthPanel" type="PanelContainer" parent="UILayer/AtrributesScene/MarginContainer/VBoxContainer/ClassInfoPanel/ClassInfoMargin/ClassInfoVBox/AttributeGrid" unique_id=598944213]
 custom_minimum_size = Vector2(200, 200)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_attr_card")
 
 [node name="MarginContainer" type="MarginContainer" parent="UILayer/AtrributesScene/MarginContainer/VBoxContainer/ClassInfoPanel/ClassInfoMargin/ClassInfoVBox/AttributeGrid/StrengthPanel" unique_id=2009388681]
 layout_mode = 2
@@ -482,6 +516,7 @@ expand_icon = true
 [node name="IntelligencePanel" type="PanelContainer" parent="UILayer/AtrributesScene/MarginContainer/VBoxContainer/ClassInfoPanel/ClassInfoMargin/ClassInfoVBox/AttributeGrid" unique_id=1725475274]
 custom_minimum_size = Vector2(200, 200)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_attr_card")
 
 [node name="MarginContainer" type="MarginContainer" parent="UILayer/AtrributesScene/MarginContainer/VBoxContainer/ClassInfoPanel/ClassInfoMargin/ClassInfoVBox/AttributeGrid/IntelligencePanel" unique_id=1894675491]
 layout_mode = 2
@@ -522,6 +557,7 @@ expand_icon = true
 [node name="FaithPanel" type="PanelContainer" parent="UILayer/AtrributesScene/MarginContainer/VBoxContainer/ClassInfoPanel/ClassInfoMargin/ClassInfoVBox/AttributeGrid" unique_id=1833791704]
 custom_minimum_size = Vector2(200, 200)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_attr_card")
 
 [node name="MarginContainer" type="MarginContainer" parent="UILayer/AtrributesScene/MarginContainer/VBoxContainer/ClassInfoPanel/ClassInfoMargin/ClassInfoVBox/AttributeGrid/FaithPanel" unique_id=861386193]
 layout_mode = 2
@@ -560,6 +596,7 @@ expand_icon = true
 [node name="AgilityPanel" type="PanelContainer" parent="UILayer/AtrributesScene/MarginContainer/VBoxContainer/ClassInfoPanel/ClassInfoMargin/ClassInfoVBox/AttributeGrid" unique_id=1805883261]
 custom_minimum_size = Vector2(200, 200)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_attr_card")
 
 [node name="MarginContainer" type="MarginContainer" parent="UILayer/AtrributesScene/MarginContainer/VBoxContainer/ClassInfoPanel/ClassInfoMargin/ClassInfoVBox/AttributeGrid/AgilityPanel" unique_id=556347707]
 layout_mode = 2
@@ -657,6 +694,8 @@ custom_minimum_size = Vector2(80, 20)
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
+theme_override_colors/font_outline_color = Color(0.05, 0.06, 0.1, 0.92)
+theme_override_constants/outline_size = 3
 theme_override_fonts/font = ExtResource("44_amarante")
 theme_override_font_sizes/font_size = 24
 text = "Perfil"
@@ -949,6 +988,46 @@ texture = ExtResource("29_stone_lg")
 
 [node name="BigStone2D_2" type="Sprite3D" parent="Models" unique_id=209799289]
 transform = Transform3D(3.5, 0, 0, 0, 3.5, 0, 0, 0, 3.5, -9.881253, 0, -7.251816)
+offset = Vector2(0, 16)
+pixel_size = 0.035
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("29_stone_lg")
+
+[node name="BigStone2D_5" type="Sprite3D" parent="Models" unique_id=1935481443]
+transform = Transform3D(3.5, 0, 0, 0, 3.5, 0, 0, 0, 3.5, -8.386822, 0, -6.982559)
+offset = Vector2(0, 16)
+pixel_size = 0.035
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("29_stone_lg")
+
+[node name="BigStone2D_6" type="Sprite3D" parent="Models" unique_id=1984143472]
+transform = Transform3D(3.5, 0, 0, 0, 3.5, 0, 0, 0, 3.5, -10.910036, 0, -6.80635)
+offset = Vector2(0, 16)
+pixel_size = 0.035
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("29_stone_lg")
+
+[node name="BigStone2D_7" type="Sprite3D" parent="Models" unique_id=2005513275]
+transform = Transform3D(2.4499998, 0, 0, 0, 2.4499998, 0, 0, 0, 3.5, -6.8532696, 0, -6.4216447)
+offset = Vector2(0, 16)
+pixel_size = 0.035
+billboard = 2
+shaded = true
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("29_stone_lg")
+
+[node name="BigStone2D_8" type="Sprite3D" parent="Models" unique_id=194072918]
+transform = Transform3D(2.4499998, 0, 0, 0, 2.4499998, 0, 0, 0, 3.5, -10.0439625, 0, -6.4216447)
 offset = Vector2(0, 16)
 pixel_size = 0.035
 billboard = 2

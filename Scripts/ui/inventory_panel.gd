@@ -52,7 +52,7 @@ func refresh_items() -> void:
 		if item == null:
 			continue
 		var btn := Button.new()
-		btn.text = item.item_name
+		btn.text = item.get_display_title()
 		btn.icon = item.icon
 		btn.expand_icon = true
 		btn.custom_minimum_size = Vector2(0, 48)
@@ -61,7 +61,8 @@ func refresh_items() -> void:
 		btn.add_theme_constant_override("icon_max_width", 28)
 		btn.add_theme_font_override("font", FONT_ITEM_NAME)
 		btn.add_theme_font_size_override("font_size", 17)
-		btn.tooltip_text = "%s\n%s" % [item.item_name, item.description]
+		btn.add_theme_color_override("font_color", item.get_rarity_color())
+		btn.tooltip_text = item.get_full_tooltip()
 		btn.pressed.connect(_on_item_button_pressed.bind(item))
 		item_grid.add_child(btn)
 
