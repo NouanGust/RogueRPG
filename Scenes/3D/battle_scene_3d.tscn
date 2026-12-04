@@ -48,6 +48,7 @@
 [ext_resource type="Resource" uid="uid://dw286hfar8057" path="res://Scripts/resources/karasu_tengu.tres" id="41_elite_karasu"]
 [ext_resource type="Shader" uid="uid://co3boywv2g8t7" path="res://Assets/Shadders/post_process_grading.gdshader" id="42_post_grading"]
 [ext_resource type="Script" uid="uid://d0es2cxq1op44" path="res://Scripts/ui/post_process_sync.gd" id="43_post_sync"]
+[ext_resource type="Script" path="res://Scenes/3D/Scripts/foliage_batcher.gd" id="44_foliage_batcher"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_bwk33"]
 panorama = ExtResource("18_sf1r6")
@@ -67,8 +68,6 @@ albedo_texture = ExtResource("18_trnot")
 roughness_texture = ExtResource("21_np1vh")
 normal_enabled = true
 normal_texture = ExtResource("20_bwk33")
-heightmap_enabled = true
-heightmap_texture = ExtResource("19_sf1r6")
 uv1_scale = Vector3(20, 20, 20)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_no5v7"]
@@ -162,6 +161,8 @@ transform = Transform3D(0.42999116, -0.47960404, 0.76491034, -1.3593224e-09, 0.8
 light_color = Color(1, 0.98, 0.94, 1)
 light_energy = 0.72
 shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 18.0
 
 [node name="PostProcessLayer" type="CanvasLayer" parent="." unique_id=1168608935]
 layer = 0
@@ -199,6 +200,7 @@ script = ExtResource("21_e6731")
 metadata/_custom_type_script = "uid://8kwf686gj1kl"
 
 [node name="Environment2D" type="Node3D" parent="." unique_id=185171540]
+script = ExtResource("44_foliage_batcher")
 
 [node name="Tree2D_1" parent="Environment2D" unique_id=1060364890 instance=ExtResource("23_tree2d")]
 transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, -4.4, 0, 2.7032783)

@@ -42,6 +42,7 @@ shader_parameter/alpha_scissor = 0.5
 
 [node name="Trunk" type="Sprite3D" parent="." unique_id=537003852]
 material_override = SubResource("ShaderMaterial_trunk")
+cast_shadow = 0
 offset = Vector2(0, 40)
 pixel_size = 0.035
 billboard = 2
@@ -53,6 +54,7 @@ texture = ExtResource("1_trunk")
 [node name="CanopyMain" type="Sprite3D" parent="." unique_id=911839777]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0.06)
 material_override = SubResource("ShaderMaterial_canopy1")
+cast_shadow = 0
 pixel_size = 0.055
 billboard = 2
 shaded = true
@@ -63,6 +65,7 @@ texture = ExtResource("2_canopy1")
 [node name="CanopySide" type="Sprite3D" parent="." unique_id=1733986443]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.049359947, 2.8586953, 0.20132954)
 material_override = SubResource("ShaderMaterial_canopy2")
+cast_shadow = 0
 pixel_size = 0.045
 billboard = 2
 shaded = true

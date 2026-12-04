@@ -21,6 +21,7 @@ const DEFAULT_VISUAL_SETTINGS := {
 	"brightness": 1.0,
 	"vignette_strength": 0.28,
 	"tree_sway": 1.0,
+	"post_process": 1.0,
 }
 
 var visual_settings: Dictionary = DEFAULT_VISUAL_SETTINGS.duplicate()

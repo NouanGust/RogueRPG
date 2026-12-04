@@ -156,6 +156,8 @@ transform = Transform3D(1, 0, 0, 0, 0.8927353, 0.45058152, 0, -0.45058152, 0.892
 light_color = Color(1, 0.98, 0.94, 1)
 light_energy = 0.85
 shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 22.0
 
 [node name="PostProcessLayer" type="CanvasLayer" parent="."]
 layer = 0

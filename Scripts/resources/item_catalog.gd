@@ -15,9 +15,20 @@ const RARITY_DICE := {
 	"legendary": 20,
 }
 
-const POTION_SMALL_ICON: Texture2D = preload("res://Assets/Items/Small Bottle - RED - 0000.png")
-const POTION_LARGE_ICON: Texture2D = preload("res://Assets/Items/Large Bottle - RED - 0000.png")
-const ELIXIR_ICON: Texture2D = preload("res://Assets/Items/Bubbly Brew Bottle Rising - PINK - 0000.png")
+const POTION_SMALL_ICON: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc276.png")
+const POTION_LARGE_ICON: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc281.png")
+const ELIXIR_ICON: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc122.png")
+
+# Ícones de equipamentos (Assets/2D/Itens/Separated Files/64x64)
+const ICON_DEF_ARMOR: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1921.png")
+const ICON_DEF_CLOAK: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc2083.png")
+const ICON_DEF_SHIELD: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1811.png")
+const ICON_ATK_SWORD: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1448.png")
+const ICON_ATK_AXE: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1784.png")
+const ICON_ATK_BOW: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1781.png")
+const ICON_ATK_STAFF: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1690.png")
+const ICON_ATK_DAGGER: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1694.png")
+const ICON_SPECIAL: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc2182.png")
 
 static var _cache: Dictionary = {}
 static var _icon_cache: Dictionary = {}
@@ -419,8 +430,37 @@ static func _build_item(item_id: String, rarity: String) -> ItemData:
 			return null
 
 	if item.icon == null:
+		item.icon = _get_equipment_icon(item.item_type, item_id)
+	if item.icon == null:
 		item.icon = _get_generated_icon(item.item_type, item.rarity, item_id)
 	return item
+
+static func _get_equipment_icon(item_type: String, item_id: String) -> Texture2D:
+	match item_type:
+		"defense":
+			match item_id:
+				"escudo_bastiao":
+					return ICON_DEF_SHIELD
+				"manto_runas", "capa_sombria", "veste_neblina":
+					return ICON_DEF_CLOAK
+				_:
+					return ICON_DEF_ARMOR
+		"attack":
+			match item_id:
+				"machado_quebra_escudos":
+					return ICON_ATK_AXE
+				"arco_caca":
+					return ICON_ATK_BOW
+				"cajado_brasas", "cetro_fe":
+					return ICON_ATK_STAFF
+				"adaga_vibora":
+					return ICON_ATK_DAGGER
+				_:
+					return ICON_ATK_SWORD
+		"special":
+			return ICON_SPECIAL
+		_:
+			return null
 
 static func _get_generated_icon(item_type: String, rarity: String, item_id: String) -> Texture2D:
 	var key := "%s:%s:%s" % [item_type, rarity, item_id]

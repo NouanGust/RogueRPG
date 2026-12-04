@@ -12,6 +12,7 @@ signal back_requested
 @onready var brightness_slider: HSlider = $Panel/VBox/Scroll/List/Brightness/Slider
 @onready var vignette_slider: HSlider = $Panel/VBox/Scroll/List/Vignette/Slider
 @onready var tree_sway_toggle: CheckButton = $Panel/VBox/Scroll/List/TreeSway/Toggle
+@onready var post_process_toggle: CheckButton = $Panel/VBox/Scroll/List/PostProcess/Toggle
 @onready var reset_visual_button: Button = $Panel/VBox/Actions/ResetVisual
 @onready var back_button: Button = $Panel/VBox/Actions/Back
 @onready var quit_button: Button = $Panel/VBox/Actions/QuitGame
@@ -37,6 +38,7 @@ func _ready() -> void:
 	brightness_slider.value_changed.connect(func(v: float): _on_visual_changed("brightness", v))
 	vignette_slider.value_changed.connect(func(v: float): _on_visual_changed("vignette_strength", v))
 	tree_sway_toggle.toggled.connect(func(pressed: bool): _on_visual_changed("tree_sway", 1.0 if pressed else 0.0))
+	post_process_toggle.toggled.connect(func(pressed: bool): _on_visual_changed("post_process", 1.0 if pressed else 0.0))
 	reset_visual_button.pressed.connect(_on_reset_visual_pressed)
 	back_button.pressed.connect(_on_back_button_pressed)
 	quit_button.pressed.connect(_on_quit_button_pressed)
@@ -51,6 +53,7 @@ func _sync_visual_sliders(settings: Dictionary) -> void:
 	brightness_slider.value = float(settings.get("brightness", 1.0))
 	vignette_slider.value = float(settings.get("vignette_strength", 0.28))
 	tree_sway_toggle.button_pressed = float(settings.get("tree_sway", 1.0)) >= 0.5
+	post_process_toggle.button_pressed = float(settings.get("post_process", 1.0)) >= 0.5
 	_syncing_ui = false
 
 
@@ -106,6 +109,7 @@ func _update_values() -> void:
 	$Panel/VBox/Scroll/List/Brightness/Heading/Value.text = "%.2f" % brightness_slider.value
 	$Panel/VBox/Scroll/List/Vignette/Heading/Value.text = "%d%%" % roundi(vignette_slider.value * 100)
 	tree_sway_toggle.text = "Ativado" if tree_sway_toggle.button_pressed else "Desativado"
+	post_process_toggle.text = "Ativado" if post_process_toggle.button_pressed else "Desativado"
 
 
 func _unhandled_input(event: InputEvent) -> void:
