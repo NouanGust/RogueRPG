@@ -60,13 +60,13 @@ func get_dice_sides() -> int:
 func get_rarity_label() -> String:
 	match rarity:
 		"rare":
-			return "Raro"
+			return TranslationServer.translate("Raro")
 		"epic":
-			return "Épico"
+			return TranslationServer.translate("Épico")
 		"legendary":
-			return "Lendário"
+			return TranslationServer.translate("Lendário")
 		_:
-			return "Comum"
+			return TranslationServer.translate("Comum")
 
 func get_rarity_color() -> Color:
 	match rarity:
@@ -85,17 +85,17 @@ func get_rarity_hex() -> String:
 func get_slot_label() -> String:
 	match item_type:
 		"defense":
-			return "Defesa"
+			return TranslationServer.translate("Defesa")
 		"attack":
-			return "Ataque"
+			return TranslationServer.translate("Ataque")
 		"special":
-			return "Especial"
+			return TranslationServer.translate("Especial")
 		"potion":
-			return "Poção"
+			return TranslationServer.translate("Poção")
 		"elixir":
-			return "Elixir"
+			return TranslationServer.translate("Elixir")
 		"backpack_upgrade":
-			return "Mochila"
+			return TranslationServer.translate("Mochila")
 		_:
 			return item_type.capitalize()
 
@@ -121,12 +121,15 @@ func get_serialization_id() -> String:
 	return resource_path
 
 func get_display_title() -> String:
+	var localized_name := TranslationServer.translate(item_name)
 	if item_type == "backpack_upgrade" or item_type == "dice":
-		return item_name
-	return "%s [%s | d%d]" % [item_name, get_rarity_label(), get_dice_sides()]
+		return localized_name
+	return "%s [%s | d%d]" % [localized_name, get_rarity_label(), get_dice_sides()]
 
 func get_full_tooltip() -> String:
-	var header := "%s (%s - %s | d%d)" % [item_name, get_slot_label(), get_rarity_label(), get_dice_sides()]
+	var localized_name := TranslationServer.translate(item_name)
+	var localized_desc := TranslationServer.translate(description)
+	var header := "%s (%s - %s | d%d)" % [localized_name, get_slot_label(), get_rarity_label(), get_dice_sides()]
 	if item_type == "backpack_upgrade" or item_type == "dice":
-		header = item_name
-	return "%s\n%s" % [header, description]
+		header = localized_name
+	return "%s\n%s" % [header, localized_desc]

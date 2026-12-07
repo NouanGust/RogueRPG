@@ -43,6 +43,7 @@ var action_in_progress: bool = false
 enum Phase { SPAWNING, PLAYER, ENEMY, RESOLVING, LEVEL_UP, LOOT, CAMP, SACRIFICE, FINISHED }
 var equipment_effects: EquipmentEffects = EquipmentEffects.new()
 var _sacrifice_pending: bool = false
+var _sacrificed_items_run: Array[ItemData] = []
 var level_up_queue: Array[Dictionary] = []
 var phase: Phase = Phase.SPAWNING
 var is_peaceful_room: bool = false
@@ -101,7 +102,7 @@ func _input(event: InputEvent) -> void:
 func _setup_peaceful_room() -> void:
 	battle_active = true
 	enemy_node.hide()
-	enemy_node.stats_component.active_buff = {"stat": "", "amount": 0, "turns": 0}
+	enemy_node.stats_component.clear_buffs()
 	enemy_node.stats_component.aura_changed.emit("none", "")
 	if ui.has_method("set_elite_mechanic_hint"):
 		ui.set_elite_mechanic_hint("")
@@ -114,7 +115,7 @@ func _setup_peaceful_room() -> void:
 	ui.update_expedition_progress(GameState.encounters_won, true, next_battle_is_elite)
 
 	ui.attack_button.disabled = false
-	ui.attack_button.text = "AVANÇAR"
+	ui.attack_button.text = tr("AVANÇAR")
 	ui.escape_button.text = "RETORNAR (Seguro)"
 	ui.camp_back_button.show()
 
@@ -193,7 +194,7 @@ func _spawn_enemy_for_level(level: int) -> void:
 	var enemy_scale := 1.14 if enemy_data.is_elite else 1.0
 	enemy_node.scale = Vector3.ONE * enemy_scale
 	if enemy_data.is_elite:
-		ui.set_turn_text("ELITE: %s se aproxima!" % enemy_data.display_name)
+		ui.set_turn_text(tr("ELITE: %s se aproxima!") % tr(enemy_data.display_name))
 		ui.log_str("[color=orange]INIMIGO ELITE: %s entrou na batalha![/color]" % enemy_data.display_name)
 	var ground_offset := (enemy_scale - 1.0) * 0.64
 	var base_pos := Vector3(0, 0.666 + ground_offset, -2)
@@ -203,8 +204,9 @@ func _spawn_enemy_for_level(level: int) -> void:
 		enemy_node.global_position = base_pos - Vector3(0, 0, 8)
 		enemy_node.face_target(player_node.global_position)
 		enemy_node.play_walk()
+		var walk_duration := 0.75 if (GameState.is_quick_start_tutorial and GameState.encounters_won == 0) else 1.5
 		var tween := create_tween()
-		tween.tween_property(enemy_node, "global_position", base_pos, 1.5)
+		tween.tween_property(enemy_node, "global_position", base_pos, walk_duration)
 		await tween.finished
 	if phase != Phase.SPAWNING:
 		return
@@ -224,6 +226,9 @@ func _spawn_enemy_for_level(level: int) -> void:
 		ui.log_str(entry)
 	if enemy_node.health_component.current_hp <= 0:
 		return
+	if GameState.is_quick_start_tutorial and GameState.encounters_won == 0:
+		ui.log_str("[color=yellow]BEM-VINDO AO ROGUERPG![/color] Escolha um dos 4 golpes abaixo — cada ataque rola dados para acerto e dano!")
+		GameState.is_quick_start_tutorial = false
 	_enter_phase(Phase.PLAYER)
 
 func _play_elite_intro(enemy_data: EnemyData, base_pos: Vector3) -> void:
@@ -359,12 +364,12 @@ func _enter_phase(value: Phase) -> void:
 	current_turn = "player" if phase in [Phase.PLAYER, Phase.CAMP] else "enemy"
 	turn_changed.emit(current_turn)
 	match phase:
-		Phase.SPAWNING: ui.set_turn_text("Um inimigo se aproxima")
-		Phase.RESOLVING: ui.set_turn_text("Inimigo derrotado")
-		Phase.LOOT: ui.set_turn_text("Escolha o destino da recompensa")
-		Phase.LEVEL_UP: ui.set_turn_text("Seu herói evoluiu")
-		Phase.CAMP: ui.set_turn_text("Acampamento seguro")
-		Phase.SACRIFICE: ui.set_turn_text("ÚLTIMO SUSPIRO — Sacrifique um item equipado!")
+		Phase.SPAWNING: ui.set_turn_text(tr("Um inimigo se aproxima"))
+		Phase.RESOLVING: ui.set_turn_text(tr("Inimigo derrotado"))
+		Phase.LOOT: ui.set_turn_text(tr("Escolha o destino da recompensa"))
+		Phase.LEVEL_UP: ui.set_turn_text(tr("Seu herói evoluiu"))
+		Phase.CAMP: ui.set_turn_text(tr("Acampamento seguro"))
+		Phase.SACRIFICE: ui.set_turn_text(tr("ÚLTIMO SUSPIRO — Sacrifique um item equipado!"))
 
 func _reset_attack_uses() -> void:
 	attack_uses_remaining.clear()
@@ -581,7 +586,12 @@ func player_escape() -> void:
 			ui.log_str(SaveManager.last_error)
 			return
 		GameState.returning_from_battle = true
-		SceneTransition.change_scene("res://Scenes/3D/lobby_3d.tscn")
+		if ui != null and ui.has_method("hide_game_over_modal"):
+			ui.hide_game_over_modal()
+		if player_node.health_component.current_hp <= 0:
+			SceneTransition.change_scene_void("res://Scenes/3D/lobby_3d.tscn")
+		else:
+			SceneTransition.change_scene("res://Scenes/3D/lobby_3d.tscn")
 		return
 	if phase == Phase.CAMP:
 		_finish_expedition()
@@ -626,8 +636,8 @@ func _pick_enemy_attack(enemy_data: EnemyData) -> AttackData:
 		if not offensive.is_empty():
 			return offensive.pick_random()
 	var candidates: Array[AttackData] = []
-	var enemy_has_buff: bool = int(enemy_node.stats_component.active_buff.get("turns", 0)) > 0 and int(enemy_node.stats_component.active_buff.get("amount", 0)) > 0
-	var player_has_debuff: bool = int(player_node.stats_component.active_buff.get("turns", 0)) > 0 and int(player_node.stats_component.active_buff.get("amount", 0)) < 0
+	var enemy_has_buff: bool = enemy_node.stats_component.has_positive_buff()
+	var player_has_debuff: bool = player_node.stats_component.has_debuff()
 	for atk in enemy_data.attacks:
 		if atk == null:
 			continue
@@ -846,7 +856,7 @@ func enemy_act() -> void:
 	_refresh_elite_mechanic_hint()
 	if _player_petrified_turns > 0 and battle_active and phase == Phase.ENEMY and not _sacrifice_pending and player_node.health_component.current_hp > 0:
 		_player_petrified_turns -= 1
-		ui.set_turn_text("Você está PETRIFICADO!")
+		ui.set_turn_text(tr("Você está PETRIFICADO!"))
 		ui.log_damage("[color=lime]Você está petrificado e perdeu o turno![/color]")
 		await get_tree().create_timer(0.95).timeout
 		player_node.sprite.modulate = Color.WHITE
@@ -862,7 +872,7 @@ func _on_any_status_changed(_aura_type: String, _stat_name: String) -> void:
 
 func _refresh_status_badges() -> void:
 	if ui != null and ui.has_method("update_status_badges"):
-		ui.update_status_badges(player_node.stats_component.active_buff, enemy_node.stats_component.active_buff)
+		ui.update_status_badges(player_node.stats_component.get_active_buffs(), enemy_node.stats_component.get_active_buffs())
 
 # --- Mecânicas Únicas dos Inimigos Elite ---
 
@@ -905,30 +915,30 @@ func _refresh_elite_mechanic_hint() -> void:
 	match enemy_data.id:
 		&"elite_werewolf":
 			if _werewolf_double_ready:
-				ui.set_elite_mechanic_hint("FRENESI! Próximo ataque golpeia 2x!", Color(1.0, 0.35, 0.25, 1.0))
+				ui.set_elite_mechanic_hint(tr("FRENESI! Próximo ataque golpeia 2x!"), Color(1.0, 0.35, 0.25, 1.0))
 			elif _werewolf_blood_moon:
-				ui.set_elite_mechanic_hint("LUA SANGRENTA (+ATQ e +CRIT)", Color(1.0, 0.42, 0.42, 1.0))
+				ui.set_elite_mechanic_hint(tr("LUA SANGRENTA (+ATQ e +CRIT)"), Color(1.0, 0.42, 0.42, 1.0))
 			else:
-				ui.set_elite_mechanic_hint("Lua Sangrenta (<50% HP)", Color(1.0, 0.78, 0.42, 1.0))
+				ui.set_elite_mechanic_hint(tr("Lua Sangrenta (<50% HP)"), Color(1.0, 0.78, 0.42, 1.0))
 		&"elite_gorgon":
 			if _player_petrified_turns > 0:
-				ui.set_elite_mechanic_hint("PETRIFICADO! Turno perdido", Color(0.75, 1.0, 0.45, 1.0))
+				ui.set_elite_mechanic_hint(tr("PETRIFICADO! Turno perdido"), Color(0.75, 1.0, 0.45, 1.0))
 			else:
 				var col := Color(1.0, 0.72, 0.25, 1.0) if _gorgon_petrify_stacks >= 2 else Color(0.45, 0.95, 0.62, 1.0)
-				ui.set_elite_mechanic_hint("Petrificação: %d/3 (Cura/Buff limpa 1)" % _gorgon_petrify_stacks, col)
+				ui.set_elite_mechanic_hint(tr("Petrificação: %d/3 (Cura/Buff limpa 1)") % _gorgon_petrify_stacks, col)
 		&"elite_yamabushi_tengu":
 			if _yamabushi_stance == "guard":
-				ui.set_elite_mechanic_hint("POSTURA: GUARDA (-50% dano e reflete)", Color(0.42, 0.92, 1.0, 1.0))
+				ui.set_elite_mechanic_hint(tr("POSTURA: GUARDA (-50% dano e reflete)"), Color(0.42, 0.92, 1.0, 1.0))
 			else:
-				ui.set_elite_mechanic_hint("POSTURA: TEMPESTADE (+25% dano)", Color(1.0, 0.72, 0.32, 1.0))
+				ui.set_elite_mechanic_hint(tr("POSTURA: TEMPESTADE (+25% dano)"), Color(1.0, 0.72, 0.32, 1.0))
 		&"elite_karasu_tengu":
 			if _karasu_in_shadows:
 				if _player_braced_for_ambush:
-					ui.set_elite_mechanic_hint("EMBOSCADA ANTECIPADA (Karasu ficará exposto)", Color(0.45, 0.96, 0.88, 1.0))
+					ui.set_elite_mechanic_hint(tr("EMBOSCADA ANTECIPADA (Karasu ficará exposto)"), Color(0.45, 0.96, 0.88, 1.0))
 				else:
-					ui.set_elite_mechanic_hint("NAS SOMBRAS (Buff/Cura ou golpe 100%)", Color(0.78, 0.56, 1.0, 1.0))
+					ui.set_elite_mechanic_hint(tr("NAS SOMBRAS (Buff/Cura ou golpe 100%)"), Color(0.78, 0.56, 1.0, 1.0))
 			else:
-				ui.set_elite_mechanic_hint("Sombra das Asas Negras", Color(0.76, 0.62, 0.96, 1.0))
+				ui.set_elite_mechanic_hint(tr("Sombra das Asas Negras"), Color(0.76, 0.62, 0.96, 1.0))
 		_:
 			ui.set_elite_mechanic_hint("")
 
@@ -1098,7 +1108,7 @@ func _on_enemy_died() -> void:
 	if not battle_active or phase == Phase.LOOT or enemy_defeat_pending:
 		return
 	enemy_defeat_pending = true
-	enemy_node.stats_component.active_buff = {"stat": "", "amount": 0, "turns": 0}
+	enemy_node.stats_component.clear_buffs()
 	enemy_node.stats_component.aura_changed.emit("none", "")
 	if ui.has_method("set_elite_mechanic_hint"):
 		ui.set_elite_mechanic_hint("")
@@ -1281,6 +1291,7 @@ func resolve_sacrifice(slot: String) -> void:
 	var max_hp_before := player_node.health_component.max_hp
 	var heal_info := EquipmentEffects.calculate_sacrifice_heal(item, max_hp_before, dice_roller)
 	GameState.sacrifice_equipped_item(slot)
+	_sacrificed_items_run.append(item)
 	_sync_player_equipment_stats(false, true)
 	var revived_hp := player_node.health_component.revive(int(heal_info["total"]))
 	if player_node.has_method("revive_visual"):
@@ -1310,6 +1321,21 @@ func _finalize_player_death() -> void:
 		return
 	battle_active = false
 	_enter_phase(Phase.FINISHED)
+	# Captura resumo antes da permadeath limpar o estado da run
+	var lost_items: Array[ItemData] = []
+	for eq in GameState.get_equipped_list():
+		if eq != null:
+			lost_items.append(eq)
+	for bag_item in GameState.inventory:
+		if bag_item != null:
+			lost_items.append(bag_item)
+	var defeat_summary := {
+		"class_name": GameState.selected_class.display_name if GameState.selected_class != null else "Herói",
+		"level": GameState.current_level,
+		"victories": GameState.encounters_won,
+		"sacrificed_items": _sacrificed_items_run.duplicate(),
+		"lost_items": lost_items,
+	}
 	# Persist permadeath before any animation or navigation.
 	if not SaveManager.clear_active_run():
 		ui.log_str(SaveManager.last_error)
@@ -1319,7 +1345,16 @@ func _finalize_player_death() -> void:
 	ui.log_damage("Você foi derrotado. Personagem, equipamentos e mochila foram perdidos (apenas o Baú sobreviveu).")
 	player_node.play_dead()
 	await get_tree().create_timer(1.5).timeout
+	if ui != null and ui.has_method("show_game_over_modal"):
+		ui.show_game_over_modal(defeat_summary)
 	battle_finished.emit(false)
+
+
+func return_to_menu_from_defeat() -> void:
+	if ui != null and ui.has_method("hide_game_over_modal"):
+		ui.hide_game_over_modal()
+	GameState.returning_from_battle = true
+	SceneTransition.change_scene_void("res://Scenes/3D/lobby_3d.tscn")
 
 func _sync_player_equipment_stats(adjust_current_hp: bool = false, keep_dead_zero: bool = false) -> void:
 	if not is_instance_valid(player_node):

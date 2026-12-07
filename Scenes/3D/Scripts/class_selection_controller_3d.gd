@@ -29,7 +29,7 @@ func _ready() -> void:
 func prepare_selection() -> void:
 	selected_class = null
 	confirm_button.disabled = true
-	confirm_button.text = _default_confirm_text
+	confirm_button.text = tr(_default_confirm_text)
 	_populate_classes()
 
 func _populate_classes() -> void:
@@ -47,7 +47,7 @@ func _populate_classes() -> void:
 func _on_class_chosen(class_data: ClassData) -> void:
 	selected_class = class_data
 	confirm_button.disabled = false
-	confirm_button.text = "%s (%s)" % [_default_confirm_text, class_data.display_name]
+	confirm_button.text = "%s (%s)" % [tr(_default_confirm_text), tr(class_data.display_name)]
 	for card in _cards:
 		if is_instance_valid(card):
 			card.set_selected(card.class_data == class_data, true)

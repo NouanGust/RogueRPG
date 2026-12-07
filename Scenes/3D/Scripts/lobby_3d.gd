@@ -38,6 +38,7 @@ var achievements_ui: AchievementsPanel
 
 func _ready() -> void:
 	
+	title_ui.play_now_requested.connect(_on_play_now_requested)
 	title_ui.new_game_requested.connect(_on_new_game_requested)
 	title_ui.load_game_requested.connect(_on_load_game_requested)
 	title_ui.config_requested.connect(_on_settings_requested)
@@ -92,6 +93,9 @@ func _ready() -> void:
 			AudioManager.play_ui_click()
 		if achievements_ui:
 			achievements_ui.open_panel())
+
+	if LocalizationManager != null:
+		LocalizationManager.language_changed.connect(_on_language_changed)
 	
 	if GameState.get("returning_from_battle"):
 		GameState.returning_from_battle = false
@@ -145,22 +149,29 @@ func _unhandled_input(event: InputEvent) -> void:
 				_return_to_title()
 				get_viewport().set_input_as_handled()
 
+func _on_language_changed(_locale: String) -> void:
+	if main_ui != null and main_ui.visible:
+		_update_main_ui_info()
+	if stash_ui != null and stash_ui.visible and stash_ui.has_method("refresh_from_profile"):
+		stash_ui.refresh_from_profile()
+
+
 func _update_main_ui_info() -> void:
 	if SaveManager.current_profile_name != "":
-		profile_label.text = "Perfil Ativo: " + SaveManager.current_profile_name
+		profile_label.text = tr("Perfil Ativo: %s") % SaveManager.current_profile_name
 	else:
-		profile_label.text = "Nenhum Perfil"
+		profile_label.text = tr("Nenhum Perfil")
 
 	if GameState.selected_class != null:
 		player_node.stats_component.set_equipment_bonuses(GameState.get_equipped_list())
 		var eq_max_hp := player_node.stats_component.get_value("max_hp")
 		if player_node.health_component.max_hp != eq_max_hp:
 			player_node.health_component.setup(eq_max_hp)
-		var char_class = GameState.selected_class.display_name
+		var char_class := tr(GameState.selected_class.display_name)
 		var attrs = GameState.rolled_attributes
 		var current_level = GameState.current_level
 		
-		var info_text = "[b]Classe:[/b] %s (Nível %d)\n\n" % [char_class, current_level]
+		var info_text = tr("[b]Classe:[/b] %s (Nível %d)\n\n") % [char_class, current_level]
 		info_text += "[b]XP:[/b] %d / %d\n\n" % [GameState.current_xp, GameState.get_xp_required()]
 		
 		# --- HP ---
@@ -169,8 +180,8 @@ func _update_main_ui_info() -> void:
 		var base_hp = GameState.selected_class.base_hp
 		var bonus_hp = max_hp - base_hp 
 		
-		var hp_tooltip = "Base: %d | Modificador: %d" % [base_hp, bonus_hp]
-		if bonus_hp >= 0: hp_tooltip = "Base: %d | Modificador: +%d" % [base_hp, bonus_hp]
+		var hp_tooltip = tr("Base: %d | Modificador: %d") % [base_hp, bonus_hp]
+		if bonus_hp >= 0: hp_tooltip = tr("Base: %d | Modificador: +%d") % [base_hp, bonus_hp]
 		info_text += "[hint=%s][b]HP:[/b] %d/%d[/hint]\n" % [hp_tooltip, current_hp, max_hp]
 		
 		
@@ -194,25 +205,24 @@ func _update_main_ui_info() -> void:
 			mod_def = player_node.stats_component.get_modifier("defense")
 			
 		# Monta os tooltips detalhando a origem do poder
-		var stat_name_pt = primary_stat.capitalize() # Deixa a primeira letra maiúscula
-		var atk_tooltip = "Ataque da Classe: %d | Bónus (%s): +%d | Modificadores: %d" % [class_base_atk, stat_name_pt, main_stat_value, mod_atk]
-		if mod_atk > 0: atk_tooltip = "Ataque da Classe: %d | Bónus (%s): +%d | Modificadores: +%d" % [class_base_atk, stat_name_pt, main_stat_value, mod_atk]
+		var stat_names = {
+			"strength": tr("Força"),
+			"intelligence": tr("Inteligência"),
+			"faith": tr("Fé"),
+			"agility": tr("Agilidade")
+		}
+		var stat_name_loc: String = str(stat_names.get(primary_stat, primary_stat.capitalize()))
+		var atk_tooltip = tr("Ataque da Classe: %d | Bónus (%s): +%d | Modificadores: %d") % [class_base_atk, stat_name_loc, main_stat_value, mod_atk]
+		if mod_atk > 0: atk_tooltip = tr("Ataque da Classe: %d | Bónus (%s): +%d | Modificadores: +%d") % [class_base_atk, stat_name_loc, main_stat_value, mod_atk]
 		
-		var def_tooltip = "Defesa da Classe: %d | Bónus (Agilidade): +%d | Modificadores: %d" % [class_base_def, int(agi_value / 2), mod_def]
-		if mod_def > 0: def_tooltip = "Defesa da Classe: %d | Bónus (Agilidade): +%d | Modificadores: +%d" % [class_base_def, int(agi_value / 2), mod_def]
+		var def_tooltip = tr("Defesa da Classe: %d | Bónus (Agilidade): +%d | Modificadores: %d") % [class_base_def, int(agi_value / 2), mod_def]
+		if mod_def > 0: def_tooltip = tr("Defesa da Classe: %d | Bónus (Agilidade): +%d | Modificadores: +%d") % [class_base_def, int(agi_value / 2), mod_def]
 		
 		var total_mdef := player_node.stats_component.get_value("magic_defense")
-		info_text += "[hint=%s][b]Dano:[/b] %d[/hint]\n" % [atk_tooltip, total_base_atk + mod_atk]
-		info_text += "[hint=%s][b]Defesa Física:[/b] %d[/hint]\n" % [def_tooltip, total_base_def + mod_def]
-		info_text += "[b]Defesa Mágica:[/b] %d\n\n" % total_mdef
+		info_text += tr("[hint=%s][b]Dano:[/b] %d[/hint]\n") % [atk_tooltip, total_base_atk + mod_atk]
+		info_text += tr("[hint=%s][b]Defesa Física:[/b] %d[/hint]\n") % [def_tooltip, total_base_def + mod_def]
+		info_text += tr("[b]Defesa Mágica:[/b] %d\n\n") % total_mdef
 		# --- ATRIBUTOS PRINCIPAIS ---
-		var stat_names = {
-			"strength": "Força",
-			"intelligence": "Inteligência",
-			"faith": "Fé",
-			"agility": "Agilidade"
-		}
-		
 		for stat_key in stat_names.keys():
 			var base_val = attrs.get(stat_key, 0)
 			var mod_val = 0
@@ -222,35 +232,43 @@ func _update_main_ui_info() -> void:
 			
 			var total_val = base_val + mod_val
 			
-			var stat_tooltip = "Valor Base (Dado): %d | Modificador: %d" % [base_val, mod_val]
-			if mod_val >= 0: stat_tooltip = "Valor Base (Dado): %d | Modificador: +%d" % [base_val, mod_val]
+			var stat_tooltip = tr("Valor Base (Dado): %d | Modificador: %d") % [base_val, mod_val]
+			if mod_val >= 0: stat_tooltip = tr("Valor Base (Dado): %d | Modificador: +%d") % [base_val, mod_val]
 			
 			info_text += "[hint=%s]%s: %d[/hint]\n" % [stat_tooltip, stat_names[stat_key], total_val]
 
-		info_text += "\n[b]Traços Equipados (%d/3):[/b]\n" % GameState.get_equipped_count()
-		var slot_pt := {"defense": "Def", "attack": "Atq", "special": "Esp"}
+		info_text += tr("\n[b]Traços Equipados (%d/3):[/b]\n") % GameState.get_equipped_count()
+		var slot_pt := {"defense": tr("Def"), "attack": tr("Atq"), "special": tr("Esp")}
 		for slot in GameState.EQUIPMENT_SLOTS:
 			var eq_item: ItemData = GameState.get_equipped_item(slot)
 			if eq_item != null:
-				info_text += "[color=#%s]%s: %s (d%d)[/color]\n" % [eq_item.get_rarity_hex(), slot_pt[slot], eq_item.item_name, eq_item.get_dice_sides()]
+				info_text += "[color=#%s]%s: %s (d%d)[/color]\n" % [eq_item.get_rarity_hex(), slot_pt[slot], tr(eq_item.item_name), eq_item.get_dice_sides()]
 			else:
 				info_text += "[color=#888888]%s: —[/color]\n" % slot_pt[slot]
 		
 		stats_label.text = info_text
 	else:
-		stats_label.text = "Nenhum herói vivo."
+		stats_label.text = tr("Nenhum herói vivo.")
 
 func _play_intro() -> void:
 	var tween = create_tween().set_parallel(true)
-	tween.tween_property(fade_sceen, "color:a", 0.0, 1.5).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(fade_sceen, "color:a", 0.0, 0.7).set_trans(Tween.TRANS_SINE)
 	
-	tween.tween_property(camera, "global_position", pos_main.global_position, 2.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.tween_property(camera, "global_rotation", pos_main.global_rotation, 2.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(camera, "global_position", pos_main.global_position, 1.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(camera, "global_rotation", pos_main.global_rotation, 1.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	
-	tween.tween_property(title_ui, "modulate:a", 1.0, 1.5).set_delay(1.0).set_trans(Tween.TRANS_SINE)
+	tween.tween_property(title_ui, "modulate:a", 1.0, 0.55).set_delay(0.15).set_trans(Tween.TRANS_SINE)
 	
 	await tween.finished
 	fade_sceen.hide()
+
+func _on_play_now_requested() -> void:
+	AudioManager.play_ui_click()
+	if not GameState.prepare_quick_start():
+		_show_save_error()
+		return
+	GameState.encounters_won = 0
+	SceneTransition.change_scene("res://Scenes/3D/battle_scene_3d.tscn")
 
 func _on_new_game_requested() -> void:
 	_on_load_game_requested()

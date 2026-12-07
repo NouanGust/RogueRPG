@@ -65,6 +65,7 @@ var _last_player_hp: int = 0
 var _last_player_max_hp: int = 1
 var _traits_hud_box: HBoxContainer = null
 var _sacrifice_overlay: Control = null
+var _game_over_overlay: Control = null
 var _loot_equip_button: Button = null
 var _settings_ui: Control = null
 
@@ -121,9 +122,12 @@ func _ready() -> void:
 	add_child(_settings_ui)
 	_settings_ui.hide()
 	_settings_ui.back_requested.connect(_close_settings_menu)
+	if LocalizationManager != null:
+		LocalizationManager.language_changed.connect(_on_language_changed)
 
 func _build_moves_menu() -> void:
 	moves_container = HBoxContainer.new()
+	moves_container.theme = preload("res://Scenes/ui/adventure_theme.tres")
 	moves_container.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	moves_container.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	moves_container.add_theme_constant_override("separation", 10)
@@ -137,16 +141,17 @@ func _build_moves_menu() -> void:
 
 	for i in range(4):
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(185, 38)
-		btn.add_theme_font_size_override("font_size", 15)
+		btn.custom_minimum_size = Vector2(235, 58)
+		btn.clip_text = false
 		btn.pressed.connect(_on_move_button_pressed.bind(i))
+		_build_move_card_contents(btn)
 		moves_grid.add_child(btn)
 		KeyboardNav.attach_key_hint(btn, str(i + 1))
 		move_buttons.append(btn)
 
 	var back_btn := Button.new()
 	back_btn.text = "VOLTAR"
-	back_btn.custom_minimum_size = Vector2(96, 38)
+	back_btn.custom_minimum_size = Vector2(96, 58)
 	back_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	back_btn.add_theme_font_size_override("font_size", 15)
 	back_btn.add_theme_stylebox_override("normal", STYLE_QUIT)
@@ -166,18 +171,37 @@ func _on_history_button_pressed() -> void:
 	if log_container:
 		log_container.visible = not log_container.visible
 
-func update_status_badges(player_buff: Dictionary, enemy_buff: Dictionary) -> void:
-	_populate_status_panel(player_status_panel, "HERÓI", player_buff)
-	_populate_status_panel(enemy_status_panel, "INIMIGO", enemy_buff)
+func _on_language_changed(_locale: String) -> void:
+	_update_progress(false)
+	update_coin_counter(false)
+	_refresh_player_hp_text()
+	update_equipped_traits(GameState.equipped_items)
+	if not current_attacks.is_empty():
+		var uses: Array[int] = []
+		if controller != null and controller.get("attack_uses_remaining") != null:
+			uses = controller.attack_uses_remaining
+		setup_attacks(current_attacks, uses)
 
-func _populate_status_panel(panel: VBoxContainer, owner_title: String, buff: Dictionary) -> void:
+
+func update_status_badges(player_buffs, enemy_buffs) -> void:
+	_populate_status_panel(player_status_panel, tr("HERÓI"), player_buffs)
+	_populate_status_panel(enemy_status_panel, tr("INIMIGO"), enemy_buffs)
+
+func _populate_status_panel(panel: VBoxContainer, owner_title: String, buffs_input) -> void:
 	if panel == null:
 		return
 	for child in panel.get_children():
 		child.queue_free()
 
-	var turns: int = int(buff.get("turns", 0))
-	if turns <= 0:
+	var buffs_list: Array[Dictionary] = []
+	if buffs_input is Array:
+		for item in buffs_input:
+			if item is Dictionary and int(item.get("turns", 0)) > 0:
+				buffs_list.append(item)
+	elif buffs_input is Dictionary and int(buffs_input.get("turns", 0)) > 0:
+		buffs_list.append(buffs_input)
+
+	if buffs_list.is_empty():
 		panel.hide()
 		return
 
@@ -193,7 +217,8 @@ func _populate_status_panel(panel: VBoxContainer, owner_title: String, buff: Dic
 		header.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	panel.add_child(header)
 
-	panel.add_child(_make_status_badge(buff))
+	for buff in buffs_list:
+		panel.add_child(_make_status_badge(buff))
 	panel.show()
 
 func _make_status_badge(buff: Dictionary) -> PanelContainer:
@@ -203,12 +228,12 @@ func _make_status_badge(buff: Dictionary) -> PanelContainer:
 	var is_debuff := amount < 0
 
 	var stat_names := {
-		"strength": "Força",
-		"intelligence": "Inteligência",
-		"faith": "Fé",
-		"agility": "Agilidade",
-		"attack": "Ataque",
-		"defense": "Defesa",
+		"strength": tr("Força"),
+		"intelligence": tr("Inteligência"),
+		"faith": tr("Fé"),
+		"agility": tr("Agilidade"),
+		"attack": tr("Ataque"),
+		"defense": tr("Defesa"),
 	}
 	var stat_pt: String = str(stat_names.get(stat_key, stat_key.capitalize()))
 	var sign_str := "+" if amount > 0 else ""
@@ -242,7 +267,9 @@ func _make_status_badge(buff: Dictionary) -> PanelContainer:
 	var lbl := Label.new()
 	lbl.theme = preload("res://Scenes/ui/adventure_theme.tres")
 	var tag := "DEBUFF" if is_debuff else "BUFF"
-	lbl.text = "%s: %s %s%d (%dt)" % [tag, stat_pt, sign_str, amount, turns]
+	var stacks: int = int(buff.get("stacks", 1))
+	var stack_suffix := " ×%d" % stacks if stacks > 1 else ""
+	lbl.text = "%s: %s %s%d%s (%dt)" % [tag, stat_pt, sign_str, amount, stack_suffix, turns]
 	lbl.add_theme_font_size_override("font_size", 14)
 	lbl.add_theme_color_override("font_color", Color(0.97, 0.95, 0.9, 1.0))
 	lbl.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08, 1.0))
@@ -329,19 +356,162 @@ func update_expedition_progress(encounters_won: int, in_camp: bool, elite_ahead_
 
 	if in_camp:
 		if elite_ahead_or_active:
-			expedition_label.text = "Área segura | ALERTA: Inimigo Elite à frente!"
+			expedition_label.text = tr("Área segura | ALERTA: Inimigo Elite à frente!")
 		else:
-			expedition_label.text = "Área segura alcançada (%d vitórias)" % encounters_won
+			expedition_label.text = tr("Área segura alcançada (%d vitórias)") % encounters_won
 	elif elite_ahead_or_active:
-		expedition_label.text = "BATALHA ELITE | %d vitórias" % encounters_won
+		expedition_label.text = tr("BATALHA ELITE | %d vitórias") % encounters_won
 	else:
 		var current_battle := cycle_wins + 1
 		var remaining := CAMP_INTERVAL - cycle_wins
-		var prefix := ("Trecho %d | " % stage_index) if stage_index > 1 else ""
+		var prefix := (tr("Trecho %d | ") % stage_index) if stage_index > 1 else ""
 		if remaining == 1:
-			expedition_label.text = "%sBatalha %d/%d | Área segura a seguir" % [prefix, current_battle, CAMP_INTERVAL]
+			expedition_label.text = tr("%sBatalha %d/%d | Área segura a seguir") % [prefix, current_battle, CAMP_INTERVAL]
 		else:
-			expedition_label.text = "%sBatalha %d/%d | Área segura em %d" % [prefix, current_battle, CAMP_INTERVAL, remaining]
+			expedition_label.text = tr("%sBatalha %d/%d | Área segura em %d") % [prefix, current_battle, CAMP_INTERVAL, remaining]
+
+func _build_move_card_contents(btn: Button) -> void:
+	var margin := MarginContainer.new()
+	margin.name = "CardMargin"
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_theme_constant_override("margin_left", 10)
+	margin.add_theme_constant_override("margin_right", 10)
+	margin.add_theme_constant_override("margin_top", 6)
+	margin.add_theme_constant_override("margin_bottom", 6)
+	btn.add_child(margin)
+
+	var vbox := VBoxContainer.new()
+	vbox.name = "CardVBox"
+	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.add_theme_constant_override("separation", 3)
+	margin.add_child(vbox)
+
+	var top_row := HBoxContainer.new()
+	top_row.name = "TopRow"
+	top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_row.add_theme_constant_override("separation", 6)
+	vbox.add_child(top_row)
+
+	var role_badge := Label.new()
+	role_badge.name = "RoleBadge"
+	role_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	role_badge.add_theme_font_size_override("font_size", 10)
+	role_badge.add_theme_color_override("font_color", Color(0.98, 0.96, 0.92, 1.0))
+	top_row.add_child(role_badge)
+
+	var name_lbl := Label.new()
+	name_lbl.name = "NameLabel"
+	name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_lbl.add_theme_font_size_override("font_size", 15)
+	name_lbl.add_theme_color_override("font_color", Color(0.98, 0.97, 0.94, 1.0))
+	top_row.add_child(name_lbl)
+
+	var uses_lbl := Label.new()
+	uses_lbl.name = "UsesLabel"
+	uses_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	uses_lbl.add_theme_font_size_override("font_size", 12)
+	uses_lbl.add_theme_color_override("font_color", Color(0.95, 0.85, 0.45, 0.95))
+	top_row.add_child(uses_lbl)
+
+	var summary_lbl := Label.new()
+	summary_lbl.name = "SummaryLabel"
+	summary_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	summary_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	summary_lbl.add_theme_font_size_override("font_size", 12)
+	summary_lbl.add_theme_color_override("font_color", Color(0.84, 0.87, 0.92, 0.92))
+	vbox.add_child(summary_lbl)
+
+
+func _attack_role_info(atk: AttackData) -> Dictionary:
+	match atk.effect_type:
+		"heal":
+			return {"tag": tr("CURA"), "accent": Color(0.42, 0.76, 0.46, 0.95), "bg": Color(0.14, 0.25, 0.18, 0.76)}
+		"buff":
+			return {"tag": tr("BUFF"), "accent": Color(0.42, 0.70, 0.88, 0.95), "bg": Color(0.12, 0.22, 0.32, 0.76)}
+		"debuff":
+			return {"tag": tr("DEBUFF"), "accent": Color(0.72, 0.50, 0.84, 0.95), "bg": Color(0.20, 0.14, 0.28, 0.76)}
+		"drain":
+			return {"tag": tr("DRENO"), "accent": Color(0.80, 0.44, 0.62, 0.95), "bg": Color(0.24, 0.13, 0.22, 0.76)}
+		"damage_debuff":
+			return {"tag": tr("DANO"), "accent": Color(0.88, 0.58, 0.34, 0.95), "bg": Color(0.25, 0.16, 0.13, 0.76)}
+		_:
+			return {"tag": tr("DANO"), "accent": Color(0.86, 0.44, 0.38, 0.95), "bg": Color(0.24, 0.13, 0.14, 0.76)}
+
+
+func _short_stat_label(stat_key: String) -> String:
+	match stat_key:
+		"strength": return tr("FOR")
+		"intelligence": return tr("INT")
+		"faith": return tr("FÉ")
+		"agility": return tr("AGI")
+		"defense": return tr("DEF")
+		"attack": return tr("ATQ")
+		"primary_stat": return tr("ATQ")
+		_: return stat_key.to_upper().substr(0, 3)
+
+
+func _format_attack_summary(atk: AttackData) -> String:
+	var parts: Array[String] = []
+	match atk.effect_type:
+		"damage", "damage_debuff", "drain":
+			var pct := roundi(atk.power_multiplier * 100.0)
+			var pwr := "%d%%" % pct
+			if atk.flat_bonus > 0:
+				pwr += " +%d" % atk.flat_bonus
+			parts.append(pwr)
+			if atk.accuracy < 100:
+				parts.append(tr("Prec %d%%") % atk.accuracy)
+			else:
+				parts.append(tr("100% Prec"))
+			if atk.ignore_defense_ratio > 0.0:
+				parts.append(tr("Perfura %d%%") % roundi(atk.ignore_defense_ratio * 100.0))
+			if atk.drain_ratio > 0.0:
+				parts.append(tr("Drena %d%%") % roundi(atk.drain_ratio * 100.0))
+			if atk.debuff_stat != "none" and atk.debuff_amount > 0:
+				parts.append("-%d %s" % [atk.debuff_amount, _short_stat_label(atk.debuff_stat)])
+		"heal":
+			parts.append(tr("Restaura HP"))
+			if atk.buff_stat != "none" and atk.buff_amount > 0:
+				parts.append("+%d %s (%dt)" % [atk.buff_amount, _short_stat_label(atk.buff_stat), atk.buff_turns])
+		"buff":
+			if atk.buff_stat != "none" and atk.buff_amount > 0:
+				parts.append("+%d %s (%dt)" % [atk.buff_amount, _short_stat_label(atk.buff_stat), atk.buff_turns])
+			else:
+				parts.append(tr("Fortalece"))
+		"debuff":
+			if atk.debuff_stat != "none" and atk.debuff_amount > 0:
+				parts.append("-%d %s (%dt)" % [atk.debuff_amount, _short_stat_label(atk.debuff_stat), atk.debuff_turns])
+			if atk.accuracy < 100:
+				parts.append(tr("Prec %d%%") % atk.accuracy)
+	return " • ".join(parts)
+
+
+func _make_move_card_style(bg: Color, accent: Color, hovered: bool = false, is_disabled: bool = false) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	if is_disabled:
+		sb.bg_color = Color(0.12, 0.14, 0.18, 0.55)
+		sb.border_color = Color(0.55, 0.52, 0.46, 0.35)
+	elif hovered:
+		sb.bg_color = Color(bg.r, bg.g, bg.b, minf(0.94, bg.a + 0.16)).lightened(0.10)
+		sb.border_color = Color(0.96, 0.88, 0.58, 0.95)
+	else:
+		sb.bg_color = bg
+		sb.border_color = Color(0.86, 0.78, 0.56, 0.62)
+	sb.border_width_left = 4
+	sb.border_width_top = 1
+	sb.border_width_right = 1
+	sb.border_width_bottom = 1
+	if not is_disabled and not hovered:
+		sb.border_color = accent.lerp(Color(0.86, 0.78, 0.56, 0.8), 0.45)
+	sb.corner_radius_top_left = 10
+	sb.corner_radius_top_right = 10
+	sb.corner_radius_bottom_left = 10
+	sb.corner_radius_bottom_right = 10
+	return sb
+
 
 func setup_attacks(attacks: Array[AttackData], uses_remaining: Array[int]) -> void:
 	current_attacks = attacks
@@ -349,12 +519,27 @@ func setup_attacks(attacks: Array[AttackData], uses_remaining: Array[int]) -> vo
 		var btn := move_buttons[i]
 		if i < attacks.size() and attacks[i] != null:
 			var atk := attacks[i]
-			var is_damage := atk.effect_type == "damage"
-			btn.add_theme_stylebox_override("normal", STYLE_CONFIRM if is_damage else STYLE_CHOSE)
-			btn.add_theme_stylebox_override("hover", STYLE_CONFIRM_HOVER if is_damage else STYLE_CHOSE_HOVER)
-			btn.add_theme_stylebox_override("pressed", STYLE_CONFIRM_HOVER if is_damage else STYLE_CHOSE_HOVER)
-			btn.add_theme_stylebox_override("disabled", STYLE_CONFIRM_DISABLED)
-			btn.tooltip_text = "%s\nPrecisão: %d%%" % [atk.description, atk.accuracy]
+			var role := _attack_role_info(atk)
+			var accent: Color = role["accent"]
+			var bg: Color = role["bg"]
+			btn.text = ""
+			btn.add_theme_stylebox_override("normal", _make_move_card_style(bg, accent, false, false))
+			btn.add_theme_stylebox_override("hover", _make_move_card_style(bg, accent, true, false))
+			btn.add_theme_stylebox_override("pressed", _make_move_card_style(bg, accent, true, false))
+			btn.add_theme_stylebox_override("disabled", _make_move_card_style(bg, accent, false, true))
+
+			var role_badge := btn.get_node_or_null("CardMargin/CardVBox/TopRow/RoleBadge") as Label
+			if role_badge != null:
+				role_badge.text = "[%s]" % role["tag"]
+				role_badge.add_theme_color_override("font_color", accent.lightened(0.25))
+			var name_lbl := btn.get_node_or_null("CardMargin/CardVBox/TopRow/NameLabel") as Label
+			if name_lbl != null:
+				name_lbl.text = tr(atk.display_name)
+			var summary_lbl := btn.get_node_or_null("CardMargin/CardVBox/SummaryLabel") as Label
+			if summary_lbl != null:
+				summary_lbl.text = _format_attack_summary(atk)
+
+			btn.tooltip_text = tr("%s\nPrecisão: %d%%") % [tr(atk.description), atk.accuracy]
 			btn.show()
 		else:
 			btn.hide()
@@ -366,12 +551,17 @@ func update_attack_uses(uses_remaining: Array[int]) -> void:
 		var btn := move_buttons[i]
 		if atk == null:
 			continue
+		var uses_lbl := btn.get_node_or_null("CardMargin/CardVBox/TopRow/UsesLabel") as Label
 		if atk.max_uses > 0:
 			var left := uses_remaining[i] if i < uses_remaining.size() else 0
-			btn.text = "%s (%d/%d)" % [atk.display_name, left, atk.max_uses]
+			if uses_lbl != null:
+				uses_lbl.text = "%d/%d" % [left, atk.max_uses]
+				uses_lbl.add_theme_color_override("font_color", Color(1.0, 0.35, 0.35, 1.0) if left <= 0 else Color(0.95, 0.85, 0.45, 0.95))
 			btn.disabled = left <= 0
 		else:
-			btn.text = atk.display_name
+			if uses_lbl != null:
+				uses_lbl.text = "∞"
+				uses_lbl.add_theme_color_override("font_color", Color(0.75, 0.82, 0.90, 0.85))
 			btn.disabled = false
 
 func _on_attack_button_pressed() -> void:
@@ -512,7 +702,7 @@ func update_player_shield(current_shield: int) -> void:
 
 func _refresh_player_hp_text() -> void:
 	if _current_shield > 0:
-		player_hp_label.text = "HP: %d/%d (+%d Escudo)" % [_last_player_hp, _last_player_max_hp, _current_shield]
+		player_hp_label.text = tr("HP: %d/%d (+%d Escudo)") % [_last_player_hp, _last_player_max_hp, _current_shield]
 	else:
 		player_hp_label.text = "HP: %d/%d" % [_last_player_hp, _last_player_max_hp]
 
@@ -557,14 +747,14 @@ func _on_item_selected(id: int) -> void:
 func show_loot_screen(item: ItemData) -> void:
 	var tween = create_tween()
 	current_loot = item
-	loot_label.text = "O inimigo dropou:\n%s\n%s" % [item.get_display_title(), item.description]
+	loot_label.text = tr("O inimigo dropou:\n%s\n%s") % [item.get_display_title(), tr(item.description)]
 	loot_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	loot_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	loot_label.custom_minimum_size = Vector2(360, 0)
 	if _loot_equip_button != null:
 		_loot_equip_button.visible = item.is_equipment()
 		if item.is_equipment():
-			_loot_equip_button.text = "EQUIPAR (%s)" % item.get_slot_label().to_upper()
+			_loot_equip_button.text = tr("EQUIPAR (%s)") % item.get_slot_label().to_upper()
 	
 	backpack_button.disabled = not GameState.has_inventory_space()
 	item_sprite.texture = item.icon
@@ -574,11 +764,11 @@ func show_loot_screen(item: ItemData) -> void:
 	item_sprite.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	item_sprite.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if backpack_button.disabled:
-		backpack_button.text = "MOCHILA CHEIA!"
+		backpack_button.text = tr("MOCHILA CHEIA!")
 	else:
-		backpack_button.text = "GUARDAR NA MOCHILA"
+		backpack_button.text = tr("GUARDAR NA MOCHILA")
 	
-	sell_button.text = "VENDER (%d MOEDAS)" % max(1, item.cost/2)
+	sell_button.text = tr("VENDER (%d MOEDAS)") % max(1, item.cost/2)
 	
 	loot_panel.show()
 	if _loot_equip_button != null and _loot_equip_button.visible:
@@ -650,15 +840,15 @@ func update_equipped_traits(equipped: Dictionary) -> void:
 			tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			tex.custom_minimum_size = Vector2(28, 28)
 			inner.add_child(tex)
-			pill.tooltip_text = "%s\n(Traço de %s — pode ser sacrificado ao chegar a 0 HP)" % [item.get_full_tooltip(), item.get_slot_label()]
+			pill.tooltip_text = tr("%s\n(Traço de %s — pode ser sacrificado ao chegar a 0 HP)") % [item.get_full_tooltip(), item.get_slot_label()]
 		else:
 			var lbl := Label.new()
-			lbl.text = slot_short[slot]
+			lbl.text = tr(slot_short[slot])
 			lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			lbl.add_theme_font_size_override("font_size", 11)
 			lbl.add_theme_color_override("font_color", Color(0.5, 0.52, 0.58, 0.85))
 			inner.add_child(lbl)
-			pill.tooltip_text = "Slot de %s vazio" % slot_short[slot]
+			pill.tooltip_text = tr("Slot de %s vazio") % tr(slot_short[slot])
 		_traits_hud_box.add_child(pill)
 
 func show_sacrifice_modal(equipped: Array[ItemData], max_hp: int) -> void:
@@ -725,7 +915,7 @@ func show_sacrifice_modal(equipped: Array[ItemData], max_hp: int) -> void:
 		var sides := item.get_dice_sides()
 		var dice_txt := "2×(1d%d)" % sides if item.special_effect_id == &"pacoquita" else "1d%d" % sides
 		var btn := Button.new()
-		btn.text = "Sacrificar %s [%s | %s]\nRecupera %d + %s HP" % [item.item_name, item.get_slot_label(), item.get_rarity_label(), base_heal, dice_txt]
+		btn.text = tr("Sacrificar %s [%s | %s]\nRecupera %d + %s HP") % [tr(item.item_name), item.get_slot_label(), item.get_rarity_label(), base_heal, dice_txt]
 		btn.icon = item.icon
 		btn.expand_icon = true
 		btn.custom_minimum_size = Vector2(0, 56)
@@ -759,6 +949,182 @@ func show_sacrifice_modal(equipped: Array[ItemData], max_hp: int) -> void:
 	else:
 		give_up.grab_focus()
 
+
+func hide_game_over_modal() -> void:
+	if is_instance_valid(_game_over_overlay):
+		_game_over_overlay.queue_free()
+	_game_over_overlay = null
+
+
+func show_game_over_modal(summary: Dictionary) -> void:
+	hide_game_over_modal()
+	hide_sacrifice_modal()
+	_close_moves_menu()
+	if inventory_panel != null and inventory_panel.visible:
+		inventory_panel.close_panel()
+
+	var overlay := ColorRect.new()
+	overlay.name = "GameOverModal"
+	overlay.color = Color(0.02, 0.01, 0.04, 0.86)
+	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.modulate.a = 0.0
+	add_child(overlay)
+	_game_over_overlay = overlay
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(560, 0)
+	panel.theme = preload("res://Scenes/ui/adventure_theme.tres")
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.07, 0.09, 0.15, 0.94)
+	sb.border_width_left = 2
+	sb.border_width_top = 2
+	sb.border_width_right = 2
+	sb.border_width_bottom = 2
+	sb.border_color = Color(0.86, 0.78, 0.56, 0.85)
+	sb.corner_radius_top_left = 10
+	sb.corner_radius_top_right = 10
+	sb.corner_radius_bottom_left = 10
+	sb.corner_radius_bottom_right = 10
+	sb.content_margin_left = 28
+	sb.content_margin_right = 28
+	sb.content_margin_top = 22
+	sb.content_margin_bottom = 22
+	panel.add_theme_stylebox_override("panel", sb)
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	panel.add_child(vbox)
+
+	var title := Label.new()
+	title.text = tr("FIM DE JOGO")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_override("font", FONT_SUBTITLE)
+	title.add_theme_font_size_override("font_size", 32)
+	title.add_theme_color_override("font_color", Color(0.92, 0.44, 0.38, 1.0))
+	vbox.add_child(title)
+
+	var hero_class := tr(str(summary.get("class_name", "Herói")))
+	var hero_level := int(summary.get("level", 1))
+	var victories := int(summary.get("victories", 0))
+	var stats_lbl := Label.new()
+	stats_lbl.name = "HeroSummaryLabel"
+	stats_lbl.text = tr("%s — Nível %d  •  %d vitórias") % [hero_class, hero_level, victories]
+	stats_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stats_lbl.add_theme_font_size_override("font_size", 18)
+	stats_lbl.add_theme_color_override("font_color", Color(0.96, 0.90, 0.72, 1.0))
+	vbox.add_child(stats_lbl)
+	vbox.add_child(HSeparator.new())
+
+	var sacrificed_items: Array = summary.get("sacrificed_items", [])
+	var lost_items: Array = summary.get("lost_items", [])
+	vbox.add_child(_build_game_over_item_section(tr("TRAÇOS SACRIFICADOS"), sacrificed_items, Color(0.96, 0.84, 0.50, 1.0)))
+	vbox.add_child(_build_game_over_item_section(tr("ITENS PERDIDOS"), lost_items, Color(0.90, 0.54, 0.48, 1.0)))
+	vbox.add_child(HSeparator.new())
+
+	var note := Label.new()
+	note.text = tr("Seus itens no Baú e moedas foram preservados.")
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.add_theme_font_size_override("font_size", 13)
+	note.add_theme_color_override("font_color", Color(0.75, 0.82, 0.88, 0.85))
+	vbox.add_child(note)
+
+	var return_btn := Button.new()
+	return_btn.name = "ReturnToMenuButton"
+	return_btn.text = tr("VOLTAR AO MENU")
+	return_btn.custom_minimum_size = Vector2(0, 48)
+	return_btn.add_theme_font_size_override("font_size", 18)
+	return_btn.add_theme_stylebox_override("normal", STYLE_QUIT)
+	return_btn.add_theme_stylebox_override("hover", STYLE_QUIT_HOVER)
+	return_btn.add_theme_stylebox_override("pressed", STYLE_QUIT_HOVER)
+	return_btn.pressed.connect(func():
+		return_btn.disabled = true
+		if AudioManager != null and AudioManager.has_method("play_ui_click"):
+			AudioManager.play_ui_click()
+		if controller != null and controller.has_method("return_to_menu_from_defeat"):
+			controller.return_to_menu_from_defeat()
+		elif controller != null and controller.has_method("player_escape"):
+			controller.player_escape()
+	)
+	vbox.add_child(return_btn)
+	return_btn.grab_focus()
+
+	var tw := create_tween()
+	tw.tween_property(overlay, "modulate:a", 1.0, 0.45).set_trans(Tween.TRANS_SINE)
+
+
+func _build_game_over_item_section(section_title: String, items: Array, title_color: Color) -> VBoxContainer:
+	var sec := VBoxContainer.new()
+	sec.add_theme_constant_override("separation", 6)
+
+	var header := Label.new()
+	header.text = "%s (%d)" % [section_title, items.size()]
+	header.add_theme_font_size_override("font_size", 13)
+	header.add_theme_color_override("font_color", title_color)
+	sec.add_child(header)
+
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 8)
+	flow.add_theme_constant_override("v_separation", 6)
+	sec.add_child(flow)
+
+	if items.is_empty():
+		var empty_lbl := Label.new()
+		empty_lbl.text = tr("Nenhum")
+		empty_lbl.add_theme_font_size_override("font_size", 13)
+		empty_lbl.add_theme_color_override("font_color", Color(0.60, 0.62, 0.68, 0.85))
+		flow.add_child(empty_lbl)
+		return sec
+
+	for raw_item in items:
+		var item := raw_item as ItemData
+		if item == null:
+			continue
+		var chip := PanelContainer.new()
+		var chip_sb := StyleBoxFlat.new()
+		chip_sb.bg_color = Color(0.11, 0.14, 0.22, 0.82)
+		chip_sb.border_width_left = 1
+		chip_sb.border_width_top = 1
+		chip_sb.border_width_right = 1
+		chip_sb.border_width_bottom = 1
+		chip_sb.border_color = item.get_rarity_color().lerp(Color(0.86, 0.78, 0.56, 0.85), 0.35)
+		chip_sb.corner_radius_top_left = 8
+		chip_sb.corner_radius_top_right = 8
+		chip_sb.corner_radius_bottom_left = 8
+		chip_sb.corner_radius_bottom_right = 8
+		chip_sb.content_margin_left = 8
+		chip_sb.content_margin_right = 8
+		chip_sb.content_margin_top = 4
+		chip_sb.content_margin_bottom = 4
+		chip.add_theme_stylebox_override("panel", chip_sb)
+
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		chip.add_child(row)
+
+		if item.icon != null:
+			var icon_rect := TextureRect.new()
+			icon_rect.texture = item.icon
+			icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon_rect.custom_minimum_size = Vector2(22, 22)
+			row.add_child(icon_rect)
+
+		var lbl := Label.new()
+		lbl.text = tr(item.item_name)
+		lbl.add_theme_font_size_override("font_size", 13)
+		lbl.add_theme_color_override("font_color", item.get_rarity_color())
+		row.add_child(lbl)
+
+		flow.add_child(chip)
+
+	return sec
+
 func hide_sacrifice_modal() -> void:
 	if is_instance_valid(_sacrifice_overlay):
 		_sacrifice_overlay.queue_free()
@@ -777,7 +1143,7 @@ func _on_turn_changed(current_turn: String) -> void:
 	attack_button.disabled = not is_player_turn
 	item_button.disabled = not is_player_turn
 	escape_button.disabled = not is_player_turn
-	title_label.text = "Sua vez" if is_player_turn else "Turno do inimigo"
+	title_label.text = tr("Sua vez") if is_player_turn else tr("Turno do inimigo")
 	if KeyboardNav.is_keyboard_mode() and is_player_turn and attack_button.is_visible_in_tree():
 		attack_button.grab_focus()
 
@@ -857,7 +1223,7 @@ func set_enemy_info(enemy_name: String, enemy_level: int, is_elite: bool = false
 	if enemy_info_label == null:
 		return
 	var prefix: String = "ELITE " if is_elite else ""
-	enemy_info_label.text = "%s%s - Nv. %d" % [prefix, enemy_name, maxi(1, enemy_level)]
+	enemy_info_label.text = tr("%s%s - Nv. %d") % [prefix, tr(enemy_name), maxi(1, enemy_level)]
 	if is_elite:
 		enemy_info_label.add_theme_color_override("font_color", Color(1.0, 0.84, 0.36, 1.0))
 	else:
@@ -903,15 +1269,15 @@ func show_learn_attack(new_attack: AttackData, current_attacks: Array[AttackData
 	info_box.add_child(info_v)
 
 	var name_lbl := Label.new()
-	name_lbl.text = new_attack.display_name
+	name_lbl.text = tr(new_attack.display_name)
 	name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_lbl.add_theme_font_size_override("font_size", 20)
 	name_lbl.add_theme_color_override("font_color", Color(0.95, 0.82, 0.42, 1))
 	info_v.add_child(name_lbl)
 
 	var desc_lbl := Label.new()
-	var uses_text := "Ilimitado" if new_attack.max_uses <= 0 else "%d usos" % new_attack.max_uses
-	desc_lbl.text = "%s\nPrecisão: %d%% | %s" % [new_attack.description, new_attack.accuracy, uses_text]
+	var uses_text := tr("Ilimitado") if new_attack.max_uses <= 0 else tr("%d usos") % new_attack.max_uses
+	desc_lbl.text = tr("%s\nPrecisão: %d%% | %s") % [tr(new_attack.description), new_attack.accuracy, uses_text]
 	desc_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info_v.add_child(desc_lbl)
@@ -932,9 +1298,9 @@ func show_learn_attack(new_attack: AttackData, current_attacks: Array[AttackData
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(240, 46)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.text = "Substituir: %s" % (old_atk.display_name if old_atk != null else "Vazio")
+		btn.text = tr("Substituir: %s") % (tr(old_atk.display_name) if old_atk != null else tr("Vazio"))
 		if old_atk != null:
-			btn.tooltip_text = old_atk.description
+			btn.tooltip_text = tr(old_atk.description)
 		btn.add_theme_stylebox_override("normal", STYLE_CONFIRM)
 		btn.add_theme_stylebox_override("hover", STYLE_CONFIRM_HOVER)
 		btn.add_theme_stylebox_override("pressed", STYLE_CONFIRM_HOVER)
@@ -1068,7 +1434,7 @@ func _build_enemy_info_label() -> void:
 
 func _update_progress(animate: bool = true) -> void:
 	var req_xp: int = maxi(1, GameState.get_xp_required())
-	progress_label.text = "Nv. %d  |  XP %d/%d" % [GameState.current_level, GameState.current_xp, req_xp]
+	progress_label.text = tr("Nv. %d  |  XP %d/%d") % [GameState.current_level, GameState.current_xp, req_xp]
 	if xp_bar != null:
 		xp_bar.max_value = req_xp
 		if animate and is_inside_tree():
@@ -1081,7 +1447,7 @@ func update_coin_counter(pulse: bool = true) -> void:
 	if coin_counter_label == null:
 		return
 	var total_coins: int = SaveManager.get_coins() if SaveManager != null else 0
-	coin_counter_label.text = "%d moedas" % total_coins
+	coin_counter_label.text = tr("%d moedas") % total_coins
 	if pulse and is_inside_tree():
 		coin_counter_label.pivot_offset = coin_counter_label.size * 0.5
 		coin_counter_label.scale = Vector2(1.25, 1.25)
@@ -1174,14 +1540,14 @@ func show_achievement_toast(achievement: AchievementData) -> void:
 	vbox.add_child(header)
 
 	var name_lbl := Label.new()
-	name_lbl.text = achievement.title
+	name_lbl.text = tr(achievement.title)
 	name_lbl.add_theme_font_override("font", FONT_SUBTITLE)
 	name_lbl.add_theme_font_size_override("font_size", 18)
 	name_lbl.add_theme_color_override("font_color", Color(1.0, 0.9, 0.48, 1.0))
 	vbox.add_child(name_lbl)
 
 	var desc_lbl := Label.new()
-	desc_lbl.text = achievement.description
+	desc_lbl.text = tr(achievement.description)
 	desc_lbl.add_theme_font_size_override("font_size", 13)
 	vbox.add_child(desc_lbl)
 
@@ -1214,8 +1580,8 @@ func begin_elite_intro(enemy_data: EnemyData) -> void:
 	set_enemy_bar_visible(false)
 
 	var accent: Color = enemy_data.elite_theme_color if enemy_data != null else Color(1.0, 0.72, 0.25, 1.0)
-	var enemy_name: String = enemy_data.display_name.to_upper() if enemy_data != null else "ELITE"
-	var epithet: String = enemy_data.elite_epithet if (enemy_data != null and not enemy_data.elite_epithet.is_empty()) else "Inimigo de Elite"
+	var enemy_name: String = tr(enemy_data.display_name).to_upper() if enemy_data != null else "ELITE"
+	var epithet: String = tr(enemy_data.elite_epithet) if (enemy_data != null and not enemy_data.elite_epithet.is_empty()) else tr("Inimigo de Elite")
 
 	var overlay := Control.new()
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1336,7 +1702,7 @@ func end_elite_intro() -> void:
 
 func show_enemy_action_banner(enemy_name: String, attack_name: String) -> void:
 	var lbl := Label.new()
-	lbl.text = "%s usou %s" % [enemy_name, attack_name]
+	lbl.text = tr("%s usou %s") % [tr(enemy_name), tr(attack_name)]
 	lbl.theme = preload("res://Scenes/ui/adventure_theme.tres")
 	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

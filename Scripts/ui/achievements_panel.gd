@@ -37,7 +37,7 @@ func refresh() -> void:
 
 	var summary := AchievementManager.get_progress_summary()
 	if title_label:
-		title_label.text = "CONQUISTAS (%d / %d)" % [int(summary.get("unlocked", 0)), int(summary.get("total", 0))]
+		title_label.text = tr("CONQUISTAS (%d / %d)") % [int(summary.get("unlocked", 0)), int(summary.get("total", 0))]
 
 	for ach in AchievementManager.get_all_achievements():
 		list_container.add_child(_build_card(ach))
@@ -102,7 +102,7 @@ func _build_card(ach: AchievementData) -> PanelContainer:
 	icon_frame.add_child(icon_rect)
 
 	var name_lbl := Label.new()
-	name_lbl.text = ach.title
+	name_lbl.text = tr(ach.title)
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	name_lbl.add_theme_font_size_override("font_size", 18)
@@ -110,7 +110,7 @@ func _build_card(ach: AchievementData) -> PanelContainer:
 	hbox.add_child(name_lbl)
 
 	var status_lbl := Label.new()
-	status_lbl.text = "CONCLUÍDA" if unlocked else "BLOQUEADA"
+	status_lbl.text = tr("CONCLUÍDA") if unlocked else tr("BLOQUEADA")
 	status_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	status_lbl.add_theme_font_size_override("font_size", 13)
 	status_lbl.add_theme_color_override("font_color", Color(0.45, 1.0, 0.58, 1.0) if unlocked else Color(0.55, 0.55, 0.6, 1.0))

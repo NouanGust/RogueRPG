@@ -45,7 +45,7 @@ func set_selected(selected: bool, has_any_selection: bool = true) -> void:
 	if selected:
 		material = _shine_material
 		portrait_rect.material = _shine_material
-		confirm_button.text = "SELECIONADA"
+		confirm_button.text = tr("SELECIONADA")
 		confirm_button.add_theme_stylebox_override("normal", STYLE_CONFIRM)
 		confirm_button.add_theme_stylebox_override("hover", STYLE_CONFIRM_HOVER)
 		confirm_button.add_theme_stylebox_override("pressed", STYLE_CONFIRM_HOVER)
@@ -54,7 +54,7 @@ func set_selected(selected: bool, has_any_selection: bool = true) -> void:
 	else:
 		material = null
 		portrait_rect.material = null
-		confirm_button.text = "ESCOLHER"
+		confirm_button.text = tr("ESCOLHER")
 		confirm_button.add_theme_stylebox_override("normal", STYLE_CHOSE)
 		confirm_button.add_theme_stylebox_override("hover", STYLE_CHOSE_HOVER)
 		confirm_button.add_theme_stylebox_override("pressed", STYLE_CHOSE_HOVER)
@@ -65,11 +65,11 @@ func set_selected(selected: bool, has_any_selection: bool = true) -> void:
 
 func setup(data: ClassData) -> void:
 	class_data = data
-	name_label.text = class_data.display_name
+	name_label.text = tr(class_data.display_name)
 	var first_frame = class_data.sprite.get_frame_texture("Idle", 0)
 	portrait_rect.texture = first_frame
 	stats_label.text = (
-		"HP Base: %d\nAtaque Base: %d\nDefesa Base: %d\n\nForça d%d\nInteligência d%d\nFé d%d\nAgilidade d%d"
+		tr("HP Base: %d\nAtaque Base: %d\nDefesa Base: %d\n\nForça d%d\nInteligência d%d\nFé d%d\nAgilidade d%d")
 		% [
 			class_data.base_hp,
 			class_data.base_attack,

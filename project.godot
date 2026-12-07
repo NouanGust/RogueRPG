@@ -18,6 +18,7 @@ config/windows_native_icon="res://icon.ico"
 
 [autoload]
 
+LocalizationManager="*res://Scripts/globals/localization_manager.gd"
 GameState="*uid://cd1h37qc64tjy"
 SceneTransition="*uid://c350budg7i61"
 AudioManager="*uid://bxcb145mwjbmy"
@@ -51,10 +52,10 @@ debug={
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
-lights_and_shadows/directional_shadow/size=1024
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+lights_and_shadows/directional_shadow/size=1024
 renderer/rendering_method.linuxbsd="gl_compatibility"
 
 [shader_globals]

@@ -41,6 +41,10 @@ func _ready() -> void:
 	
 	start_button.pressed.connect(_on_start_button_pressed)
 	reroll_button.pressed.connect(_on_reroll_button_pressed)
+	if LocalizationManager != null:
+		LocalizationManager.language_changed.connect(func(_loc: String):
+			refresh_from_profile()
+			_generate_shop())
 	
 	_generate_shop()
 
@@ -77,11 +81,11 @@ func _update_equipped_ui() -> void:
 		return
 	var title_lbl := _equipped_box.get_node_or_null("EquipTitle") as Label
 	if title_lbl:
-		title_lbl.text = "EQUIPADOS / TRAÇOS (%d / 3)" % GameState.get_equipped_count()
+		title_lbl.text = tr("EQUIPADOS / TRAÇOS (%d / 3)") % GameState.get_equipped_count()
 	for child in _equipped_row.get_children():
 		child.queue_free()
 
-	var slot_labels := {"defense": "DEFESA", "attack": "ATAQUE", "special": "ESPECIAL"}
+	var slot_labels := {"defense": tr("DEFESA"), "attack": tr("ATAQUE"), "special": tr("ESPECIAL")}
 	for slot in GameState.EQUIPMENT_SLOTS:
 		var slot_col := VBoxContainer.new()
 		slot_col.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -97,7 +101,7 @@ func _update_equipped_ui() -> void:
 		var item: ItemData = GameState.get_equipped_item(slot)
 		if item != null:
 			var btn := _create_item_button(item)
-			btn.tooltip_text = "%s\n\n[Clique para desequipar e guardar no Baú]" % item.get_full_tooltip()
+			btn.tooltip_text = tr("%s\n\n[Clique para desequipar e guardar no Baú]") % item.get_full_tooltip()
 			btn.pressed.connect(_on_equipped_slot_clicked.bind(slot))
 			slot_col.add_child(btn)
 		else:
@@ -105,17 +109,17 @@ func _update_equipped_ui() -> void:
 			empty_slot.custom_minimum_size = Vector2(64, 64)
 			empty_slot.add_theme_stylebox_override("panel", _get_slot_style(false))
 			empty_slot.modulate.a = 0.45
-			empty_slot.tooltip_text = "Slot de %s vazio.\nClique em um item de %s no Baú ou Mochila para equipar." % [slot_labels[slot], slot_labels[slot]]
+			empty_slot.tooltip_text = tr("Slot de %s vazio.\nClique em um item de %s no Baú ou Mochila para equipar.") % [slot_labels[slot], slot_labels[slot]]
 			slot_col.add_child(empty_slot)
 
 		_equipped_row.add_child(slot_col)
 
 func _update_ui() -> void:
-	profile_name_label.text = "Perfil: %s" % SaveManager.current_profile_name
-	coins_label.text = "Moedas: %d" %SaveManager.get_coins()
+	profile_name_label.text = tr("Perfil: %s") % SaveManager.current_profile_name
+	coins_label.text = tr("Moedas: %d") % SaveManager.get_coins()
 
 func _update_backpack_ui() -> void:
-	$MarginContainer/VBoxContainer/HBoxContainer2/Bag/VBoxContainer/Label.text = "MOCHILA (%d / %d)" % [GameState.inventory.size(), GameState.get_max_inventory_slots()]
+	$MarginContainer/VBoxContainer/HBoxContainer2/Bag/VBoxContainer/Label.text = tr("MOCHILA (%d / %d)") % [GameState.inventory.size(), GameState.get_max_inventory_slots()]
 	for child in backpack_grid.get_children():
 		child.queue_free()
 		
@@ -133,7 +137,7 @@ func _update_backpack_ui() -> void:
 		backpack_grid.add_child(empty_slot)
 
 func _update_stash_ui() -> void:
-	$MarginContainer/VBoxContainer/HBoxContainer2/Stash/VBoxContainer/Label.text = "BAÚ (%d)" % stash_items.size()
+	$MarginContainer/VBoxContainer/HBoxContainer2/Stash/VBoxContainer/Label.text = tr("BAÚ (%d)") % stash_items.size()
 	for child in stash_grid.get_children():
 		child.queue_free()
 	
@@ -203,7 +207,7 @@ func _roll_item_rng() -> ItemData:
 
 func buy_item(item: ItemData, card_node: Control) -> bool:
 	if SaveManager.get_coins() < item.cost:
-		$MarginContainer/VBoxContainer/Status.text = "Moedas insuficientes para esta compra."
+		$MarginContainer/VBoxContainer/Status.text = tr("Moedas insuficientes para esta compra.")
 		AudioManager.play_ui_cancel()
 		trigger_ui_error(coins_label)
 		trigger_ui_error(card_node)
@@ -211,7 +215,7 @@ func buy_item(item: ItemData, card_node: Control) -> bool:
 
 	if item.item_type == "backpack_upgrade":
 		if not SaveManager.can_upgrade_backpack():
-			$MarginContainer/VBoxContainer/Status.text = "Sua mochila já está na capacidade máxima."
+			$MarginContainer/VBoxContainer/Status.text = tr("Sua mochila já está na capacidade máxima.")
 			AudioManager.play_ui_cancel()
 			trigger_ui_error(card_node)
 			return false
@@ -220,7 +224,7 @@ func buy_item(item: ItemData, card_node: Control) -> bool:
 		if not SaveManager.upgrade_backpack(maxi(1, item.effect_value)):
 			SaveManager.profile_data = previous_data
 			return false
-		$MarginContainer/VBoxContainer/Status.text = "Capacidade da mochila aumentada para %d espaços." % SaveManager.get_backpack_limit()
+		$MarginContainer/VBoxContainer/Status.text = tr("Capacidade da mochila aumentada para %d espaços.") % SaveManager.get_backpack_limit()
 		_update_ui()
 		_update_backpack_ui()
 		AudioManager.play_ui_choose()
@@ -231,10 +235,10 @@ func buy_item(item: ItemData, card_node: Control) -> bool:
 		SaveManager.profile_data.coins -= item.cost
 		if GameState.has_equipped_slot_free(item.item_type):
 			GameState.equip_item(item)
-			$MarginContainer/VBoxContainer/Status.text = "Você comprou e equipou %s!" % item.item_name
+			$MarginContainer/VBoxContainer/Status.text = tr("Você comprou e equipou %s!") % tr(item.item_name)
 		else:
 			stash_items.append(item)
-			$MarginContainer/VBoxContainer/Status.text = "Slot ocupado! %s foi guardado no Baú." % item.item_name
+			$MarginContainer/VBoxContainer/Status.text = tr("Slot ocupado! %s foi guardado no Baú.") % tr(item.item_name)
 		if not SaveManager.save_inventory(GameState.inventory, stash_items, GameState.equipped_items):
 			SaveManager.profile_data = previous_data_eq
 			refresh_from_profile()
@@ -246,7 +250,7 @@ func buy_item(item: ItemData, card_node: Control) -> bool:
 		return true
 
 	if not GameState.has_inventory_space():
-		$MarginContainer/VBoxContainer/Status.text = "Mochila cheia. Guarde um item no baú para liberar espaço."
+		$MarginContainer/VBoxContainer/Status.text = tr("Mochila cheia. Guarde um item no baú para liberar espaço.")
 		AudioManager.play_ui_cancel()
 		trigger_ui_error(coins_label)
 		trigger_ui_error(card_node)
@@ -300,7 +304,7 @@ func _on_equipped_slot_clicked(slot: String) -> void:
 	AudioManager.play_ui_click()
 	stash_items.append(removed)
 	SaveManager.save_inventory(GameState.inventory, stash_items, GameState.equipped_items)
-	$MarginContainer/VBoxContainer/Status.text = "%s desequipado e guardado no Baú." % removed.item_name
+	$MarginContainer/VBoxContainer/Status.text = tr("%s desequipado e guardado no Baú.") % tr(removed.item_name)
 	_update_equipped_ui()
 	_update_stash_ui()
 
@@ -312,7 +316,7 @@ func _on_backpack_item_clicked(item: ItemData) -> void:
 		if prev != null:
 			stash_items.append(prev)
 		SaveManager.save_inventory(GameState.inventory, stash_items, GameState.equipped_items)
-		$MarginContainer/VBoxContainer/Status.text = "%s equipado no slot de %s." % [item.item_name, item.get_slot_label()]
+		$MarginContainer/VBoxContainer/Status.text = tr("%s equipado no slot de %s.") % [tr(item.item_name), item.get_slot_label()]
 		_update_equipped_ui()
 		_update_backpack_ui()
 		_update_stash_ui()
@@ -340,12 +344,12 @@ func _on_stash_item_clicked(item: ItemData) -> void:
 		if prev != null:
 			stash_items.append(prev)
 		SaveManager.save_inventory(GameState.inventory, stash_items, GameState.equipped_items)
-		$MarginContainer/VBoxContainer/Status.text = "%s equipado no slot de %s!" % [item.item_name, item.get_slot_label()]
+		$MarginContainer/VBoxContainer/Status.text = tr("%s equipado no slot de %s!") % [tr(item.item_name), item.get_slot_label()]
 		_update_equipped_ui()
 		_update_stash_ui()
 		return
 	if not GameState.has_inventory_space():
-		$MarginContainer/VBoxContainer/Status.text = "Mochila cheia. Guarde um item no baú para liberar espaço."
+		$MarginContainer/VBoxContainer/Status.text = tr("Mochila cheia. Guarde um item no baú para liberar espaço.")
 		AudioManager.play_ui_cancel()
 		trigger_ui_error(backpack_grid)
 		return

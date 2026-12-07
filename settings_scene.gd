@@ -21,9 +21,11 @@ var master_bus := AudioServer.get_bus_index("Master")
 var music_bus := AudioServer.get_bus_index("Music")
 var sfx_bus := AudioServer.get_bus_index("SFX")
 var _syncing_ui: bool = false
+var language_option: OptionButton
 
 
 func _ready() -> void:
+	_build_language_section()
 	master_slider.value = db_to_linear(AudioServer.get_bus_volume_db(master_bus))
 	music_slider.value = db_to_linear(AudioServer.get_bus_volume_db(music_bus))
 	sfx_slider.value = db_to_linear(AudioServer.get_bus_volume_db(sfx_bus))
@@ -42,6 +44,71 @@ func _ready() -> void:
 	reset_visual_button.pressed.connect(_on_reset_visual_pressed)
 	back_button.pressed.connect(_on_back_button_pressed)
 	quit_button.pressed.connect(_on_quit_button_pressed)
+	if OS.has_feature("web"):
+		quit_button.hide()
+	if LocalizationManager != null:
+		LocalizationManager.language_changed.connect(_on_language_changed)
+	_update_values()
+
+
+func _build_language_section() -> void:
+	var list_node := get_node_or_null("Panel/VBox/Scroll/List") as VBoxContainer
+	if list_node == null or list_node.get_node_or_null("LanguageRow") != null:
+		return
+
+	var box := VBoxContainer.new()
+	box.name = "LanguageRow"
+	box.add_theme_constant_override("separation", 4)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+
+	var label := Label.new()
+	label.text = "Idioma"
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(label)
+
+	language_option = OptionButton.new()
+	language_option.name = "LanguageOption"
+	language_option.custom_minimum_size = Vector2(180, 36)
+	language_option.add_item("English", 0)
+	language_option.add_item("Português (BR)", 1)
+	row.add_child(language_option)
+
+	var desc := Label.new()
+	desc.text = "Idioma da interface e dos itens"
+	desc.add_theme_font_size_override("font_size", 13)
+	desc.modulate = Color(0.82, 0.82, 0.86, 0.88)
+	box.add_child(desc)
+
+	list_node.add_child(box)
+	list_node.move_child(box, 0)
+
+	_sync_language_option()
+	language_option.item_selected.connect(_on_language_option_selected)
+
+
+func _sync_language_option() -> void:
+	if language_option == null or LocalizationManager == null:
+		return
+	_syncing_ui = true
+	var idx := 1 if LocalizationManager.get_language() == "pt_BR" else 0
+	language_option.select(idx)
+	_syncing_ui = false
+
+
+func _on_language_option_selected(index: int) -> void:
+	if _syncing_ui or LocalizationManager == null:
+		return
+	AudioManager.play_ui_click()
+	var locale := "pt_BR" if index == 1 else "en"
+	LocalizationManager.set_language(locale)
+
+
+func _on_language_changed(_locale: String) -> void:
+	_sync_language_option()
 	_update_values()
 
 

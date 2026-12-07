@@ -33,6 +33,12 @@ const ICON_SPECIAL: Texture2D = preload("res://Assets/2D/Itens/Separated Files/6
 static var _cache: Dictionary = {}
 static var _icon_cache: Dictionary = {}
 
+static func clear_cache() -> void:
+	_cache.clear()
+
+static func _t(key: String) -> String:
+	return TranslationServer.translate(key)
+
 static func get_all_base_ids() -> Array[String]:
 	return [
 		# Consumíveis
@@ -166,12 +172,12 @@ static func _build_item(item_id: String, rarity: String) -> ItemData:
 			var costs := [4, 9, 18, 32]
 			var names := ["Poção Comum", "Poção Rara", "Poção Épica", "Poção Lendária"]
 			item.item_type = "potion"
-			item.item_name = names[t]
+			item.item_name = _t(names[t])
 			item.min_base_value = mins[t]
 			item.max_base_value = maxs[t]
 			item.effect_value = int((mins[t] + maxs[t]) / 2)
 			item.cost = costs[t]
-			item.description = "Restaura %d a %d HP + 1d%d." % [mins[t], maxs[t], d]
+			item.description = _t("Restaura %d a %d HP + 1d%d.") % [mins[t], maxs[t], d]
 			item.icon = POTION_SMALL_ICON if t == 0 else POTION_LARGE_ICON
 
 		"elixir":
@@ -181,250 +187,250 @@ static func _build_item(item_id: String, rarity: String) -> ItemData:
 			var costs := [5, 11, 22, 38]
 			var names := ["Elixir Comum", "Elixir Raro", "Elixir Épico", "Elixir Lendário"]
 			item.item_type = "elixir"
-			item.item_name = names[t]
+			item.item_name = _t(names[t])
 			item.min_base_value = mins[t]
 			item.max_base_value = maxs[t]
 			item.effect_value = mins[t]
 			item.duration_turns = turns[t]
 			item.cost = costs[t]
-			item.description = "+%d a %d em atributo por %d turnos e +1d%d de dano bônus no próximo ataque." % [mins[t], maxs[t], turns[t], d]
+			item.description = _t("+%d a %d em atributo por %d turnos e +1d%d de dano bônus no próximo ataque.") % [mins[t], maxs[t], turns[t], d]
 			item.icon = ELIXIR_ICON
 
 		# ==================== DEFESA (7) ====================
 		"gibao_couro":
 			item.item_type = "defense"
-			item.item_name = "Gibão de Couro Reforçado"
+			item.item_name = _t("Gibão de Couro Reforçado")
 			item.bonus_defense = [1, 2, 4, 6][t]
 			item.bonus_max_hp = [2, 4, 7, 12][t]
 			item.special_effect_id = &"shield_start"
 			item.cost = [5, 11, 22, 40][t]
-			item.description = "+%d Def. Física, +%d HP Máx. Começa o combate com 1d%d de Escudo." % [item.bonus_defense, item.bonus_max_hp, d]
+			item.description = _t("+%d Def. Física, +%d HP Máx. Começa o combate com 1d%d de Escudo.") % [item.bonus_defense, item.bonus_max_hp, d]
 
 		"cota_malha":
 			item.item_type = "defense"
-			item.item_name = "Cota de Malha do Guarda"
+			item.item_name = _t("Cota de Malha do Guarda")
 			item.bonus_defense = [2, 4, 6, 9][t]
 			item.special_effect_id = &"block_physical"
 			item.proc_chance = 0.25
 			item.cost = [6, 12, 24, 44][t]
-			item.description = "+%d Def. Física. 25%% de chance de bloquear 1d%d de dano físico extra." % [item.bonus_defense, d]
+			item.description = _t("+%d Def. Física. 25%% de chance de bloquear 1d%d de dano físico extra.") % [item.bonus_defense, d]
 
 		"manto_runas":
 			item.item_type = "defense"
-			item.item_name = "Manto das Runas Antigas"
+			item.item_name = _t("Manto das Runas Antigas")
 			item.bonus_magic_defense = [2, 4, 6, 9][t]
 			item.special_effect_id = &"block_magic"
 			item.proc_chance = 0.30
 			item.cost = [6, 12, 24, 44][t]
-			item.description = "+%d Def. Mágica. 30%% de chance de reduzir 1d%d de dano mágico recebido." % [item.bonus_magic_defense, d]
+			item.description = _t("+%d Def. Mágica. 30%% de chance de reduzir 1d%d de dano mágico recebido.") % [item.bonus_magic_defense, d]
 
 		"capa_sombria":
 			item.item_type = "defense"
-			item.item_name = "Capa do Viajante Sombrio"
+			item.item_name = _t("Capa do Viajante Sombrio")
 			item.bonus_agility = [1, 2, 4, 6][t]
 			item.bonus_defense = [1, 2, 3, 5][t]
 			item.special_effect_id = &"low_hp_heal"
 			item.cost = [6, 13, 25, 45][t]
-			item.description = "+%d Agilidade, +%d Def. Física. Ao ficar abaixo de 50%% HP, cura 1d%d (1x por luta)." % [item.bonus_agility, item.bonus_defense, d]
+			item.description = _t("+%d Agilidade, +%d Def. Física. Ao ficar abaixo de 50%% HP, cura 1d%d (1x por luta).") % [item.bonus_agility, item.bonus_defense, d]
 
 		"peitoral_colosso":
 			item.item_type = "defense"
-			item.item_name = "Peitoral do Colosso"
+			item.item_name = _t("Peitoral do Colosso")
 			item.bonus_max_hp = [4, 8, 14, 22][t]
 			item.bonus_defense = [1, 2, 3, 5][t]
 			item.special_effect_id = &"post_battle_heal"
 			item.cost = [7, 14, 26, 48][t]
-			item.description = "+%d HP Máx, +%d Def. Física. Ao vencer uma batalha, cura 1d%d HP." % [item.bonus_max_hp, item.bonus_defense, d]
+			item.description = _t("+%d HP Máx, +%d Def. Física. Ao vencer uma batalha, cura 1d%d HP.") % [item.bonus_max_hp, item.bonus_defense, d]
 
 		"escudo_bastiao":
 			item.item_type = "defense"
-			item.item_name = "Escudo do Bastião Sagrado"
+			item.item_name = _t("Escudo do Bastião Sagrado")
 			item.bonus_defense = [1, 2, 4, 6][t]
 			item.bonus_magic_defense = [1, 2, 4, 6][t]
 			item.special_effect_id = &"heal_shield"
 			item.cost = [7, 14, 27, 48][t]
-			item.description = "+%d Def. Física, +%d Def. Mágica. Ao usar cura ou buff, ganha 1d%d de Escudo." % [item.bonus_defense, item.bonus_magic_defense, d]
+			item.description = _t("+%d Def. Física, +%d Def. Mágica. Ao usar cura ou buff, ganha 1d%d de Escudo.") % [item.bonus_defense, item.bonus_magic_defense, d]
 
 		"veste_neblina":
 			item.item_type = "defense"
-			item.item_name = "Veste da Neblina Arcana"
+			item.item_name = _t("Veste da Neblina Arcana")
 			item.bonus_magic_defense = [2, 3, 5, 8][t]
 			item.bonus_intelligence = [1, 2, 3, 5][t]
 			item.bonus_faith = [1, 2, 3, 5][t]
 			item.special_effect_id = &"first_turn_barrier"
 			item.cost = [7, 14, 26, 46][t]
-			item.description = "+%d Def. Mágica, +%d Int/Fé. Cria barreira de 1d%d de Escudo no 1º turno." % [item.bonus_magic_defense, item.bonus_intelligence, d]
+			item.description = _t("+%d Def. Mágica, +%d Int/Fé. Cria barreira de 1d%d de Escudo no 1º turno.") % [item.bonus_magic_defense, item.bonus_intelligence, d]
 
 		# ==================== ATAQUE (7) ====================
 		"espada_veterano":
 			item.item_type = "attack"
-			item.item_name = "Espada Longa do Veterano"
+			item.item_name = _t("Espada Longa do Veterano")
 			item.bonus_physical_damage = [1, 3, 5, 8][t]
 			item.special_effect_id = &"physical_dice_proc"
 			item.proc_chance = 0.30
 			item.cost = [6, 12, 24, 44][t]
-			item.description = "+%d Dano Físico. 30%% de chance de causar +1d%d de dano cortante." % [item.bonus_physical_damage, d]
+			item.description = _t("+%d Dano Físico. 30%% de chance de causar +1d%d de dano cortante.") % [item.bonus_physical_damage, d]
 
 		"machado_quebra_escudos":
 			item.item_type = "attack"
-			item.item_name = "Machado Quebra-Escudos"
+			item.item_name = _t("Machado Quebra-Escudos")
 			item.bonus_strength = [2, 3, 5, 8][t]
 			item.ignore_defense_ratio = [0.10, 0.15, 0.25, 0.35][t]
 			item.special_effect_id = &"heavy_armor_crush"
 			item.cost = [7, 14, 26, 48][t]
-			item.description = "+%d Força, ignora %d%% da Defesa. Contra inimigos com defesa >= 3, causa +1d%d." % [item.bonus_strength, int(item.ignore_defense_ratio * 100), d]
+			item.description = _t("+%d Força, ignora %d%% da Defesa. Contra inimigos com defesa >= 3, causa +1d%d.") % [item.bonus_strength, int(item.ignore_defense_ratio * 100), d]
 
 		"arco_caca":
 			item.item_type = "attack"
-			item.item_name = "Arco Longo de Caça"
+			item.item_name = _t("Arco Longo de Caça")
 			item.bonus_physical_damage = [1, 2, 4, 6][t]
 			item.bonus_crit_marbles = [1, 2, 3, 4][t]
 			item.special_effect_id = &"crit_dice_bonus"
 			item.cost = [6, 13, 25, 46][t]
-			item.description = "+%d Dano Físico, +%d Crítico. Acertos críticos causam +1d%d de dano perfurante." % [item.bonus_physical_damage, item.bonus_crit_marbles, d]
+			item.description = _t("+%d Dano Físico, +%d Crítico. Acertos críticos causam +1d%d de dano perfurante.") % [item.bonus_physical_damage, item.bonus_crit_marbles, d]
 
 		"cajado_brasas":
 			item.item_type = "attack"
-			item.item_name = "Cajado das Brasas Arcanas"
+			item.item_name = _t("Cajado das Brasas Arcanas")
 			item.bonus_magic_damage = [1, 3, 5, 8][t]
 			item.bonus_intelligence = [1, 2, 3, 5][t]
 			item.special_effect_id = &"magic_dice_proc"
 			item.proc_chance = 0.30
 			item.cost = [6, 12, 24, 44][t]
-			item.description = "+%d Dano Mágico, +%d Int. 30%% de chance de causar +1d%d de dano arcano." % [item.bonus_magic_damage, item.bonus_intelligence, d]
+			item.description = _t("+%d Dano Mágico, +%d Int. 30%% de chance de causar +1d%d de dano arcano.") % [item.bonus_magic_damage, item.bonus_intelligence, d]
 
 		"cetro_fe":
 			item.item_type = "attack"
-			item.item_name = "Cetro da Fé Luminosa"
+			item.item_name = _t("Cetro da Fé Luminosa")
 			item.bonus_faith = [1, 2, 4, 7][t]
 			item.bonus_magic_damage = [1, 2, 3, 5][t]
 			item.special_effect_id = &"faith_dice_boost"
 			item.cost = [6, 13, 25, 46][t]
-			item.description = "+%d Fé, +%d Dano Mágico. Curas e ataques sagrados recebem bônus de 1d%d." % [item.bonus_faith, item.bonus_magic_damage, d]
+			item.description = _t("+%d Fé, +%d Dano Mágico. Curas e ataques sagrados recebem bônus de 1d%d.") % [item.bonus_faith, item.bonus_magic_damage, d]
 
 		"adaga_vibora":
 			item.item_type = "attack"
-			item.item_name = "Adaga da Víbora"
+			item.item_name = _t("Adaga da Víbora")
 			item.bonus_general_damage = [1, 2, 3, 5][t]
 			item.bonus_accuracy = [5, 10, 15, 20][t]
 			item.special_effect_id = &"first_strike_dice"
 			item.cost = [6, 12, 23, 42][t]
-			item.description = "+%d Dano Geral, +%d%% Precisão. 1º ataque do combate causa +1d%d surpresa." % [item.bonus_general_damage, item.bonus_accuracy, d]
+			item.description = _t("+%d Dano Geral, +%d%% Precisão. 1º ataque do combate causa +1d%d surpresa.") % [item.bonus_general_damage, item.bonus_accuracy, d]
 
 		"lamina_equilibrio":
 			item.item_type = "attack"
-			item.item_name = "Lâmina do Equilíbrio"
+			item.item_name = _t("Lâmina do Equilíbrio")
 			item.bonus_general_damage = [1, 2, 4, 7][t]
 			item.special_effect_id = &"every_3_turns_true_dmg"
 			item.cost = [7, 14, 27, 50][t]
-			item.description = "+%d Dano Geral (Físico e Mágico). A cada 3 ataques, causa +1d%d de dano puro." % [item.bonus_general_damage, d]
+			item.description = _t("+%d Dano Geral (Físico e Mágico). A cada 3 ataques, causa +1d%d de dano puro.") % [item.bonus_general_damage, d]
 
 		# ==================== ESPECIAL - CLÁSSICOS RPG (5) ====================
 		"anel_brasas":
 			item.item_type = "special"
-			item.item_name = "Anel das Brasas"
+			item.item_name = _t("Anel das Brasas")
 			item.special_effect_id = &"burn_ring"
 			item.proc_chance = [0.25, 0.35, 0.45, 0.60][t]
 			item.cost = [7, 14, 26, 48][t]
-			item.description = "%d%% de chance de aplicar Queimadura (2 turnos) causando 1d%d de fogo por turno." % [int(item.proc_chance * 100), d]
+			item.description = _t("%d%% de chance de aplicar Queimadura (2 turnos) causando 1d%d de fogo por turno.") % [int(item.proc_chance * 100), d]
 
 		"colar_inverno":
 			item.item_type = "special"
-			item.item_name = "Colar do Inverno Eterno"
+			item.item_name = _t("Colar do Inverno Eterno")
 			item.special_effect_id = &"frost_necklace"
 			item.proc_chance = [0.25, 0.35, 0.45, 0.60][t]
 			item.cost = [7, 14, 26, 48][t]
-			item.description = "%d%% de chance de aplicar Frio (-2 Ataque inimigo) e causar +1d%d de dano de gelo." % [int(item.proc_chance * 100), d]
+			item.description = _t("%d%% de chance de aplicar Frio (-2 Ataque inimigo) e causar +1d%d de dano de gelo.") % [int(item.proc_chance * 100), d]
 
 		"amuleto_vampiro":
 			item.item_type = "special"
-			item.item_name = "Amuleto do Vampiro"
+			item.item_name = _t("Amuleto do Vampiro")
 			item.special_effect_id = &"vampire_amulet"
 			item.secondary_value = [0.10, 0.15, 0.20, 0.25][t]
 			item.cost = [8, 15, 28, 52][t]
-			item.description = "Rouba %d%% do dano causado como HP. Ao derrotar um inimigo, drena +1d%d HP." % [int(item.secondary_value * 100), d]
+			item.description = _t("Rouba %d%% do dano causado como HP. Ao derrotar um inimigo, drena +1d%d HP.") % [int(item.secondary_value * 100), d]
 
 		"orbe_tempestade":
 			item.item_type = "special"
-			item.item_name = "Orbe da Tempestade"
+			item.item_name = _t("Orbe da Tempestade")
 			item.special_effect_id = &"storm_orb"
 			item.proc_chance = [0.20, 0.30, 0.40, 0.50][t]
 			item.cost = [8, 15, 28, 52][t]
-			item.description = "%d%% de chance de disparar um raio após atacar causando 1d%d (ignora defesa)." % [int(item.proc_chance * 100), d]
+			item.description = _t("%d%% de chance de disparar um raio após atacar causando 1d%d (ignora defesa).") % [int(item.proc_chance * 100), d]
 
 		"talisma_trevo":
 			item.item_type = "special"
-			item.item_name = "Talismã do Trevo Negro"
+			item.item_name = _t("Talismã do Trevo Negro")
 			item.bonus_crit_marbles = [1, 2, 3, 5][t]
 			item.special_effect_id = &"clover_talisman"
 			item.cost = [7, 14, 26, 48][t]
-			item.description = "+%d Crítico. Ao acertar um crítico, rola 1d%d e ganha o valor em moedas extras." % [item.bonus_crit_marbles, d]
+			item.description = _t("+%d Crítico. Ao acertar um crítico, rola 1d%d e ganha o valor em moedas extras.") % [item.bonus_crit_marbles, d]
 
 		# ==================== ESPECIAL - CULTURA BRASILEIRA (8) ====================
 		"geladinho":
 			item.item_type = "special"
-			item.item_name = "Geladinho"
+			item.item_name = _t("Geladinho")
 			item.special_effect_id = &"geladinho"
 			item.proc_chance = [0.25, 0.35, 0.45, 0.60][t]
 			item.cost = [7, 14, 26, 46][t]
-			item.description = "Refresca no início da luta (+1d%d HP). %d%% de causar +1d%d de gelo e -15%% precisão inimiga." % [d, int(item.proc_chance * 100), d]
+			item.description = _t("Refresca no início da luta (+1d%d HP). %d%% de causar +1d%d de gelo e -15%% precisão inimiga.") % [d, int(item.proc_chance * 100), d]
 
 		"havaiana_de_pau":
 			item.item_type = "special"
-			item.item_name = "Havaiana de Pau"
+			item.item_name = _t("Havaiana de Pau")
 			item.bonus_general_damage = [1, 2, 3, 5][t]
 			item.special_effect_id = &"havaiana_de_pau"
 			item.cost = [8, 16, 28, 52][t]
-			item.description = "Acerto Teleguiado (100%% precisão) e +%d Ataque. Em ataque à distância ou crítico, -2 Def e +1d%d." % [item.bonus_general_damage, d]
+			item.description = _t("Acerto Teleguiado (100%% precisão) e +%d Ataque. Em ataque à distância ou crítico, -2 Def e +1d%d.") % [item.bonus_general_damage, d]
 
 		"conserva_pimenta":
 			item.item_type = "special"
-			item.item_name = "Conserva de pimenta"
+			item.item_name = _t("Conserva de pimenta")
 			item.bonus_general_damage = [1, 2, 3, 5][t]
 			item.special_effect_id = &"conserva_pimenta"
 			item.cost = [7, 14, 26, 48][t]
-			item.description = "+%d Dano. 1º golpe aplica Ardência (1d%d fogo por 2 turnos) e te dá +2 Ataque." % [item.bonus_general_damage, d]
+			item.description = _t("+%d Dano. 1º golpe aplica Ardência (1d%d fogo por 2 turnos) e te dá +2 Ataque.") % [item.bonus_general_damage, d]
 
 		"cafezin":
 			item.item_type = "special"
-			item.item_name = "Cafezin"
+			item.item_name = _t("Cafezin")
 			item.bonus_agility = [1, 2, 4, 6][t]
 			item.secondary_value = [0.15, 0.20, 0.30, 0.40][t]
 			item.special_effect_id = &"cafezin"
 			item.cost = [7, 14, 26, 48][t]
-			item.description = "+%d Agilidade e +%d%% dano no 1º turno. Ao iniciar luta, rola 1d%d: metade alta dá golpe rápido!" % [item.bonus_agility, int(item.secondary_value * 100), d]
+			item.description = _t("+%d Agilidade e +%d%% dano no 1º turno. Ao iniciar luta, rola 1d%d: metade alta dá golpe rápido!") % [item.bonus_agility, int(item.secondary_value * 100), d]
 
 		"filtro_barro":
 			item.item_type = "special"
-			item.item_name = "Filtro de Barro"
+			item.item_name = _t("Filtro de Barro")
 			item.special_effect_id = &"filtro_barro"
 			item.proc_chance = [0.30, 0.50, 0.75, 1.00][t]
 			item.cost = [6, 13, 25, 46][t]
-			item.description = "%d%% de chance de ignorar debuffs inimigos. Água fresquinha cura 1d%d HP ao vencer." % [int(item.proc_chance * 100), d]
+			item.description = _t("%d%% de chance de ignorar debuffs inimigos. Água fresquinha cura 1d%d HP ao vencer.") % [int(item.proc_chance * 100), d]
 
 		"dog_caramelo":
 			item.item_type = "special"
-			item.item_name = "Pingente do Dog caramelo"
+			item.item_name = _t("Pingente do Dog caramelo")
 			item.special_effect_id = &"dog_caramelo"
 			item.proc_chance = [0.25, 0.35, 0.45, 0.60][t]
 			item.cost = [7, 15, 27, 50][t]
-			item.description = "Todo turno %d%% de chance do Caramelo morder a canela: +1d%d de dano e -1 Ataque inimigo." % [int(item.proc_chance * 100), d]
+			item.description = _t("Todo turno %d%% de chance do Caramelo morder a canela: +1d%d de dano e -1 Ataque inimigo.") % [int(item.proc_chance * 100), d]
 
 		"pacoquita":
 			item.item_type = "special"
-			item.item_name = "Paçoquita"
+			item.item_name = _t("Paçoquita")
 			item.bonus_max_hp = [3, 6, 10, 16][t]
 			item.special_effect_id = &"pacoquita"
 			item.cost = [7, 14, 26, 48][t]
-			item.description = "+%d HP Máx e começa com 1d%d Escudo. Se sacrificada como Traço, recupera o DOBRO do dado!" % [item.bonus_max_hp, d]
+			item.description = _t("+%d HP Máx e começa com 1d%d Escudo. Se sacrificada como Traço, recupera o DOBRO do dado!") % [item.bonus_max_hp, d]
 
 		"guarana":
 			item.item_type = "special"
-			item.item_name = "Guaraná"
+			item.item_name = _t("Guaraná")
 			item.special_effect_id = &"guarana"
 			item.effect_value = [2, 4, 6, 10][t]
 			item.cost = [7, 14, 26, 48][t]
-			item.description = "Abaixo de 50%% HP: +%d Ataque e seus golpes somam +1d%d de gás extra!" % [item.effect_value, d]
+			item.description = _t("Abaixo de 50%% HP: +%d Ataque e seus golpes somam +1d%d de gás extra!") % [item.effect_value, d]
 
 		_:
 			return null

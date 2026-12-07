@@ -352,3 +352,15 @@ func save_achievements(unlocked: Array[String], defeated_elites: Array[String]) 
 	profile_data["unlocked_achievements"] = unlocked.duplicate()
 	profile_data["defeated_elites"] = defeated_elites.duplicate()
 	return save_game()
+
+const DEFAULT_QUICK_START_PROFILE := "Aventureiro"
+
+func ensure_quick_start_profile(default_name: String = DEFAULT_QUICK_START_PROFILE) -> bool:
+	if current_profile_name != "":
+		return true
+	var profiles := get_all_profiles()
+	if default_name in profiles:
+		return load_profile(default_name)
+	if not profiles.is_empty():
+		return load_profile(profiles[0])
+	return create_new_profile(default_name)

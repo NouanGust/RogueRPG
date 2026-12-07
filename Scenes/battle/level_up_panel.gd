@@ -17,7 +17,7 @@ func _confirm() -> void:
 	confirmed.emit()
 
 func present(growth: Dictionary) -> void:
-	$Card/Content/Title.text = "Nível %d alcançado" % growth.level
+	$Card/Content/Title.text = tr("Nível %d alcançado") % growth.level
 	var keys := ["strength", "intelligence", "faith", "agility"]
 	var nodes := ["Strength", "Intelligence", "Faith", "Agility"]
 	for index in range(4):
@@ -25,8 +25,8 @@ func present(growth: Dictionary) -> void:
 		var bonus: int = growth.bonuses[index]
 		var total: int = growth.attributes[keys[index]]
 		stat_card.get_node("Bonus").text = "+%d" % bonus
-		stat_card.get_node("Value").text = "%d para %d" % [total - bonus, total]
-	$Card/Content/Detail.text = "Vida máxima +%d - Seu poder foi atualizado" % growth.bonuses[0]
+		stat_card.get_node("Value").text = tr("%d para %d") % [total - bonus, total]
+	$Card/Content/Detail.text = tr("Vida máxima +%d - Seu poder foi atualizado") % growth.bonuses[0]
 	continue_button.disabled = true
 	card.modulate.a = 0.0
 	show()

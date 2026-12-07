@@ -1,0 +1,429 @@
+keys,en,pt_BR
+# === TITLE MENU & LOBBY ===
+JOGAR AGORA,PLAY NOW,JOGAR AGORA
+NOVO JOGO,NEW GAME,NOVO JOGO
+CARREGAR,LOAD GAME,CARREGAR
+CONFIGURAÇÕES,SETTINGS,CONFIGURAÇÕES
+SAIR,QUIT,SAIR
+ESTOQUE,STASH,ESTOQUE
+BATALHA,BATTLE,BATALHA
+Voltar ao menu,Back to Menu,Voltar ao menu
+Configurações,Settings,Configurações
+Conquistas,Achievements,Conquistas
+Perfil,Profile,Perfil
+"Perfil Ativo: %s","Active Profile: %s","Perfil Ativo: %s"
+Nenhum Perfil,No Profile,Nenhum Perfil
+Nenhum herói vivo.,No living hero.,Nenhum herói vivo.
+"versão 2.0 alpha","version 2.0 alpha","versão 2.0 alpha"
+"Idioma: EN","Language: EN","Idioma: PT-BR"
+"Idioma","Language","Idioma"
+"Idioma da interface e dos itens","Interface and item language","Idioma da interface e dos itens"
+
+# === SAVE / PROFILES ===
+PERFIS DE AVENTURA,ADVENTURE PROFILES,PERFIS DE AVENTURA
+Nome do novo perfil,New profile name,Nome do novo perfil
+Criar e jogar,Create & Play,Criar e jogar
+Continuar,Continue,Continuar
+Excluir perfil,Delete Profile,Excluir perfil
+Voltar,Back,Voltar
+VOLTAR,BACK,VOLTAR
+FECHAR,CLOSE,FECHAR
+"Crie um perfil ou selecione um para continuar.","Create a profile or select one to continue.","Crie um perfil ou selecione um para continuar."
+"Excluir o perfil %s e todo o progresso dele?","Delete profile %s and all its progress?","Excluir o perfil %s e todo o progresso dele?"
+"Aventureiro","Adventurer","Aventureiro"
+
+# === SETTINGS ===
+"ROGUERPG  /  ACAMPAMENTO","ROGUERPG  /  CAMP","ROGUERPG  /  ACAMPAMENTO"
+"Ajuste o som e as cores da sua aventura.","Adjust audio, language, and visuals for your adventure.","Ajuste o som, idioma e cores da sua aventura."
+ÁUDIO,AUDIO,ÁUDIO
+Volume geral,Master Volume,Volume geral
+Todo o áudio do jogo,All game audio,Todo o áudio do jogo
+Música,Music,Música
+Trilha do acampamento e da jornada,Camp and adventure soundtrack,Trilha do acampamento e da jornada
+Efeitos,SFX,Efeitos
+"Ataques, dados e interface","Attacks, dice, and UI","Ataques, dados e interface"
+VISUAL E CORES,VISUALS & COLORS,VISUAL E CORES
+Gamma,Gamma,Gamma
+Contraste,Contrast,Contraste
+Saturação,Saturation,Saturação
+Brilho,Brightness,Brilho
+Vinheta,Vignette,Vinheta
+Movimento das árvores,Tree Sway,Movimento das árvores
+Pós-processamento (cores),Post-Processing (Colors),Pós-processamento (cores)
+Ativado,Enabled,Ativado
+Desativado,Disabled,Desativado
+Restaurar cores,Reset Colors,Restaurar cores
+Sair do jogo,Quit Game,Sair do jogo
+
+# === CLASS SELECTION & ATTRIBUTE ROLL ===
+ESCOLHA SUA CLASSE,CHOOSE YOUR CLASS,ESCOLHA SUA CLASSE
+As classes influenciam diretamente nos atributos finais do seu personagem!,Classes directly shape your hero's final attributes!,As classes influenciam diretamente nos atributos finais do seu personagem!
+CONFIRMAR,CONFIRM,CONFIRMAR
+Confirmar,Confirm,Confirmar
+ESCOLHER,CHOOSE,ESCOLHER
+SELECIONADA,SELECTED,SELECIONADA
+ROLAGEM DE ATRIBUTOS,ATTRIBUTE ROLL,ROLAGEM DE ATRIBUTOS
+CLASSES,CLASSES,CLASSES
+Role os dados e defina os atributos do seu personagem.,Roll the dice to set your hero's attributes.,Role os dados e defina os atributos do seu personagem.
+FORÇA,STRENGTH,FORÇA
+INTELIGÊNCIA,INTELLIGENCE,INTELIGÊNCIA
+FÉ,FAITH,FÉ
+AGILIDADE,AGILITY,AGILIDADE
+Força,Strength,Força
+Inteligência,Intelligence,Inteligência
+Fé,Faith,Fé
+Agilidade,Agility,Agilidade
+Ataque,Attack,Ataque
+Defesa,Defense,Defesa
+ROLAR,ROLL,ROLAR
+ROLAR TODOS,ROLL ALL,ROLAR TODOS
+Rolar Todos,Roll All,Rolar Todos
+Rerrolagem Geral (1),Reroll All (1),Rerrolagem Geral (1)
+"Classe escolhida: %s","Chosen class: %s","Classe escolhida: %s"
+"Dado: d%d","Dice: d%d","Dado: d%d"
+SUCESSO MÁXIMO!,MAX ROLL!,SUCESSO MÁXIMO!
+FALHA CRÍTICA!,CRITICAL FAIL!,FALHA CRÍTICA!
+"HP Base: %d\nAtaque Base: %d\nDefesa Base: %d\n\nForça d%d\nInteligência d%d\nFé d%d\nAgilidade d%d","Base HP: %d\nBase Attack: %d\nBase Defense: %d\n\nStrength d%d\nIntelligence d%d\nFaith d%d\nAgility d%d","HP Base: %d\nAtaque Base: %d\nDefesa Base: %d\n\nForça d%d\nInteligência d%d\nFé d%d\nAgilidade d%d"
+
+# === CLASSES ===
+Guerreiro,Warrior,Guerreiro
+Mago,Mage,Mago
+Yonkai,Yonkai,Yonkai
+
+# === LOBBY STATS ===
+"[b]Classe:[/b] %s (Nível %d)\n\n","[b]Class:[/b] %s (Level %d)\n\n","[b]Classe:[/b] %s (Nível %d)\n\n"
+"Base: %d | Modificador: %d","Base: %d | Modifier: %d","Base: %d | Modificador: %d"
+"Base: %d | Modificador: +%d","Base: %d | Modifier: +%d","Base: %d | Modificador: +%d"
+"Ataque da Classe: %d | Bónus (%s): +%d | Modificadores: %d","Class Attack: %d | Bonus (%s): +%d | Modifiers: %d","Ataque da Classe: %d | Bônus (%s): +%d | Modificadores: %d"
+"Ataque da Classe: %d | Bónus (%s): +%d | Modificadores: +%d","Class Attack: %d | Bonus (%s): +%d | Modifiers: +%d","Ataque da Classe: %d | Bônus (%s): +%d | Modificadores: +%d"
+"Defesa da Classe: %d | Bónus (Agilidade): +%d | Modificadores: %d","Class Defense: %d | Bonus (Agility): +%d | Modifiers: %d","Defesa da Classe: %d | Bônus (Agilidade): +%d | Modificadores: %d"
+"Defesa da Classe: %d | Bónus (Agilidade): +%d | Modificadores: +%d","Class Defense: %d | Bonus (Agility): +%d | Modifiers: +%d","Defesa da Classe: %d | Bônus (Agilidade): +%d | Modificadores: +%d"
+"[hint=%s][b]Dano:[/b] %d[/hint]\n","[hint=%s][b]Attack:[/b] %d[/hint]\n","[hint=%s][b]Dano:[/b] %d[/hint]\n"
+"[hint=%s][b]Defesa Física:[/b] %d[/hint]\n","[hint=%s][b]Physical Defense:[/b] %d[/hint]\n","[hint=%s][b]Defesa Física:[/b] %d[/hint]\n"
+"[b]Defesa Mágica:[/b] %d\n\n","[b]Magic Defense:[/b] %d\n\n","[b]Defesa Mágica:[/b] %d\n\n"
+"Valor Base (Dado): %d | Modificador: %d","Base Value (Dice): %d | Modifier: %d","Valor Base (Dado): %d | Modificador: %d"
+"Valor Base (Dado): %d | Modificador: +%d","Base Value (Dice): %d | Modifier: +%d","Valor Base (Dado): %d | Modificador: +%d"
+"\n[b]Traços Equipados (%d/3):[/b]\n","\n[b]Equipped Traits (%d/3):[/b]\n","\n[b]Traços Equipados (%d/3):[/b]\n"
+Def,DEF,Def
+Atq,ATK,Atq
+Esp,SPC,Esp
+
+# === CAMP / STASH / SHOP / INVENTORY ===
+Prepare a mochila antes de partir. O que ficar no baú estará esperando por você.,Prepare your backpack before heading out. Anything left in your stash waits safely here.,Prepare a mochila antes de partir. O que ficar no baú estará esperando por você.
+MERCADOR,MERCHANT,MERCADOR
+Consumíveis para a próxima expedição.,Supplies and gear for your next expedition.,Consumíveis para a próxima expedição.
+MOCHILA,BACKPACK,MOCHILA
+Clique em um item para guardar no baú.,Click an item to move it to your stash.,Clique em um item para guardar no baú.
+Clique em um item para usar.,Click an item to use it.,Clique em um item para usar.
+BAÚ,STASH,BAÚ
+Clique em um item para levar na mochila.,Click an item to move it to your backpack.,Clique em um item para levar na mochila.
+As compras vão para a mochila. Transfira itens para liberar espaço.,Purchases go to your backpack. Transfer items to free up space.,As compras vão para a mochila. Transfira itens para liberar espaço.
+Renovar ofertas (10 moedas),Refresh Offers (10 coins),Renovar ofertas (10 moedas)
+Voltar ao acampamento,Back to Camp,Voltar ao acampamento
+"EQUIPADOS / TRAÇOS (%d / 3)","EQUIPPED / TRAITS (%d / 3)","EQUIPADOS / TRAÇOS (%d / 3)"
+DEFESA,DEFENSE,DEFESA
+ATAQUE,ATTACK,ATAQUE
+ESPECIAL,SPECIAL,ESPECIAL
+"Perfil: %s","Profile: %s","Perfil: %s"
+"Moedas: %d","Coins: %d","Moedas: %d"
+"%d Moedas","%d Coins","%d Moedas"
+"%d moedas","%d coins","%d moedas"
+Comprado,Purchased,Comprado
+"MOCHILA (%d / %d)","BACKPACK (%d / %d)","MOCHILA (%d / %d)"
+"BAÚ (%d)","STASH (%d)","BAÚ (%d)"
+Mochila vazia.,Backpack is empty.,Mochila vazia.
+"%s\n\n[Clique para desequipar e guardar no Baú]","%s\n\n[Click to unequip and store in Stash]","%s\n\n[Clique para desequipar e guardar no Baú]"
+"Slot de %s vazio.\nClique em um item de %s no Baú ou Mochila para equipar.","Empty %s slot.\nClick a %s item in your Stash or Backpack to equip.","Slot de %s vazio.\nClique em um item de %s no Baú ou Mochila para equipar."
+Moedas insuficientes para esta compra.,Not enough coins for this purchase.,Moedas insuficientes para esta compra.
+Sua mochila já está na capacidade máxima.,Your backpack is already at maximum capacity.,Sua mochila já está na capacidade máxima.
+"Capacidade da mochila aumentada para %d espaços.","Backpack capacity increased to %d slots.","Capacidade da mochila aumentada para %d espaços."
+"Você comprou e equipou %s!","You bought and equipped %s!","Você comprou e equipou %s!"
+"Slot ocupado! %s foi guardado no Baú.","Slot occupied! %s was stored in your Stash.","Slot ocupado! %s foi guardado no Baú."
+Mochila cheia. Guarde um item no baú para liberar espaço.,Backpack full. Store an item in your stash to free up space.,Mochila cheia. Guarde um item no baú para liberar espaço.
+"%s desequipado e guardado no Baú.","%s unequipped and stored in Stash.","%s desequipado e guardado no Baú."
+"%s equipado no slot de %s.","%s equipped in %s slot.","%s equipado no slot de %s."
+"%s equipado no slot de %s!","%s equipped in %s slot!","%s equipado no slot de %s!"
+
+# === BATTLE UI ===
+ATACAR,ATTACK,ATACAR
+ITEM,ITEM,ITEM
+FUGIR,FLEE,FUGIR
+HISTÓRICO,LOG,HISTÓRICO
+HERÓI,HERO,HERÓI
+INIMIGO,ENEMY,INIMIGO
+SEGURO,SAFE,SEGURO
+"Área segura | ALERTA: Inimigo Elite à frente!","Safe Camp | ALERT: Elite Enemy ahead!","Área segura | ALERTA: Inimigo Elite à frente!"
+"Área segura alcançada (%d vitórias)","Safe Camp reached (%d victories)","Área segura alcançada (%d vitórias)"
+"BATALHA ELITE | %d vitórias","ELITE BATTLE | %d victories","BATALHA ELITE | %d vitórias"
+"%sBatalha %d/%d | Área segura a seguir","%sBattle %d/%d | Safe Camp next","%sBatalha %d/%d | Área segura a seguir"
+"%sBatalha %d/%d | Área segura em %d","%sBattle %d/%d | Safe Camp in %d","%sBatalha %d/%d | Área segura em %d"
+"%s\nPrecisão: %d%%","%s\nAccuracy: %d%%","%s\nPrecisão: %d%%"
+"HP: %d/%d (+%d Escudo)","HP: %d/%d (+%d Shield)","HP: %d/%d (+%d Escudo)"
+"O inimigo dropou:\n%s\n%s","Enemy dropped:\n%s\n%s","O inimigo dropou:\n%s\n%s"
+"EQUIPAR (%s)","EQUIP (%s)","EQUIPAR (%s)"
+EQUIPAR,EQUIP,EQUIPAR
+MOCHILA CHEIA!,BACKPACK FULL!,MOCHILA CHEIA!
+GUARDAR NA MOCHILA,STORE IN BACKPACK,GUARDAR NA MOCHILA
+"VENDER (%d MOEDAS)","SELL (%d COINS)","VENDER (%d MOEDAS)"
+VENDER,SELL,VENDER
+"%s\n(Traço de %s — pode ser sacrificado ao chegar a 0 HP)","%s\n(%s Trait — can be sacrificed at 0 HP)","%s\n(Traço de %s — pode ser sacrificado ao chegar a 0 HP)"
+"Slot de %s vazio","Empty %s slot","Slot de %s vazio"
+"ÚLTIMO SUSPIRO — SACRIFICAR UM TRAÇO?","LAST BREATH — SACRIFICE A TRAIT?","ÚLTIMO SUSPIRO — SACRIFICAR UM TRAÇO?"
+"Sua vida chegou a 0! Escolha um item equipado para DESTRUIR permanentemente e voltar ao combate, ou aceite a derrota.","Your HP reached 0! Choose an equipped item to permanently DESTROY and return to battle, or accept defeat.","Sua vida chegou a 0! Escolha um item equipado para DESTRUIR permanentemente e voltar ao combate, ou aceite a derrota."
+"Sacrificar %s [%s | %s]\nRecupera %d + %s HP","Sacrifice %s [%s | %s]\nRestores %d + %s HP","Sacrificar %s [%s | %s]\nRecupera %d + %s HP"
+"ACEITAR DERROTA (Perder personagem, mochila e equipamentos)","ACCEPT DEFEAT (Lose hero, backpack, and gear)","ACEITAR DERROTA (Perder personagem, mochila e equipamentos)"
+Aceitar a derrota,Accept Defeat,Aceitar a derrota
+"Trecho %d | ","Stage %d | ","Trecho %d | "
+Ilimitado,Unlimited,Ilimitado
+"%s%s - Nv. %d","%s%s - Lv. %d","%s%s - Nv. %d"
+"Nv. %d  |  XP %d/%d","Lv. %d  |  XP %d/%d","Nv. %d  |  XP %d/%d"
+NOVO GOLPE DISPONÍVEL,NEW SKILL AVAILABLE,NOVO GOLPE DISPONÍVEL
+"%s\nPrecisão: %d%% | %s","%s\nAccuracy: %d%% | %s","%s\nPrecisão: %d%% | %s"
+"Usos ilimitados","Unlimited uses","Usos ilimitados"
+"%d usos","%d uses","%d usos"
+"Escolha qual golpe substituir:","Choose which skill to replace:","Escolha qual golpe substituir:"
+"Substituir: %s","Replace: %s","Substituir: %s"
+Vazio,Empty,Vazio
+Manter golpes atuais,Keep current skills,Manter golpes atuais
+INIMIGO ELITE,ELITE ENEMY,INIMIGO ELITE
+Inimigo de Elite,Elite Enemy,Inimigo de Elite
+Clique ou pressione Espaço para iniciar a batalha,Click or press Space to start the battle,Clique ou pressione Espaço para iniciar a batalha
+"%s usou %s","%s used %s","%s usou %s"
+
+# === LEVEL UP PANEL ===
+EVOLUÇÃO DO HERÓI,HERO LEVEL UP,EVOLUÇÃO DO HERÓI
+"Nível %d alcançado","Level %d Reached","Nível %d alcançado"
+Cada batalha deixa sua marca. Você ficou mais forte.,Every battle leaves its mark. You grew stronger.,Cada batalha deixa sua marca. Você ficou mais forte.
+"%d para %d","%d to %d","%d para %d"
+"Vida máxima +%d - Seu poder foi atualizado","Max HP +%d - Your power has been updated","Vida máxima +%d - Seu poder foi atualizado"
+Continuar a jornada,Continue Journey,Continuar a jornada
+
+# === ACHIEVEMENTS ===
+"CONQUISTAS (%d / %d)","ACHIEVEMENTS (%d / %d)","CONQUISTAS (%d / %d)"
+CONCLUÍDA,UNLOCKED,CONCLUÍDA
+BLOQUEADA,LOCKED,BLOQUEADA
+CONQUISTA DESBLOQUEADA,ACHIEVEMENT UNLOCKED,CONQUISTA DESBLOQUEADA
+Lenda dos Elites,Legend of the Elites,Lenda dos Elites
+Derrote todos os 4 inimigos Elite ao menos uma vez.,Defeat all 4 Elite enemies at least once.,Derrote todos os 4 inimigos Elite ao menos uma vez.
+Olhar Inquebrável,Unbreakable Gaze,Olhar Inquebrável
+Derrote o inimigo Elite Górgona.,Defeat the Elite enemy Gorgon.,Derrote o inimigo Elite Górgona.
+Lâmina das Sombras,Blade of Shadows,Lâmina das Sombras
+Derrote o inimigo Elite Karasu Tengu.,Defeat the Elite enemy Karasu Tengu.,Derrote o inimigo Elite Karasu Tengu.
+Caçador da Lua Sangrenta,Blood Moon Hunter,Caçador da Lua Sangrenta
+Derrote o inimigo Elite Lobisomem Alfa.,Defeat the Elite enemy Alpha Werewolf.,Derrote o inimigo Elite Lobisomem Alfa.
+Mestre da Montanha,Master of the Mountain,Mestre da Montanha
+Derrote o inimigo Elite Yamabushi Tengu.,Defeat the Elite enemy Yamabushi Tengu.,Derrote o inimigo Elite Yamabushi Tengu.
+
+# === ENEMIES & ELITE HINTS ===
+Górgona,Gorgon,Górgona
+Olhar da Petrificação,Gaze of Petrification,Olhar da Petrificação
+Karasu Tengu,Karasu Tengu,Karasu Tengu
+Sombra das Asas Negras,Shadow of the Black Wings,Sombra das Asas Negras
+Lobisomem Alfa,Alpha Werewolf,Lobisomem Alfa
+Besta da Lua Sangrenta,Beast of the Blood Moon,Besta da Lua Sangrenta
+Yamabushi Tengu,Yamabushi Tengu,Yamabushi Tengu
+Guardião das Montanhas,Guardian of the Mountains,Guardião das Montanhas
+Minotauro,Minotaur,Minotauro
+Sombra sombria,Shadow Wraith,Sombra sombria
+Esqueleto,Skeleton,Esqueleto
+Esqueleto Arqueiro,Skeleton Archer,Esqueleto Arqueiro
+Golem de Pedra,Stone Golem,Golem de Pedra
+Sátiro,Satyr,Sátiro
+FRENESI! Próximo ataque golpeia 2x!,FRENZY! Next attack strikes 2x!,FRENESI! Próximo ataque golpeia 2x!
+LUA SANGRENTA (+ATQ e +CRIT),BLOOD MOON (+ATK & +CRIT),LUA SANGRENTA (+ATQ e +CRIT)
+Lua Sangrenta (<50% HP),Blood Moon (<50% HP),Lua Sangrenta (<50% HP)
+PETRIFICADO! Turno perdido,PETRIFIED! Turn skipped,PETRIFICADO! Turno perdido
+"Petrificação: %d/3 (Cura/Buff limpa 1)","Petrification: %d/3 (Heal/Buff cleanses 1)","Petrificação: %d/3 (Cura/Buff limpa 1)"
+POSTURA: GUARDA (-50% dano e reflete),STANCE: GUARD (-50% DMG & reflects),POSTURA: GUARDA (-50% dano e reflete)
+POSTURA: TEMPESTADE (+25% dano),STANCE: STORM (+25% DMG),POSTURA: TEMPESTADE (+25% dano)
+EMBOSCADA ANTECIPADA (Karasu ficará exposto),AMBUSH READ (Karasu will be exposed),EMBOSCADA ANTECIPADA (Karasu ficará exposto)
+NAS SOMBRAS (Buff/Cura ou golpe 100%),IN SHADOWS (Buff/Heal or 100% hit),NAS SOMBRAS (Buff/Cura ou golpe 100%)
+
+# === RARITIES & SLOTS ===
+Comum,Common,Comum
+Raro,Rare,Raro
+Épico,Epic,Épico
+Lendário,Legendary,Lendário
+Especial,Special,Especial
+Poção,Potion,Poção
+Elixir,Elixir,Elixir
+Mochila,Backpack,Mochila
+
+# === ITEM NAMES & DESCRIPTIONS ===
+Espaço de Mochila,Backpack Slot,Espaço de Mochila
+Aumenta permanentemente em +1 a capacidade da mochila.,Permanently increases backpack capacity by +1.,Aumenta permanentemente em +1 a capacidade da mochila.
+Poção Comum,Common Potion,Poção Comum
+Poção Rara,Rare Potion,Poção Rara
+Poção Épica,Epic Potion,Poção Épica
+Poção Lendária,Legendary Potion,Poção Lendária
+"Restaura %d a %d HP + 1d%d.","Restores %d to %d HP + 1d%d.","Restaura %d a %d HP + 1d%d."
+Elixir Comum,Common Elixir,Elixir Comum
+Elixir Raro,Rare Elixir,Elixir Raro
+Elixir Épico,Epic Elixir,Elixir Épico
+Elixir Lendário,Legendary Elixir,Elixir Lendário
+"+%d a %d em atributo por %d turnos e +1d%d de dano bônus no próximo ataque.","+%d to %d stat for %d turns & +1d%d bonus DMG on next attack.","+%d a %d em atributo por %d turnos e +1d%d de dano bônus no próximo ataque."
+Gibão de Couro Reforçado,Reinforced Leather Jerkin,Gibão de Couro Reforçado
+"+%d Def. Física, +%d HP Máx. Começa o combate com 1d%d de Escudo.","+%d Phys. DEF, +%d Max HP. Starts battle with 1d%d Shield.","+%d Def. Física, +%d HP Máx. Começa o combate com 1d%d de Escudo."
+Cota de Malha do Guarda,Guard's Chainmail,Cota de Malha do Guarda
+"+%d Def. Física. 25%% de chance de bloquear 1d%d de dano físico extra.","+%d Phys. DEF. 25%% chance to block 1d%d extra physical DMG.","+%d Def. Física. 25%% de chance de bloquear 1d%d de dano físico extra."
+Manto das Runas Antigas,Cloak of Ancient Runes,Manto das Runas Antigas
+"+%d Def. Mágica. 30%% de chance de reduzir 1d%d de dano mágico recebido.","+%d Magic DEF. 30%% chance to reduce incoming magic DMG by 1d%d.","+%d Def. Mágica. 30%% de chance de reduzir 1d%d de dano mágico recebido."
+Capa do Viajante Sombrio,Shadow Traveler's Cape,Capa do Viajante Sombrio
+"+%d Agilidade, +%d Def. Física. Ao ficar abaixo de 50%% HP, cura 1d%d (1x por luta).","+%d Agility, +%d Phys. DEF. When below 50%% HP, heals 1d%d (once per battle).","+%d Agilidade, +%d Def. Física. Ao ficar abaixo de 50%% HP, cura 1d%d (1x por luta)."
+Peitoral do Colosso,Colossus Breastplate,Peitoral do Colosso
+"+%d HP Máx, +%d Def. Física. Ao vencer uma batalha, cura 1d%d HP.","+%d Max HP, +%d Phys. DEF. Heals 1d%d HP after winning a battle.","+%d HP Máx, +%d Def. Física. Ao vencer uma batalha, cura 1d%d HP."
+Escudo do Bastião Sagrado,Sacred Bastion Shield,Escudo do Bastião Sagrado
+"+%d Def. Física, +%d Def. Mágica. Ao usar cura ou buff, ganha 1d%d de Escudo.","+%d Phys. DEF, +%d Magic DEF. Gain 1d%d Shield when using a heal or buff.","+%d Def. Física, +%d Def. Mágica. Ao usar cura ou buff, ganha 1d%d de Escudo."
+Veste da Neblina Arcana,Arcane Mist Robe,Veste da Neblina Arcana
+"+%d Def. Mágica, +%d Int/Fé. Cria barreira de 1d%d de Escudo no 1º turno.","+%d Magic DEF, +%d INT/FAI. Grants a 1d%d Shield barrier on turn 1.","+%d Def. Mágica, +%d Int/Fé. Cria barreira de 1d%d de Escudo no 1º turno."
+Espada Longa do Veterano,Veteran's Longsword,Espada Longa do Veterano
+"+%d Dano Físico. 30%% de chance de causar +1d%d de dano cortante.","+%d Phys. DMG. 30%% chance to deal +1d%d slashing DMG.","+%d Dano Físico. 30%% de chance de causar +1d%d de dano cortante."
+Machado Quebra-Escudos,Shieldbreaker Axe,Machado Quebra-Escudos
+"+%d Força, ignora %d%% da Defesa. Contra inimigos com defesa >= 3, causa +1d%d.","+%d Strength, ignores %d%% DEF. Deals +1d%d vs enemies with DEF >= 3.","+%d Força, ignora %d%% da Defesa. Contra inimigos com defesa >= 3, causa +1d%d."
+Arco Longo de Caça,Hunter's Longbow,Arco Longo de Caça
+"+%d Dano Físico, +%d Crítico. Acertos críticos causam +1d%d de dano perfurante.","+%d Phys. DMG, +%d Crit. Critical hits deal +1d%d piercing DMG.","+%d Dano Físico, +%d Crítico. Acertos críticos causam +1d%d de dano perfurante."
+Cajado das Brasas Arcanas,Staff of Arcane Embers,Cajado das Brasas Arcanas
+"+%d Dano Mágico, +%d Int. 30%% de chance de causar +1d%d de dano arcano.","+%d Magic DMG, +%d INT. 30%% chance to deal +1d%d arcane DMG.","+%d Dano Mágico, +%d Int. 30%% de chance de causar +1d%d de dano arcano."
+Cetro da Fé Luminosa,Scepter of Radiant Faith,Cetro da Fé Luminosa
+"+%d Fé, +%d Dano Mágico. Curas e ataques sagrados recebem bônus de 1d%d.","+%d Faith, +%d Magic DMG. Heals and sacred attacks gain +1d%d bonus.","+%d Fé, +%d Dano Mágico. Curas e ataques sagrados recebem bônus de 1d%d."
+Adaga da Víbora,Viper's Dagger,Adaga da Víbora
+"+%d Dano Geral, +%d%% Precisão. 1º ataque do combate causa +1d%d surpresa.","+%d General DMG, +%d%% Accuracy. 1st attack in battle deals +1d%d ambush DMG.","+%d Dano Geral, +%d%% Precisão. 1º ataque do combate causa +1d%d surpresa."
+Lâmina do Equilíbrio,Blade of Balance,Lâmina do Equilíbrio
+"+%d Dano Geral (Físico e Mágico). A cada 3 ataques, causa +1d%d de dano puro.","+%d General DMG (Phys. & Magic). Every 3 attacks, deals +1d%d true DMG.","+%d Dano Geral (Físico e Mágico). A cada 3 ataques, causa +1d%d de dano puro."
+Anel das Brasas,Ring of Embers,Anel das Brasas
+"%d%% de chance de aplicar Queimadura (2 turnos) causando 1d%d de fogo por turno.","%d%% chance to inflict Burn (2 turns) dealing 1d%d fire DMG per turn.","%d%% de chance de aplicar Queimadura (2 turnos) causando 1d%d de fogo por turno."
+Colar do Inverno Eterno,Necklace of Eternal Winter,Colar do Inverno Eterno
+"%d%% de chance de aplicar Frio (-2 Ataque inimigo) e causar +1d%d de dano de gelo.","%d%% chance to inflict Chill (-2 enemy ATK) & deal +1d%d frost DMG.","%d%% de chance de aplicar Frio (-2 Ataque inimigo) e causar +1d%d de dano de gelo."
+Amuleto do Vampiro,Vampire Amulet,Amuleto do Vampiro
+"Rouba %d%% do dano causado como HP. Ao derrotar um inimigo, drena +1d%d HP.","Lifesteals %d%% of damage dealt as HP. On defeating an enemy, drains +1d%d HP.","Rouba %d%% do dano causado como HP. Ao derrotar um inimigo, drena +1d%d HP."
+Orbe da Tempestade,Storm Orb,Orbe da Tempestade
+"%d%% de chance de disparar um raio após atacar causando 1d%d (ignora defesa).","%d%% chance to strike with lightning after attacking for 1d%d (ignores DEF).","%d%% de chance de disparar um raio após atacar causando 1d%d (ignora defesa)."
+Talismã do Trevo Negro,Black Clover Talisman,Talismã do Trevo Negro
+"+%d Crítico. Ao acertar um crítico, rola 1d%d e ganha o valor em moedas extras.","+%d Crit. On a critical hit, roll 1d%d and gain that amount in bonus coins.","+%d Crítico. Ao acertar um crítico, rola 1d%d e ganha o valor em moedas extras."
+
+# === CULTURAL ITEMS (APPROVED OPTIONS: A FOR ALL, B FOR PACOQUITA) ===
+Geladinho,Frosty Ice Pop,Geladinho
+"Refresca no início da luta (+1d%d HP). %d%% de causar +1d%d de gelo e -15%% precisão inimiga.","Refreshes at battle start (+1d%d HP). %d%% chance for +1d%d frost DMG & -15%% enemy accuracy.","Refresca no início da luta (+1d%d HP). %d%% de causar +1d%d de gelo e -15%% precisão inimiga."
+Havaiana de Pau,La Chancla,Havaiana de Pau
+"Acerto Teleguiado (100%% precisão) e +%d Ataque. Em ataque à distância ou crítico, -2 Def e +1d%d.","Heat-Seeking Strike (100%% accuracy) & +%d ATK. On ranged or crit hits, -2 DEF & +1d%d.","Acerto Teleguiado (100%% precisão) e +%d Ataque. Em ataque à distância ou crítico, -2 Def e +1d%d."
+Conserva de pimenta,Fiery Pepper Jar,Conserva de pimenta
+"+%d Dano. 1º golpe aplica Ardência (1d%d fogo por 2 turnos) e te dá +2 Ataque.","+%d DMG. 1st hit inflicts Spice Burn (1d%d fire for 2 turns) & grants +2 ATK.","+%d Dano. 1º golpe aplica Ardência (1d%d fogo por 2 turnos) e te dá +2 Ataque."
+Cafezin,Espresso Shot,Cafezin
+"+%d Agilidade e +%d%% dano no 1º turno. Ao iniciar luta, rola 1d%d: metade alta dá golpe rápido!","+%d Agility & +%d%% 1st-turn DMG. At battle start, roll 1d%d: high roll triggers a quick strike!","+%d Agilidade e +%d%% dano no 1º turno. Ao iniciar luta, rola 1d%d: metade alta dá golpe rápido!"
+Filtro de Barro,Clay Water Filter,Filtro de Barro
+"%d%% de chance de ignorar debuffs inimigos. Água fresquinha cura 1d%d HP ao vencer.","%d%% chance to shrug off enemy debuffs. Crisp cold water heals 1d%d HP after victory.","%d%% de chance de ignorar debuffs inimigos. Água fresquinha cura 1d%d HP ao vencer."
+Pingente do Dog caramelo,Stray Mutt Pendant,Pingente do Dog caramelo
+"Todo turno %d%% de chance do Caramelo morder a canela: +1d%d de dano e -1 Ataque inimigo.","Every turn, %d%% chance the good boy bites their ankle: +1d%d DMG & -1 enemy ATK.","Todo turno %d%% de chance do Caramelo morder a canela: +1d%d de dano e -1 Ataque inimigo."
+Paçoquita,Sweet Peanut Treat,Paçoquita
+"+%d HP Máx e começa com 1d%d Escudo. Se sacrificada como Traço, recupera o DOBRO do dado!","+%d Max HP & starts with 1d%d Shield. Too good to waste: heals DOUBLE if sacrificed on Last Breath!","+%d HP Máx e começa com 1d%d Escudo. Se sacrificada como Traço, recupera o DOBRO do dado!"
+Guaraná,Guarana Fizz,Guaraná
+"Abaixo de 50%% HP: +%d Ataque e seus golpes somam +1d%d de gás extra!","Below 50%% HP: +%d ATK & your attacks burst with +1d%d extra fizz!","Abaixo de 50%% HP: +%d Ataque e seus golpes somam +1d%d de gás extra!"
+
+# === ATTACKS (PLAYER & ENEMY) ===
+Corte Rápido,Quick Slash,Corte Rápido
+Golpe preciso de espada. Sempre acerta.,Precise sword strike. Always hits.,Golpe preciso de espada. Sempre acerta.
+Golpe Pesado,Heavy Strike,Golpe Pesado
+"Ataque devastador com maior dano, mas menor precisão.","Devastating high-damage attack with lower accuracy.","Ataque devastador com maior dano, mas menor precisão."
+Postura Firme,Shield Guard,Postura Firme
+Aumenta a defesa em +3 por 2 turnos.,Increases defense by +3 for 2 turns.,Aumenta a defesa em +3 por 2 turnos.
+Grito de Guerra,Battle Cry,Grito de Guerra
+Aumenta a força em +3 por 3 turnos.,Increases strength by +3 for 3 turns.,Aumenta a força em +3 por 3 turnos.
+Quebra-Escudo,Shield Break,Quebra-Escudo
+Causa dano e reduz a defesa do inimigo em -2 por 2 turnos.,Deals damage and lowers enemy defense by -2 for 2 turns.,Causa dano e reduz a defesa do inimigo em -2 por 2 turnos.
+Golpe Giratório,Whirlwind Strike,Golpe Giratório
+Ataque amplo com dano sólido e boa precisão.,Sweeping strike with solid damage and good accuracy.,Ataque amplo com dano sólido e boa precisão.
+Investida Brutal,Brutal Charge,Investida Brutal
+Golpe potente que ignora metade da defesa do inimigo.,Powerful charge that ignores half of enemy defense.,Golpe potente que ignora metade da defesa do inimigo.
+Fôlego de Combate,Second Wind,Fôlego de Combate
+Recupera vida e aumenta a defesa em +2 por 2 turnos.,Restores HP and increases defense by +2 for 2 turns.,Recupera vida e aumenta a defesa em +2 por 2 turnos.
+Lâmina Executora,Execution Blade,Lâmina Executora
+Golpe finalizador de dano extremo com 75% de precisão.,Extreme-damage finisher with 75% accuracy.,Golpe finalizador de dano extremo com 75% de precisão.
+Raio de Fogo,Fire Bolt,Raio de Fogo
+Projétil flamejante confiável.,Reliable fiery bolt.,Projétil flamejante confiável.
+Bola de Fogo,Fireball,Bola de Fogo
+Explosão ígnea de alto dano com 80% de precisão.,High-damage fiery blast with 80% accuracy.,Explosão ígnea de alto dano com 80% de precisão.
+Foco Arcano,Arcane Focus,Foco Arcano
+Aumenta a inteligência em +3 por 3 turnos.,Increases intelligence by +3 for 3 turns.,Aumenta a inteligência em +3 por 3 turnos.
+Chama Rápida,Ember Burst,Chama Rápida
+Disparo veloz com bônus fixo de dano.,Swift burst with flat bonus damage.,Disparo veloz com bônus fixo de dano.
+Centelha Ofuscante,Blinding Spark,Centelha Ofuscante
+Causa dano leve e reduz o ataque do inimigo em -2 por 2 turnos.,Deals light damage and lowers enemy attack by -2 for 2 turns.,Causa dano leve e reduz o ataque do inimigo em -2 por 2 turnos.
+Lança Incandescente,Flame Lance,Lança Incandescente
+Disparo perfurante que ignora metade da defesa inimiga.,Piercing lance that ignores half of enemy defense.,Disparo perfurante que ignora metade da defesa inimiga.
+Sobrecarga Ígnea,Inferno Surge,Sobrecarga Ígnea
+Aumenta a inteligência em +5 por 2 turnos.,Increases intelligence by +5 for 2 turns.,Aumenta a inteligência em +5 por 2 turnos.
+Rajada de Brasas,Ember Barrage,Rajada de Brasas
+Disparo rápido de dano consistente com bônus fixo.,Rapid volley with consistent flat bonus damage.,Disparo rápido de dano consistente com bônus fixo.
+Meteoro Arcano,Arcane Meteor,Meteoro Arcano
+Explosão arcana devastadora com 75% de precisão.,Devastating arcane blast with 75% accuracy.,Explosão arcana devastadora com 75% de precisão.
+Orbe Espiritual,Spirit Orb,Orbe Espiritual
+Disparo espiritual preciso que sempre acerta.,Precise spirit orb that always hits.,Disparo espiritual preciso que sempre acerta.
+Chama Sagrada,Sacred Flame,Chama Sagrada
+Ataque espiritual intenso com 85% de precisão.,Intense spirit strike with 85% accuracy.,Ataque espiritual intenso com 85% de precisão.
+Luz Curativa,Healing Light,Luz Curativa
+Restaura vida com base na fé do personagem.,Restores HP based on your Faith.,Restaura vida com base na fé do personagem.
+Bênção Espiritual,Spirit Blessing,Bênção Espiritual
+Aumenta a fé em +3 por 3 turnos.,Increases faith by +3 for 3 turns.,Aumenta a fé em +3 por 3 turnos.
+Véu Protetor,Protective Veil,Véu Protetor
+Aumenta a defesa em +3 por 3 turnos.,Increases defense by +3 for 3 turns.,Aumenta a defesa em +3 por 3 turnos.
+Maldição da Raposa,Fox Curse,Maldição da Raposa
+Reduz o ataque do inimigo em -3 por 3 turnos.,Lowers enemy attack by -3 for 3 turns.,Reduz o ataque do inimigo em -3 por 3 turnos.
+Fogo Fátuo,Will-o'-Wisp,Fogo Fátuo
+Causa dano espiritual e recupera 35% do dano como vida.,Deals spirit damage and heals for 35% of damage dealt.,Causa dano espiritual e recupera 35% do dano como vida.
+Despertar Espiritual,Spirit Awakening,Despertar Espiritual
+Grande cura espiritual e +4 de fé por 3 turnos.,Major spirit heal and +4 faith for 3 turns.,Grande cura espiritual e +4 de fé por 3 turnos.
+Julgamento Celeste,Celestial Judgment,Julgamento Celeste
+Ataque espiritual poderoso com bônus fixo de dano.,Powerful spirit strike with flat bonus damage.,Ataque espiritual poderoso com bônus fixo de dano.
+Olhar Petrificante,Petrifying Gaze,Olhar Petrificante
+Chicote de Serpentes,Serpent Lash,Chicote de Serpentes
+Escamas Antigas,Ancient Scales,Escamas Antigas
+Picada Venenosa,Venomous Bite,Picada Venenosa
+Lâmina do Corvo,Crow Blade,Lâmina do Corvo
+Pluma Maldita,Cursed Feather,Pluma Maldita
+Mergulho Sombrio,Shadow Dive,Mergulho Sombrio
+Passo do Vento,Windstep,Passo do Vento
+Mordida Selvagem,Savage Bite,Mordida Selvagem
+Garra Dilacerante,Rending Claw,Garra Dilacerante
+Frenesi Lupino,Lupine Frenzy,Frenesi Lupino
+Rasgo Brutal,Brutal Rend,Rasgo Brutal
+Vendaval da Montanha,Mountain Gale,Vendaval da Montanha
+Mantra Ancestral,Ancient Mantra,Mantra Ancestral
+Selo Espiritual,Spirit Seal,Selo Espiritual
+Cajado do Guardião,Guardian Staff,Cajado do Guardião
+Estocada Ágil,Agile Thrust,Estocada Ágil
+
+# === ATTACK CARDS & GAME OVER ===
+DANO,DMG,DANO
+CURA,HEAL,CURA
+DRENO,DRAIN,DRENO
+FOR,STR,FOR
+INT,INT,INT
+AGI,AGI,AGI
+DEF,DEF,DEF
+ATQ,ATK,ATQ
+"Prec %d%%","Acc %d%%","Prec %d%%"
+100% Prec,100% Acc,100% Prec
+"Perfura %d%%","Pierce %d%%","Perfura %d%%"
+"Drena %d%%","Drain %d%%","Drena %d%%"
+Restaura HP,Restores HP,Restaura HP
+Fortalece,Power Up,Fortalece
+FIM DE JOGO,GAME OVER,FIM DE JOGO
+"%s — Nível %d  •  %d vitórias","%s — Level %d  •  %d victories","%s — Nível %d  •  %d vitórias"
+TRAÇOS SACRIFICADOS,SACRIFICED TRAITS,TRAÇOS SACRIFICADOS
+ITENS PERDIDOS,LOST ITEMS,ITENS PERDIDOS
+Nenhum,None,Nenhum
+Seus itens no Baú e moedas foram preservados.,Your Stash items and coins were preserved.,Seus itens no Baú e moedas foram preservados.
+VOLTAR AO MENU,RETURN TO MENU,VOLTAR AO MENU
+Herói,Hero,Herói
+ESP,SPC,ESP
+Sua vez,Your Turn,Sua vez
+Turno do inimigo,Enemy Turn,Turno do inimigo
+AVANÇAR,ADVANCE,AVANÇAR
+"ELITE: %s se aproxima!","ELITE: %s approaches!","ELITE: %s se aproxima!"
+Um inimigo se aproxima,An enemy approaches,Um inimigo se aproxima
+Inimigo derrotado,Enemy defeated,Inimigo derrotado
+Escolha o destino da recompensa,Choose your loot,Escolha o destino da recompensa
+Seu herói evoluiu,Your hero leveled up,Seu herói evoluiu
+Acampamento seguro,Safe Camp,Acampamento seguro
+ÚLTIMO SUSPIRO — Sacrifique um item equipado!,LAST BREATH — Sacrifice an equipped item!,ÚLTIMO SUSPIRO — Sacrifique um item equipado!
+Você está PETRIFICADO!,You are PETRIFIED!,Você está PETRIFICADO!

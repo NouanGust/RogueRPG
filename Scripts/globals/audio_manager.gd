@@ -11,12 +11,36 @@ extends Node
 @export var multi_dice_rool: AudioStream
 
 
+var _web_audio_unlocked: bool = not OS.has_feature("web")
+var _pending_menu_music: bool = false
+
+
+func _input(event: InputEvent) -> void:
+	if _web_audio_unlocked:
+		return
+	var is_gesture := (
+		(event is InputEventMouseButton and (event as InputEventMouseButton).pressed)
+		or (event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed)
+		or (event is InputEventKey and (event as InputEventKey).pressed)
+	)
+	if is_gesture:
+		_web_audio_unlocked = true
+		if _pending_menu_music:
+			_pending_menu_music = false
+			if not menu_music_player.playing:
+				menu_music_player.play()
+
+
 func play_menu_music() -> void:
+	if not _web_audio_unlocked:
+		_pending_menu_music = true
+		return
 	if not menu_music_player.playing:
 		menu_music_player.play()
 		
 
 func stop_music() -> void:
+	_pending_menu_music = false
 	if menu_music_player.playing:
 		menu_music_player.stop()
 

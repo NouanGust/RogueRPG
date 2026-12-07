@@ -140,6 +140,9 @@ var run_active: bool = false
 
 var returning_from_battle: bool = false
 var encounters_won: int = 0
+var is_quick_start_tutorial: bool = false
+
+const DEFAULT_QUICK_START_CLASS_PATH := "res://Scripts/resources/Warrior.tres"
 
 func start_new_run() -> void:
 	reset_run()
@@ -153,6 +156,7 @@ func reset_run() -> void:
 	equipped_items = {"defense": null, "attack": null, "special": null}
 	encounters_won = 0
 	returning_from_battle = false
+	is_quick_start_tutorial = false
 	selected_class = null
 	rolled_attributes = {}
 	equipped_attacks.clear()
@@ -255,6 +259,41 @@ func has_rolled_attributes() -> bool:
 
 func can_enter_battle() -> bool:
 	return run_active and selected_class != null and has_rolled_attributes() and SaveManager.current_profile_name != ""
+
+func prepare_quick_start(preferred_class: ClassData = null) -> bool:
+	if not SaveManager.ensure_quick_start_profile():
+		return false
+	if can_enter_battle():
+		is_quick_start_tutorial = false
+		return true
+
+	var cls: ClassData = preferred_class
+	if cls == null and ResourceLoader.exists(DEFAULT_QUICK_START_CLASS_PATH):
+		cls = load(DEFAULT_QUICK_START_CLASS_PATH) as ClassData
+	if cls == null:
+		return false
+
+	start_new_run()
+	set_selected_class(cls)
+
+	var attrs := {
+		"strength": randi_range(1, maxi(1, cls.strength_dice)),
+		"intelligence": randi_range(1, maxi(1, cls.intelligence_dice)),
+		"faith": randi_range(1, maxi(1, cls.faith_dice)),
+		"agility": randi_range(1, maxi(1, cls.agility_dice)),
+	}
+	# Garante um valor mínimo justo no atributo principal para a batalha introdutória
+	var main_attr: String = cls.main_attribute
+	if attrs.has(main_attr):
+		var main_sides: int = maxi(1, int(cls.get(main_attr + "_dice")))
+		attrs[main_attr] = maxi(mini(main_sides, 3), int(attrs[main_attr]))
+	set_rolled_attributes(attrs)
+	is_quick_start_tutorial = true
+
+	if not SaveManager.save_active_run(selected_class, rolled_attributes):
+		is_quick_start_tutorial = false
+		return false
+	return can_enter_battle()
 	
 
 

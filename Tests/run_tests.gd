@@ -2,6 +2,7 @@ extends Node
 
 var failures: int = 0
 var checks: int = 0
+var failure_messages: Array[String] = []
 var level_up_displays: int = 0
 var overlap_seen: bool = false
 var warrior: ClassData = preload("res://Scripts/resources/Warrior.tres")
@@ -14,6 +15,7 @@ func check(condition: bool, message: String) -> void:
 	checks += 1
 	if not condition:
 		failures += 1
+		failure_messages.append(message)
 		push_error("FAIL: " + message)
 	else:
 		print("PASS: " + message)
@@ -43,13 +45,24 @@ func _run() -> void:
 	_test_profiles()
 	await _test_flow()
 	_test_items_rarity_and_sacrifice()
+	_test_quick_start()
+	_test_localization()
+	_test_mage_early_buff()
+	_test_ux_and_web_compliance()
 	# Let the headless audio backend release active MP3 playbacks before shutdown.
 	for player in AudioManager.get_children():
 		if player is AudioStreamPlayer:
 			player.stop()
 			player.stream = null
 	await get_tree().create_timer(1.0).timeout
-	print("RESULT: %d checks, %d failures" % [checks, failures])
+	var summary := "RESULT: %d checks, %d failures" % [checks, failures]
+	print(summary)
+	var log_file := FileAccess.open("res://.test-output/last_result.txt", FileAccess.WRITE)
+	if log_file != null:
+		log_file.store_line(summary)
+		for msg in failure_messages:
+			log_file.store_line("FAIL: " + msg)
+		log_file.close()
 	get_tree().quit(1 if failures else 0)
 
 func _test_progression() -> void:
@@ -144,6 +157,8 @@ func _test_crit_bag() -> void:
 	target_health.free()
 
 func _test_items_rarity_and_sacrifice() -> void:
+	var previous_locale := LocalizationManager.get_language()
+	LocalizationManager.set_language("pt_BR", false)
 	# 1. Catálogo, raridades e nomes BR aprovados
 	var expected_br := {
 		"geladinho": "Geladinho",
@@ -209,6 +224,7 @@ func _test_items_rarity_and_sacrifice() -> void:
 	var stash_after := SaveManager.get_saved_stash()
 	check(stash_after.size() == 1 and stash_after[0].item_name == "Havaiana de Pau", "Permadeath preserves stash items")
 	GameState.reset_run()
+	LocalizationManager.set_language(previous_locale, false)
 
 func _test_profiles() -> void:
 	check(SaveManager.create_new_profile("Regression"), "Create profile")
@@ -380,3 +396,120 @@ func _test_flow() -> void:
 	get_tree().current_scene = null
 	lobby.queue_free()
 	await get_tree().process_frame
+
+
+func _test_quick_start() -> void:
+	var previous_dir := SaveManager.save_directory
+	var previous_profile := SaveManager.current_profile_name
+	SaveManager.save_directory = "res://.test-output/quick_start_%d" % Time.get_ticks_usec()
+	DirAccess.make_dir_recursive_absolute(SaveManager.save_directory)
+	SaveManager.current_profile_name = ""
+	GameState.reset_run()
+
+	check(GameState.prepare_quick_start(), "Quick start creates default profile and prepares battle-ready hero")
+	check(SaveManager.current_profile_name == SaveManager.DEFAULT_QUICK_START_PROFILE, "Quick start uses default profile name when none exist")
+	check(GameState.can_enter_battle() and GameState.is_quick_start_tutorial, "Quick start enables immediate battle entry and tutorial flag")
+	check(GameState.selected_class != null and GameState.has_rolled_attributes(), "Quick start selects class and rolls valid attributes")
+
+	# Calling quick start again with an existing active run keeps it and skips tutorial flag
+	check(GameState.prepare_quick_start(), "Quick start reuses active run on subsequent click")
+	check(not GameState.is_quick_start_tutorial, "Subsequent quick start disables tutorial flag")
+
+	SaveManager.save_directory = previous_dir
+	SaveManager.current_profile_name = previous_profile
+	GameState.reset_run()
+
+
+func _test_localization() -> void:
+	var previous_locale := LocalizationManager.get_language()
+	LocalizationManager.set_language("en", false)
+	check(LocalizationManager.get_language() == "en", "LocalizationManager switches to English")
+	check(TranslationServer.translate("JOGAR AGORA") == "PLAY NOW", "Title CTA translates to PLAY NOW")
+
+	var all_translated := true
+	for item_id in ItemCatalog.get_all_base_ids():
+		var item := ItemCatalog.get_item(item_id, "common")
+		if item == null or item.item_name.is_empty() or item.description.is_empty():
+			all_translated = false
+		if "%d" in item.description or "%s" in item.description:
+			all_translated = false
+	check(all_translated, "All 29 ItemCatalog items build cleanly in English without format errors")
+
+	var pacoquita_en := ItemCatalog.get_item("pacoquita", "common")
+	check(pacoquita_en.item_name == "Sweet Peanut Treat" and "Too good to waste" in pacoquita_en.description, "Paçoquita uses approved Option B in English")
+	var chancla_en := ItemCatalog.get_item("havaiana_de_pau", "common")
+	check(chancla_en.item_name == "La Chancla", "Havaiana de Pau uses approved Option A (La Chancla)")
+	var dog_en := ItemCatalog.get_item("dog_caramelo", "common")
+	check(dog_en.item_name == "Stray Mutt Pendant", "Dog Caramelo uses approved Option A")
+
+	LocalizationManager.set_language("pt_BR", false)
+	var pacoquita_pt := ItemCatalog.get_item("pacoquita", "common")
+	check(pacoquita_pt.item_name == "Paçoquita", "Switching back to pt_BR refreshes ItemCatalog cache")
+	check(LocalizationManager.toggle_language(false) == "en", "toggle_language flips from pt_BR to en")
+
+	var settings_scene := preload("res://Scenes/main/SettingsScene.tscn").instantiate()
+	add_child(settings_scene)
+	check(settings_scene.get("language_option") != null, "SettingsScene exposes in-game language selector")
+	settings_scene.queue_free()
+
+	LocalizationManager.set_language(previous_locale, false)
+
+
+func _test_mage_early_buff() -> void:
+	var mage: ClassData = preload("res://Scripts/resources/Mage.tres")
+	var fire_bolt: AttackData = preload("res://Scripts/resources/Attacks/mage_fire_bolt.tres")
+	check(mage.base_hp >= 8 and mage.base_attack >= 3 and mage.base_defense >= 1, "Mage early-game base stats are buffed")
+	check(fire_bolt.flat_bonus >= 1, "Mage Fire Bolt includes +1 flat bonus damage")
+
+
+func _test_ux_and_web_compliance() -> void:
+	check(SceneTransition.has_method("change_scene_void"), "SceneTransition provides void defeat transition")
+	check(AudioManager.get("_web_audio_unlocked") != null, "AudioManager supports safe web audio unlock gate")
+
+	var ui_layer := preload("res://Scenes/run/ui_layer.tscn").instantiate()
+	add_child(ui_layer)
+	var battle_ui := ui_layer.get_node("BattleUI") as BattleUI
+	var mage: ClassData = preload("res://Scripts/resources/Mage.tres")
+	battle_ui.setup_attacks(mage.attacks, [0, 4, 3, 5])
+	var first_btn := battle_ui.move_buttons[0]
+	var role_lbl := first_btn.get_node_or_null("CardMargin/CardVBox/TopRow/RoleBadge") as Label
+	var summary_lbl := first_btn.get_node_or_null("CardMargin/CardVBox/SummaryLabel") as Label
+	var uses_lbl := first_btn.get_node_or_null("CardMargin/CardVBox/TopRow/UsesLabel") as Label
+	check(role_lbl != null and not role_lbl.text.is_empty(), "Attack card shows clear role badge")
+	check(summary_lbl != null and not summary_lbl.text.is_empty(), "Attack card shows instant tactical summary")
+	check(uses_lbl != null and uses_lbl.text == "∞", "Unlimited attack card shows infinity uses indicator")
+
+	var sacrificed := [ItemCatalog.get_item("pacoquita", "rare")]
+	var lost := [ItemCatalog.get_item("potion", "common"), ItemCatalog.get_item("gibao_couro", "common")]
+	battle_ui.show_game_over_modal({
+		"class_name": "Mago",
+		"level": 4,
+		"victories": 7,
+		"sacrificed_items": sacrificed,
+		"lost_items": lost,
+	})
+	check(battle_ui._game_over_overlay != null and battle_ui._game_over_overlay.visible, "Game Over modal renders on defeat")
+	battle_ui.hide_game_over_modal()
+
+	# Stacking & simultaneous buffs
+	var buff_stats := StatsComponent.new()
+	buff_stats.setup_from_class(warrior, {"strength": 6, "intelligence": 2, "faith": 2, "agility": 4})
+	var base_atk := buff_stats.get_value("attack")
+	var base_def := buff_stats.get_value("defense")
+	buff_stats.apply_buff("strength", 3, 3)
+	buff_stats.apply_buff("strength", 3, 3)
+	buff_stats.apply_buff("defense", 3, 2)
+	check(buff_stats.get_active_buffs().size() == 2, "Different-stat buffs remain active simultaneously")
+	check(buff_stats.get_value("attack") == base_atk + 6, "Same-stat buffs stack their bonus")
+	check(buff_stats.get_value("defense") == base_def + 3, "Secondary buff applies alongside stacked primary buff")
+	buff_stats.tick_buffs()
+	buff_stats.tick_buffs()
+	check(buff_stats.get_active_buffs().size() == 1 and buff_stats.get_value("defense") == base_def and buff_stats.get_value("attack") == base_atk + 6, "Shorter buff expires without removing longer stacked buff")
+	buff_stats.free()
+
+	var prev_loc := LocalizationManager.get_language()
+	LocalizationManager.set_language("en", false)
+	check(TranslationServer.translate("Sua vez") == "Your Turn" and TranslationServer.translate("ESP") == "SPC", "Top turn banner and ESP badge translate cleanly to English")
+	LocalizationManager.set_language(prev_loc, false)
+
+	ui_layer.queue_free()

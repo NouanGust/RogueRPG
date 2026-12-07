@@ -15,11 +15,11 @@ func setup(item_data: ItemData, shop: CampController) -> void:
 	
 	name_label.text = current_item.get_display_title()
 	name_label.add_theme_color_override("font_color", current_item.get_rarity_color())
-	desc_label.text = "[%s] %s" % [current_item.get_slot_label(), current_item.description]
+	desc_label.text = "[%s] %s" % [current_item.get_slot_label(), tr(current_item.description)]
 	
 	if current_item.icon:
 		item_icon.texture = current_item.icon
-	buy_button.text = "%d Moedas" % current_item.cost
+	buy_button.text = tr("%d Moedas") % current_item.cost
 	buy_button.pressed.connect(_on_buy_pressed)
 
 func _on_buy_pressed() -> void:
@@ -27,5 +27,5 @@ func _on_buy_pressed() -> void:
 	
 	if success:
 		buy_button.disabled = true
-		buy_button.text = "Comprado"
+		buy_button.text = tr("Comprado")
 		modulate.a = 0.5

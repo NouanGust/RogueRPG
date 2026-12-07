@@ -22,6 +22,7 @@ var active_buff := {
 	"amount": 0,
 	"turns": 0
 }
+var active_buffs: Array[Dictionary] = []
 
 var equipment_bonuses := {
 	"strength": 0,
@@ -52,6 +53,7 @@ func setup_from_class(class_data: ClassData, rolled_atributes: Dictionary) -> vo
 	base_defense = class_data.base_defense
 	base_hp = class_data.base_hp
 	active_buff = {"stat": "", "amount": 0, "turns": 0}
+	active_buffs.clear()
 	
 	stats.strength = rolled_atributes.get("strength", 0)
 	stats.intelligence = rolled_atributes.get("intelligence", 0)
@@ -65,6 +67,7 @@ func setup_from_class(class_data: ClassData, rolled_atributes: Dictionary) -> vo
 
 func setup_from_enemy(enemy_data: EnemyData, rolled_value: int) -> void:
 	active_buff = {"stat": "", "amount": 0, "turns": 0}
+	active_buffs.clear()
 	clear_equipment_bonuses()
 	stats.strength = rolled_value
 	stats.intelligence = rolled_value
@@ -110,29 +113,93 @@ func set_equipment_bonuses(items: Array[ItemData]) -> void:
 func get_equipment_bonus(stat_name: String) -> int:
 	return int(equipment_bonuses.get(stat_name, 0))
 
-func apply_buff(stat_name: String, amount: int, turns: int) -> void:
-	active_buff["stat"] = stat_name
-	active_buff["amount"] = amount
-	active_buff["turns"] = turns
-	var aura_type := "debuff" if amount < 0 else "buff"
-	if amount < 0:
-		buff_status_changed.emit("Debuff de %d %s por %d turnos." % [amount, stat_name.capitalize(), turns])
+func clear_buffs() -> void:
+	active_buffs.clear()
+	active_buff = {"stat": "", "amount": 0, "turns": 0}
+	aura_changed.emit("none", "")
+
+func get_active_buffs() -> Array[Dictionary]:
+	return active_buffs.duplicate(true)
+
+func has_positive_buff() -> bool:
+	for b in active_buffs:
+		if int(b.get("turns", 0)) > 0 and int(b.get("amount", 0)) > 0:
+			return true
+	return false
+
+func has_debuff() -> bool:
+	for b in active_buffs:
+		if int(b.get("turns", 0)) > 0 and int(b.get("amount", 0)) < 0:
+			return true
+	return false
+
+func _sync_legacy_active_buff() -> void:
+	if active_buffs.is_empty():
+		active_buff = {"stat": "", "amount": 0, "turns": 0}
 	else:
-		buff_status_changed.emit("Buff de +%d %s por %d turnos." % [amount, stat_name.capitalize(), turns])
+		var latest: Dictionary = active_buffs[active_buffs.size() - 1]
+		active_buff = {
+			"stat": str(latest.get("stat", "")),
+			"amount": int(latest.get("amount", 0)),
+			"turns": int(latest.get("turns", 0)),
+		}
+
+func apply_buff(stat_name: String, amount: int, turns: int) -> void:
+	if amount == 0 or turns <= 0:
+		return
+	var is_positive := amount > 0
+	var stacked_entry: Dictionary = {}
+	for entry in active_buffs:
+		if str(entry.get("stat", "")) == stat_name and (int(entry.get("amount", 0)) > 0) == is_positive:
+			entry["amount"] = int(entry.get("amount", 0)) + amount
+			entry["turns"] = maxi(int(entry.get("turns", 0)), turns)
+			entry["stacks"] = int(entry.get("stacks", 1)) + 1
+			stacked_entry = entry
+			break
+	if stacked_entry.is_empty():
+		stacked_entry = {
+			"stat": stat_name,
+			"amount": amount,
+			"turns": turns,
+			"stacks": 1,
+		}
+		active_buffs.append(stacked_entry)
+
+	_sync_legacy_active_buff()
+	var total_amount: int = int(stacked_entry["amount"])
+	var total_turns: int = int(stacked_entry["turns"])
+	var aura_type := "debuff" if total_amount < 0 else "buff"
+	if total_amount < 0:
+		buff_status_changed.emit("Debuff de %d %s por %d turnos." % [total_amount, stat_name.capitalize(), total_turns])
+	else:
+		buff_status_changed.emit("Buff de +%d %s por %d turnos." % [total_amount, stat_name.capitalize(), total_turns])
 	aura_changed.emit(aura_type, stat_name)
 
 func apply_debuff(stat_name: String, amount: int, turns: int) -> void:
 	apply_buff(stat_name, -absi(amount), turns)
 
 func tick_buffs() -> void:
-	if active_buff["turns"] > 0:
-		active_buff["turns"] -= 1
-		if active_buff["turns"] <= 0:
-			var expired_stat = active_buff["stat"]
-			active_buff["stat"] = ""
-			active_buff["amount"] = 0
-			buff_status_changed.emit("O efeito em %s acabou." % expired_stat.capitalize())
-			aura_changed.emit("none", "")
+	if active_buffs.is_empty():
+		return
+	var remaining: Array[Dictionary] = []
+	var expired_stats: Array[String] = []
+	for entry in active_buffs:
+		var t: int = int(entry.get("turns", 0)) - 1
+		if t > 0:
+			entry["turns"] = t
+			remaining.append(entry)
+		else:
+			expired_stats.append(str(entry.get("stat", "")))
+	active_buffs = remaining
+	_sync_legacy_active_buff()
+	for expired_stat in expired_stats:
+		buff_status_changed.emit("O efeito em %s acabou." % expired_stat.capitalize())
+	if active_buffs.is_empty():
+		aura_changed.emit("none", "")
+	else:
+		var last_entry: Dictionary = active_buffs[active_buffs.size() - 1]
+		var aura_type := "debuff" if int(last_entry.get("amount", 0)) < 0 else "buff"
+		aura_changed.emit(aura_type, str(last_entry.get("stat", "")))
 
 func get_value(stat_name: String) -> int:
 	var base_value: int = stats.get(stat_name, 0)
@@ -152,14 +219,20 @@ func get_modifier(stat_name: String) -> int:
 	elif stat_name == "max_hp":
 		bonus += int(equipment_bonuses.get("strength", 0))
 	
-	if active_buff["turns"] > 0:
-		if active_buff["stat"] == stat_name:
-			bonus += active_buff["amount"]
-			
-		if stat_name == "attack" and active_buff["stat"] in [primary_stat, "primary_stat"]:
-			bonus += active_buff["amount"]
-		elif stat_name == "defense" and active_buff["stat"] == "agility":
-			bonus += int((stats.agility + active_buff["amount"]) / 2) - int(stats.agility / 2)
+	var total_agi_buff := 0
+	for entry in active_buffs:
+		if int(entry.get("turns", 0)) <= 0:
+			continue
+		var b_stat: String = str(entry.get("stat", ""))
+		var b_amount: int = int(entry.get("amount", 0))
+		if b_stat == stat_name:
+			bonus += b_amount
+		if stat_name == "attack" and b_stat in [primary_stat, "primary_stat"]:
+			bonus += b_amount
+		elif stat_name == "defense" and b_stat == "agility":
+			total_agi_buff += b_amount
+	if stat_name == "defense" and total_agi_buff != 0:
+		bonus += int((stats.agility + total_agi_buff) / 2) - int(stats.agility / 2)
 			
 	return bonus
 

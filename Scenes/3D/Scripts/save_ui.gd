@@ -25,6 +25,8 @@ func _ready() -> void:
 	new_profile_input.gui_input.connect(_on_name_input_gui_input)
 	new_profile_input.text_submitted.connect(func(_text: String): _on_create_pressed())
 	delete_dialog.confirmed.connect(_confirm_delete)
+	if LocalizationManager != null:
+		LocalizationManager.language_changed.connect(func(_loc: String): refresh_save_list())
 	refresh_save_list()
 
 func _on_name_input_gui_input(event: InputEvent) -> void:
@@ -53,7 +55,7 @@ func refresh_save_list() -> void:
 		profile_list.add_item(profile)
 	load_button.disabled = true
 	delete_button.disabled = true
-	status_label.text = "Crie um perfil ou selecione um para continuar."
+	status_label.text = tr("Crie um perfil ou selecione um para continuar.")
 
 func show_error(message: String) -> void:
 	status_label.text = message
@@ -82,7 +84,7 @@ func _on_delete_pressed() -> void:
 	if selected.is_empty():
 		return
 	pending_delete = profile_list.get_item_text(selected[0])
-	delete_dialog.dialog_text = "Excluir o perfil %s e todo o progresso dele?" % pending_delete
+	delete_dialog.dialog_text = tr("Excluir o perfil %s e todo o progresso dele?") % pending_delete
 	delete_dialog.popup_centered()
 
 func _confirm_delete() -> void:

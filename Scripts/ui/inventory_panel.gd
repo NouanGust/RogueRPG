@@ -35,14 +35,14 @@ func close_panel() -> void:
 
 func refresh_items() -> void:
 	if title_label:
-		title_label.text = "MOCHILA (%d / %d)" % [GameState.inventory.size(), GameState.get_max_inventory_slots()]
+		title_label.text = tr("MOCHILA (%d / %d)") % [GameState.inventory.size(), GameState.get_max_inventory_slots()]
 
 	for child in item_grid.get_children():
 		child.queue_free()
 
 	if GameState.inventory.is_empty():
 		var empty_label := Label.new()
-		empty_label.text = "Mochila vazia."
+		empty_label.text = tr("Mochila vazia.")
 		empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		empty_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		item_grid.add_child(empty_label)

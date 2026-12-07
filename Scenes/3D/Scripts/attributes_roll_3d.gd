@@ -66,11 +66,11 @@ func prepare_roll() -> void:
 	rolled_attributes = {"strength": null, "intelligence": null, "faith": null, "agility": null}
 	is_rolling = false
 	has_general_reroll = true
-	selected_class_label.text = "Classe escolhida: %s" % selected_class.display_name
-	strength_dice_label.text = "Dado: d%d" % selected_class.strength_dice
-	intelligence_dice_label.text = "Dado: d%d" % selected_class.intelligence_dice
-	faith_dice_label.text = "Dado: d%d" % selected_class.faith_dice
-	agility_dice_label.text = "Dado: d%d" % selected_class.agility_dice
+	selected_class_label.text = tr("Classe escolhida: %s") % tr(selected_class.display_name)
+	strength_dice_label.text = tr("Dado: d%d") % selected_class.strength_dice
+	intelligence_dice_label.text = tr("Dado: d%d") % selected_class.intelligence_dice
+	faith_dice_label.text = tr("Dado: d%d") % selected_class.faith_dice
+	agility_dice_label.text = tr("Dado: d%d") % selected_class.agility_dice
 	_reset_attribute_visuals()
 	_refresh_values()
 	_update_button_states()
@@ -131,7 +131,7 @@ func _update_button_states() -> void:
 	agility_roll_button.disabled = is_rolling or rolled_attributes.agility != null
 	back_button.disabled = is_rolling
 	confirm_button.disabled = is_rolling or not _all_rolled()
-	roll_all_button.text = "Rerrolagem Geral (1)" if _all_rolled() else "Rolar Todos"
+	roll_all_button.text = tr("Rerrolagem Geral (1)") if _all_rolled() else tr("Rolar Todos")
 	roll_all_button.disabled = is_rolling or (_all_rolled() and not has_general_reroll)
 
 func _on_confirm_button_pressed() -> void:
@@ -205,7 +205,7 @@ func _play_roll_juice(attribute: String, result: int, sides: int) -> void:
 		tween.tween_property(panel, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 		tween.tween_property(label, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
-		_spawn_roll_banner(panel, "SUCESSO MÁXIMO!", Color(1.0, 0.88, 0.28, 1.0), Color(0.25, 0.14, 0.0, 1.0), false)
+		_spawn_roll_banner(panel, tr("SUCESSO MÁXIMO!"), Color(1.0, 0.88, 0.28, 1.0), Color(0.25, 0.14, 0.0, 1.0), false)
 		_spawn_roll_particles(panel, true)
 	elif result == 1:
 		# Falha Crítica (1 no dado)
@@ -229,7 +229,7 @@ func _play_roll_juice(attribute: String, result: int, sides: int) -> void:
 		label.scale = Vector2(1.3, 1.3)
 		color_tween.tween_property(label, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
-		_spawn_roll_banner(panel, "FALHA CRÍTICA!", Color(1.0, 0.32, 0.32, 1.0), Color(0.2, 0.02, 0.02, 1.0), true)
+		_spawn_roll_banner(panel, tr("FALHA CRÍTICA!"), Color(1.0, 0.32, 0.32, 1.0), Color(0.2, 0.02, 0.02, 1.0), true)
 		_spawn_roll_particles(panel, false)
 	else:
 		# Rolagem normal: pop sutil no número
