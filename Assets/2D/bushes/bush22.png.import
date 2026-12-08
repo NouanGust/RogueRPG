@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bed0jk8tyiimv"
 path.s3tc="res://.godot/imported/bush22.png-6177ac0807bbb7c68494f3f5745c79d7.s3tc.ctex"
+path.etc2="res://.godot/imported/bush22.png-6177ac0807bbb7c68494f3f5745c79d7.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Assets/2D/bushes/bush22.png"
-dest_files=["res://.godot/imported/bush22.png-6177ac0807bbb7c68494f3f5745c79d7.s3tc.ctex"]
+dest_files=["res://.godot/imported/bush22.png-6177ac0807bbb7c68494f3f5745c79d7.s3tc.ctex", "res://.godot/imported/bush22.png-6177ac0807bbb7c68494f3f5745c79d7.etc2.ctex"]
 
 [params]
 

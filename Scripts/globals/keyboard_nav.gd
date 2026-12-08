@@ -29,6 +29,7 @@ var _tooltip_panel: PanelContainer
 var _tooltip_label: Label
 var _tracked_focus: Control = null
 var _key_tex_cache: Dictionary = {}
+var _key_hint_icons: Array[WeakRef] = []
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -75,6 +76,7 @@ func _set_keyboard_mode(enabled: bool) -> void:
 	if _keyboard_mode == enabled:
 		return
 	_keyboard_mode = enabled
+	_sync_key_hint_icons()
 	input_mode_changed.emit(_keyboard_mode)
 	if not _keyboard_mode:
 		_hide_tooltip()
@@ -83,6 +85,15 @@ func _set_keyboard_mode(enabled: bool) -> void:
 		var owner := get_viewport().gui_get_focus_owner()
 		if owner != null:
 			_show_tooltip_for(owner)
+
+func _sync_key_hint_icons() -> void:
+	var alive: Array[WeakRef] = []
+	for ref in _key_hint_icons:
+		var obj = ref.get_ref()
+		if obj != null and is_instance_valid(obj) and obj is Control:
+			(obj as Control).visible = _keyboard_mode
+			alive.append(ref)
+	_key_hint_icons = alive
 
 func _release_non_text_focus() -> void:
 	if _keyboard_mode:
@@ -129,9 +140,7 @@ func attach_key_hint(control: Control, key_name: String) -> TextureRect:
 	icon.offset_bottom = 14.0
 	icon.visible = _keyboard_mode
 	control.add_child(icon)
-	input_mode_changed.connect(func(kb: bool):
-		if is_instance_valid(icon):
-			icon.visible = kb)
+	_key_hint_icons.append(weakref(icon))
 	return icon
 
 func _input(event: InputEvent) -> void:

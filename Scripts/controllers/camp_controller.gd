@@ -15,24 +15,18 @@ extends Control
 @onready var stash_grid: GridContainer = $MarginContainer/VBoxContainer/HBoxContainer2/Stash/VBoxContainer/Scroll/GridContainer
 
 const GUI_ATLAS: Texture2D = preload("res://Assets/UI/GUI_4x.png")
+const KenneyUI = preload("res://Scripts/ui/kenney_ui.gd")
 
 var stash_items: Array[ItemData] = []
-var _slot_style: StyleBoxTexture
-var _slot_hover_style: StyleBoxTexture
+var _slot_style: StyleBox
+var _slot_hover_style: StyleBox
 var _equipped_box: VBoxContainer
 var _equipped_row: HBoxContainer
 
-func _get_slot_style(hovered: bool = false) -> StyleBoxTexture:
+func _get_slot_style(hovered: bool = false) -> StyleBox:
 	if _slot_style == null:
-		_slot_style = StyleBoxTexture.new()
-		_slot_style.texture = GUI_ATLAS
-		_slot_style.region_rect = Rect2(0, 96, 32, 32)
-		_slot_style.texture_margin_left = 4.0
-		_slot_style.texture_margin_top = 4.0
-		_slot_style.texture_margin_right = 4.0
-		_slot_style.texture_margin_bottom = 4.0
-		_slot_hover_style = _slot_style.duplicate()
-		_slot_hover_style.modulate_color = Color(1.25, 1.25, 1.35, 1.0)
+		_slot_style = KenneyUI.make_item_slot_style(KenneyUI.COL_BORDER_SUBTLE, false)
+		_slot_hover_style = KenneyUI.make_item_slot_style(KenneyUI.COL_BORDER_BRIGHT, true)
 	return _slot_hover_style if hovered else _slot_style
 func _ready() -> void:
 	_build_equipped_slots_section()
@@ -86,16 +80,17 @@ func _update_equipped_ui() -> void:
 		child.queue_free()
 
 	var slot_labels := {"defense": tr("DEFESA"), "attack": tr("ATAQUE"), "special": tr("ESPECIAL")}
+	var slot_colors := {"defense": StatTheme.COLOR_DEFENSE, "attack": StatTheme.COLOR_STRENGTH, "special": StatTheme.COLOR_FAITH}
 	for slot in GameState.EQUIPMENT_SLOTS:
 		var slot_col := VBoxContainer.new()
 		slot_col.alignment = BoxContainer.ALIGNMENT_CENTER
-		slot_col.add_theme_constant_override("separation", 2)
+		slot_col.add_theme_constant_override("separation", 4)
 
 		var lbl := Label.new()
 		lbl.text = slot_labels[slot]
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl.add_theme_font_size_override("font_size", 11)
-		lbl.add_theme_color_override("font_color", Color(0.85, 0.82, 0.72, 1.0))
+		lbl.add_theme_font_size_override("font_size", 14)
+		lbl.add_theme_color_override("font_color", slot_colors.get(slot, StatTheme.COLOR_NEUTRAL))
 		slot_col.add_child(lbl)
 
 		var item: ItemData = GameState.get_equipped_item(slot)
@@ -208,7 +203,7 @@ func _roll_item_rng() -> ItemData:
 func buy_item(item: ItemData, card_node: Control) -> bool:
 	if SaveManager.get_coins() < item.cost:
 		$MarginContainer/VBoxContainer/Status.text = tr("Moedas insuficientes para esta compra.")
-		AudioManager.play_ui_cancel()
+		AudioManager.play_ui_denied()
 		trigger_ui_error(coins_label)
 		trigger_ui_error(card_node)
 		return false
@@ -216,7 +211,7 @@ func buy_item(item: ItemData, card_node: Control) -> bool:
 	if item.item_type == "backpack_upgrade":
 		if not SaveManager.can_upgrade_backpack():
 			$MarginContainer/VBoxContainer/Status.text = tr("Sua mochila já está na capacidade máxima.")
-			AudioManager.play_ui_cancel()
+			AudioManager.play_ui_denied()
 			trigger_ui_error(card_node)
 			return false
 		var previous_data := SaveManager.profile_data.duplicate(true)
@@ -246,12 +241,12 @@ func buy_item(item: ItemData, card_node: Control) -> bool:
 		_update_ui()
 		_update_equipped_ui()
 		_update_stash_ui()
-		AudioManager.play_ui_choose()
+		AudioManager.play_buy_sell()
 		return true
 
 	if not GameState.has_inventory_space():
 		$MarginContainer/VBoxContainer/Status.text = tr("Mochila cheia. Guarde um item no baú para liberar espaço.")
-		AudioManager.play_ui_cancel()
+		AudioManager.play_ui_denied()
 		trigger_ui_error(coins_label)
 		trigger_ui_error(card_node)
 		return false
@@ -277,18 +272,18 @@ func buy_item(item: ItemData, card_node: Control) -> bool:
 	_update_ui()
 	_update_backpack_ui()
 	
-	AudioManager.play_ui_choose()
+	AudioManager.play_buy_sell()
 	return true
 
 
 func _on_reroll_button_pressed() -> void:
 	var reroll_cost = 10
 	if SaveManager.spend_coins(reroll_cost):
-		AudioManager.play_ui_click()
+		AudioManager.play_buy_sell()
 		_generate_shop()
 		_update_ui()
 	else:
-		AudioManager.play_ui_cancel()
+		AudioManager.play_ui_denied()
 		trigger_ui_error(coins_label)
 		trigger_ui_error(reroll_button)
 
@@ -301,7 +296,7 @@ func _on_equipped_slot_clicked(slot: String) -> void:
 	var removed := GameState.unequip_slot(slot)
 	if removed == null:
 		return
-	AudioManager.play_ui_click()
+	AudioManager.play_unequip()
 	stash_items.append(removed)
 	SaveManager.save_inventory(GameState.inventory, stash_items, GameState.equipped_items)
 	$MarginContainer/VBoxContainer/Status.text = tr("%s desequipado e guardado no Baú.") % tr(removed.item_name)
@@ -309,8 +304,8 @@ func _on_equipped_slot_clicked(slot: String) -> void:
 	_update_stash_ui()
 
 func _on_backpack_item_clicked(item: ItemData) -> void:
-	AudioManager.play_ui_click()
 	if item.is_equipment():
+		AudioManager.play_equip()
 		GameState.inventory.erase(item)
 		var prev := GameState.equip_item(item)
 		if prev != null:

@@ -473,11 +473,11 @@ func _test_ux_and_web_compliance() -> void:
 	battle_ui.setup_attacks(mage.attacks, [0, 4, 3, 5])
 	var first_btn := battle_ui.move_buttons[0]
 	var role_lbl := first_btn.get_node_or_null("CardMargin/CardVBox/TopRow/RoleBadge") as Label
-	var summary_lbl := first_btn.get_node_or_null("CardMargin/CardVBox/SummaryLabel") as Label
+	var summary_lbl := first_btn.get_node_or_null("CardMargin/CardVBox/SummaryLabel")
 	var uses_lbl := first_btn.get_node_or_null("CardMargin/CardVBox/TopRow/UsesLabel") as Label
 	check(role_lbl != null and not role_lbl.text.is_empty(), "Attack card shows clear role badge")
-	check(summary_lbl != null and not summary_lbl.text.is_empty(), "Attack card shows instant tactical summary")
-	check(uses_lbl != null and uses_lbl.text == "∞", "Unlimited attack card shows infinity uses indicator")
+	check(summary_lbl != null and not str(summary_lbl.get("text")).is_empty(), "Attack card shows instant tactical summary")
+	check(uses_lbl != null and uses_lbl.text == "", "Unlimited attack card omits infinity symbol")
 
 	var sacrificed := [ItemCatalog.get_item("pacoquita", "rare")]
 	var lost := [ItemCatalog.get_item("potion", "common"), ItemCatalog.get_item("gibao_couro", "common")]

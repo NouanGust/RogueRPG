@@ -1,34 +1,35 @@
 [gd_scene format=3 uid="uid://cbuivkfuhoc36"]
 
 [ext_resource type="Script" uid="uid://jnenpcaop27n" path="res://Scenes/battle/battle_ui.gd" id="1_ehi7y"]
-[ext_resource type="Texture2D" uid="uid://c8xu5mphlnx5k" path="res://Assets/UI/panel-border-022.png" id="2_qxt0f"]
 [ext_resource type="Texture2D" uid="uid://d31vhh6u2yvmy" path="res://Assets/UI/spikecore.png" id="3_x3a1m"]
 [ext_resource type="PackedScene" uid="uid://b20keqeqxjfwy" path="res://Scenes/inventory_panel.tscn" id="5_70bmn"]
 [ext_resource type="Texture2D" uid="uid://ow8hk2g4viui" path="res://Assets/Images/UI/backpack.png" id="5_qxt0f"]
-[ext_resource type="PackedScene" uid="uid://c5pplqrble7t4" path="res://combat_debug.tscn" id="6_kaufe"]
 [ext_resource type="PackedScene" uid="uid://clpyvtaf75kqa" path="res://Scenes/Entities/loot_panel.tscn" id="7_3iwt2"]
 [ext_resource type="Theme" uid="uid://dog2thwrjj5pg" path="res://Scenes/ui/adventure_theme.tres" id="8_theme"]
 [ext_resource type="StyleBox" uid="uid://b5lmuvviual4" path="res://Assets/Themes/confirm_button.tres" id="9_confirm"]
+[ext_resource type="Texture2D" uid="uid://dlh5vjkmx02o5" path="res://Assets/UI/Button02.png" id="9_pj2qo"]
 [ext_resource type="StyleBox" uid="uid://chx4w0kb4pgjc" path="res://Assets/Themes/confirm_button_hover.tres" id="10_confirm_hover"]
-[ext_resource type="StyleBox" uid="uid://ct4x5o58daw7h" path="res://Assets/Themes/quit_button.tres" id="11_quit"]
 [ext_resource type="StyleBox" uid="uid://dtcbonbkcydbn" path="res://Assets/Themes/quit_button_hover.tres" id="12_quit_hover"]
-[ext_resource type="FontFile" path="res://Assets/Fonts/Amarante-Regular.ttf" id="13_amarante"]
+[ext_resource type="FontFile" uid="uid://dr7j1qoxbp4co" path="res://Assets/Fonts/Amarante-Regular.ttf" id="13_amarante"]
+[ext_resource type="Texture2D" uid="uid://btegjf1sy2c8a" path="res://Assets/2D/Itens/Separated Files/64x64/fc721.png" id="14_icon_attack"]
+[ext_resource type="Texture2D" uid="uid://c6yhcglgpbb3" path="res://Assets/2D/Itens/Separated Files/64x64/fc3.png" id="15_icon_escape"]
+[ext_resource type="Texture2D" uid="uid://b1758y7gy1xgm" path="res://Assets/2D/Itens/Separated Files/64x64/fc106.png" id="16_icon_history"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxTexture_4ro08"]
 content_margin_left = 20.0
 content_margin_top = 10.0
 content_margin_right = 20.0
 content_margin_bottom = 10.0
-bg_color = Color(0.07, 0.09, 0.15, 0.82)
+bg_color = Color(0.07, 0.09, 0.15, 0.86)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.86, 0.78, 0.56, 0.8)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ehi7y"]
 
@@ -51,13 +52,6 @@ corner_radius_top_right = 7
 corner_radius_bottom_right = 7
 corner_radius_bottom_left = 7
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_player_fill"]
-bg_color = Color(0.32, 0.62, 0.34, 0.9)
-corner_radius_top_left = 7
-corner_radius_top_right = 7
-corner_radius_bottom_right = 7
-corner_radius_bottom_left = 7
-
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lk1r3"]
 content_margin_left = 20.0
 content_margin_top = 14.0
@@ -69,7 +63,22 @@ texture_margin_top = 16.0
 texture_margin_right = 16.0
 texture_margin_bottom = 16.0
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_evc5x"]
+texture = ExtResource("9_pj2qo")
+texture_margin_left = 16.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
+region_rect = Rect2(213, 143, 52, 60)
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_qxt0f"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_player_fill"]
+bg_color = Color(0.32, 0.62, 0.34, 0.9)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [node name="UILayer" type="CanvasLayer" unique_id=760799296]
 
@@ -105,33 +114,33 @@ size_flags_horizontal = 4
 size_flags_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_4ro08")
 
-[node name="TopHeader" type="VBoxContainer" parent="BattleUI/MarginContainer/VBoxContainer/PanelContainer"]
+[node name="TopHeader" type="VBoxContainer" parent="BattleUI/MarginContainer/VBoxContainer/PanelContainer" unique_id=849911734]
 layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="TitleLabel" type="Label" parent="BattleUI/MarginContainer/VBoxContainer/PanelContainer/TopHeader" unique_id=499217304]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("13_amarante")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 28
 text = "Rogue RPG"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ExpeditionRow" type="HBoxContainer" parent="BattleUI/MarginContainer/VBoxContainer/PanelContainer/TopHeader"]
+[node name="ExpeditionRow" type="HBoxContainer" parent="BattleUI/MarginContainer/VBoxContainer/PanelContainer/TopHeader" unique_id=614972193]
 layout_mode = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="ExpeditionDots" type="HBoxContainer" parent="BattleUI/MarginContainer/VBoxContainer/PanelContainer/TopHeader/ExpeditionRow"]
+[node name="ExpeditionDots" type="HBoxContainer" parent="BattleUI/MarginContainer/VBoxContainer/PanelContainer/TopHeader/ExpeditionRow" unique_id=1736118652]
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/separation = 6
 alignment = 1
 
-[node name="ExpeditionLabel" type="Label" parent="BattleUI/MarginContainer/VBoxContainer/PanelContainer/TopHeader/ExpeditionRow"]
+[node name="ExpeditionLabel" type="Label" parent="BattleUI/MarginContainer/VBoxContainer/PanelContainer/TopHeader/ExpeditionRow" unique_id=620627855]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.9, 0.74, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 16
 text = "Batalha 1/5 - Área segura em 5"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -161,7 +170,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 1)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "HP: 10/10"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -175,10 +184,9 @@ size_flags_vertical = 8
 
 [node name="LogPanel" type="RichTextLabel" parent="BattleUI/MarginContainer/VBoxContainer/LogPanel" unique_id=1724685223]
 layout_mode = 2
-theme_override_font_sizes/normal_font_size = 14
+theme_override_font_sizes/normal_font_size = 17
 bbcode_enabled = true
 scroll_following = true
-text = ""
 
 [node name="Actions" type="PanelContainer" parent="BattleUI/MarginContainer/VBoxContainer" unique_id=511898135]
 custom_minimum_size = Vector2(0, 108)
@@ -190,7 +198,6 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_lk1r3")
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/separation = 20
-alignment = 0
 
 [node name="ActionsRow" type="HBoxContainer" parent="BattleUI/MarginContainer/VBoxContainer/Actions/HBoxContainer" unique_id=2091459208]
 layout_mode = 2
@@ -199,48 +206,56 @@ size_flags_vertical = 4
 theme_override_constants/separation = 14
 
 [node name="AttackButton" type="Button" parent="BattleUI/MarginContainer/VBoxContainer/Actions/HBoxContainer/ActionsRow" unique_id=1187860118]
-custom_minimum_size = Vector2(130, 46)
+custom_minimum_size = Vector2(156, 50)
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_constants/icon_max_width = 26
+theme_override_font_sizes/font_size = 21
 theme_override_styles/normal = ExtResource("9_confirm")
-theme_override_styles/hover = ExtResource("10_confirm_hover")
 theme_override_styles/pressed = ExtResource("10_confirm_hover")
+theme_override_styles/hover = ExtResource("10_confirm_hover")
 text = "ATACAR"
+icon = ExtResource("14_icon_attack")
+expand_icon = true
 
 [node name="ItemButton" type="Button" parent="BattleUI/MarginContainer/VBoxContainer/Actions/HBoxContainer/ActionsRow" unique_id=112711313]
-custom_minimum_size = Vector2(130, 46)
+custom_minimum_size = Vector2(146, 50)
 layout_mode = 2
-theme_override_constants/icon_max_width = 24
-theme_override_font_sizes/font_size = 19
+theme_override_constants/icon_max_width = 26
+theme_override_font_sizes/font_size = 21
 text = "ITEM"
 icon = ExtResource("5_qxt0f")
 expand_icon = true
 
 [node name="EscapeButton" type="Button" parent="BattleUI/MarginContainer/VBoxContainer/Actions/HBoxContainer/ActionsRow" unique_id=937295147]
-custom_minimum_size = Vector2(130, 46)
+custom_minimum_size = Vector2(148, 50)
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
-theme_override_styles/normal = ExtResource("11_quit")
-theme_override_styles/hover = ExtResource("12_quit_hover")
+theme_override_constants/icon_max_width = 26
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("StyleBoxTexture_evc5x")
 theme_override_styles/pressed = ExtResource("12_quit_hover")
+theme_override_styles/hover = ExtResource("12_quit_hover")
 text = "FUGIR"
+icon = ExtResource("15_icon_escape")
+expand_icon = true
 
-[node name="StatusSection" type="HBoxContainer" parent="BattleUI/MarginContainer/VBoxContainer/Actions/HBoxContainer"]
+[node name="StatusSection" type="HBoxContainer" parent="BattleUI/MarginContainer/VBoxContainer/Actions/HBoxContainer" unique_id=350895251]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 theme_override_constants/separation = 12
 alignment = 2
 
-[node name="HistoryButton" type="Button" parent="BattleUI/MarginContainer/VBoxContainer/Actions/HBoxContainer/StatusSection"]
-custom_minimum_size = Vector2(126, 40)
+[node name="HistoryButton" type="Button" parent="BattleUI/MarginContainer/VBoxContainer/Actions/HBoxContainer/StatusSection" unique_id=1054603881]
+custom_minimum_size = Vector2(158, 44)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_font_sizes/font_size = 15
+theme_override_constants/icon_max_width = 24
+theme_override_font_sizes/font_size = 17
 text = "HISTÓRICO"
+icon = ExtResource("16_icon_history")
+expand_icon = true
 
 [node name="PanelContainer" type="PanelContainer" parent="BattleUI/MarginContainer/VBoxContainer/Actions/HBoxContainer" unique_id=1774549601]
-custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxEmpty_qxt0f")
@@ -264,27 +279,27 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 1)
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = "HP: 10/10"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="PlayerStatusPanel" type="VBoxContainer" parent="BattleUI"]
+[node name="PlayerStatusPanel" type="VBoxContainer" parent="BattleUI" unique_id=51349747]
 visible = false
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = -310.0
-offset_right = 290.0
-offset_bottom = -138.0
+offset_top = -410.0
+offset_right = 310.0
+offset_bottom = -224.0
 grow_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 6
 alignment = 2
 
-[node name="EnemyStatusPanel" type="VBoxContainer" parent="BattleUI"]
+[node name="EnemyStatusPanel" type="VBoxContainer" parent="BattleUI" unique_id=795188356]
 visible = false
 layout_mode = 1
 anchors_preset = 3
@@ -292,10 +307,10 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -290.0
-offset_top = -310.0
+offset_left = -310.0
+offset_top = -410.0
 offset_right = -24.0
-offset_bottom = -138.0
+offset_bottom = -224.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
@@ -306,12 +321,7 @@ alignment = 2
 visible = false
 layout_mode = 1
 
-[node name="CombatDebug" parent="BattleUI" unique_id=65692767 instance=ExtResource("6_kaufe")]
-visible = false
-layout_mode = 0
-
 [node name="LootPanel" parent="BattleUI" unique_id=1826055585 instance=ExtResource("7_3iwt2")]
-visible = false
 layout_mode = 1
 
 [editable path="BattleUI/LootPanel"]

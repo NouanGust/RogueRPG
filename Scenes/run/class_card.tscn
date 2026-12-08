@@ -7,15 +7,20 @@
 [ext_resource type="StyleBox" uid="uid://b4mai6yv25014" path="res://Assets/Themes/chose_button_hover.tres" id="5_chose_hover"]
 [ext_resource type="FontFile" path="res://Assets/Fonts/Amarante-Regular.ttf" id="6_amarante"]
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_i4ldi"]
-texture = ExtResource("3_border")
-texture_margin_left = 12.0
-texture_margin_top = 12.0
-texture_margin_right = 12.0
-texture_margin_bottom = 12.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_i4ldi"]
+bg_color = Color(0.08, 0.1, 0.16, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.86, 0.78, 0.56, 0.75)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [node name="ClassCard" type="PanelContainer" unique_id=693902714]
-custom_minimum_size = Vector2(320, 260)
+custom_minimum_size = Vector2(320, 280)
 theme = ExtResource("2_theme")
 theme_override_styles/panel = SubResource("StyleBoxTexture_i4ldi")
 script = ExtResource("1_sbpsr")
@@ -34,7 +39,7 @@ theme_override_constants/separation = 10
 [node name="NameLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=96469448]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("6_amarante")
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 26
 text = "NOME DA CLASSE"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -45,12 +50,17 @@ stretch_mode = 3
 
 [node name="DescriptionLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1217449601]
 layout_mode = 2
+theme_override_font_sizes/font_size = 18
 text = "Descrição"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="StatsLabel" type="RichTextLabel" parent="MarginContainer/VBoxContainer" unique_id=1635424788]
 layout_mode = 2
+theme_override_font_sizes/normal_font_size = 18
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
 
 [node name="ConfirmButton" type="Button" parent="MarginContainer/VBoxContainer" unique_id=832474471]
 layout_mode = 2

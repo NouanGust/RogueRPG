@@ -57,15 +57,73 @@ func _ready() -> void:
 	intelligence_roll_button.pressed.connect(_roll_single.bind("intelligence"))
 	faith_roll_button.pressed.connect(_roll_single.bind("faith"))
 	agility_roll_button.pressed.connect(_roll_single.bind("agility"))
+	_apply_attribute_colors()
 	_update_button_states()
+
+func _apply_attribute_colors() -> void:
+	var entries := [
+		{"key": "strength", "panel": strength_panel, "dice": strength_dice_label, "val": strength_value_label, "name_path": "MarginContainer/StrengthVBox/StrengthNameLabel"},
+		{"key": "intelligence", "panel": intelligence_panel, "dice": intelligence_dice_label, "val": intelligence_value_label, "name_path": "MarginContainer/IntelligenceVBox/IntelligenceNameLabel"},
+		{"key": "faith", "panel": faith_panel, "dice": faith_dice_label, "val": faith_value_label, "name_path": "MarginContainer/FaithVBox/FaithNameLabel"},
+		{"key": "agility", "panel": agility_panel, "dice": agility_dice_label, "val": agility_value_label, "name_path": "MarginContainer/AgilityVBox/AgilityNameLabel"},
+	]
+	for e in entries:
+		var key: String = e["key"]
+		var col: Color = StatTheme.color_for(key)
+		var panel: Control = e["panel"]
+		if panel is PanelContainer:
+			(panel as PanelContainer).add_theme_stylebox_override("panel", StatTheme.make_stat_card_style(key, StatTheme.RADIUS_DEFAULT))
+		if panel != null:
+			var name_lbl := panel.get_node_or_null(e["name_path"]) as Label
+			if name_lbl != null:
+				name_lbl.add_theme_stylebox_override("normal", StatTheme.make_stat_pill_style(key, StatTheme.RADIUS_SMALL))
+				name_lbl.add_theme_color_override("font_color", col.lightened(0.32))
+				name_lbl.add_theme_font_size_override("font_size", 18)
+				var vbox := name_lbl.get_parent()
+				if vbox != null and vbox.get_node_or_null("StatIcon") == null:
+					var tex := StatTheme.icon_for(key)
+					if tex != null:
+						var icon_rect := TextureRect.new()
+						icon_rect.name = "StatIcon"
+						icon_rect.texture = tex
+						icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+						icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+						icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+						icon_rect.custom_minimum_size = Vector2(40, 40)
+						icon_rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+						vbox.add_child(icon_rect)
+						vbox.move_child(icon_rect, 0)
+		var dice_lbl: Label = e["dice"]
+		if dice_lbl != null:
+			dice_lbl.add_theme_color_override("font_color", col.lightened(0.22))
+			dice_lbl.add_theme_font_size_override("font_size", 18)
+		var val_lbl: Label = e["val"]
+		if val_lbl != null:
+			val_lbl.add_theme_color_override("font_color", col.lightened(0.18))
+			val_lbl.add_theme_font_size_override("font_size", 36)
+
+func _current_class_roll_key() -> String:
+	if selected_class == null:
+		return ""
+	return selected_class.resource_path if not selected_class.resource_path.is_empty() else selected_class.display_name
+
+func _save_roll_session() -> void:
+	var key := _current_class_roll_key()
+	if not key.is_empty():
+		GameState.pending_roll_by_class[key] = rolled_attributes.duplicate(true)
+	GameState.pending_roll_reroll_available = has_general_reroll
 
 func prepare_roll() -> void:
 	selected_class = GameState.selected_class
 	if selected_class == null:
 		return
-	rolled_attributes = {"strength": null, "intelligence": null, "faith": null, "agility": null}
+	var key := _current_class_roll_key()
+	if GameState.pending_roll_by_class.has(key):
+		rolled_attributes = (GameState.pending_roll_by_class[key] as Dictionary).duplicate(true)
+	else:
+		rolled_attributes = {"strength": null, "intelligence": null, "faith": null, "agility": null}
 	is_rolling = false
-	has_general_reroll = true
+	has_general_reroll = GameState.pending_roll_reroll_available
 	selected_class_label.text = tr("Classe escolhida: %s") % tr(selected_class.display_name)
 	strength_dice_label.text = tr("Dado: d%d") % selected_class.strength_dice
 	intelligence_dice_label.text = tr("Dado: d%d") % selected_class.intelligence_dice
@@ -93,6 +151,7 @@ func _roll_attribute(attribute: String) -> void:
 	await visual_dice.animation_finished
 	visual_dice.hide()
 	rolled_attributes[attribute] = result
+	_save_roll_session()
 	_refresh_values()
 	_play_roll_juice(attribute, result, sides)
 
@@ -108,6 +167,7 @@ func _on_roll_all_button_pressed() -> void:
 		has_general_reroll = false
 		for attribute in rolled_attributes:
 			rolled_attributes[attribute] = null
+		_save_roll_session()
 		_reset_attribute_visuals()
 	is_rolling = true
 	_refresh_values()
@@ -138,6 +198,8 @@ func _on_confirm_button_pressed() -> void:
 	if is_rolling or not _all_rolled():
 		return
 	AudioManager.play_ui_click()
+	GameState.pending_roll_by_class.clear()
+	GameState.pending_roll_reroll_available = true
 	GameState.set_rolled_attributes(rolled_attributes)
 	roll_confirmed.emit()
 
@@ -174,7 +236,7 @@ func _reset_attribute_visuals() -> void:
 			panel.scale = Vector2.ONE
 			panel.rotation = 0.0
 		if label != null:
-			label.remove_theme_color_override("font_color")
+			label.add_theme_color_override("font_color", StatTheme.color_for(attribute).lightened(0.18))
 			label.remove_theme_color_override("font_outline_color")
 			label.remove_theme_constant_override("outline_size")
 			label.scale = Vector2.ONE

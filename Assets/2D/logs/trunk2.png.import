@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://dl1ug6jckpxn7"
 path.s3tc="res://.godot/imported/trunk2.png-34f5d8ac3bec7d3e1f22b7e710eed4c5.s3tc.ctex"
+path.etc2="res://.godot/imported/trunk2.png-34f5d8ac3bec7d3e1f22b7e710eed4c5.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Assets/2D/logs/trunk2.png"
-dest_files=["res://.godot/imported/trunk2.png-34f5d8ac3bec7d3e1f22b7e710eed4c5.s3tc.ctex"]
+dest_files=["res://.godot/imported/trunk2.png-34f5d8ac3bec7d3e1f22b7e710eed4c5.s3tc.ctex", "res://.godot/imported/trunk2.png-34f5d8ac3bec7d3e1f22b7e710eed4c5.etc2.ctex"]
 
 [params]
 

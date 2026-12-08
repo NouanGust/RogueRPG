@@ -16,6 +16,7 @@ const STYLE_QUIT: StyleBox = preload("res://Assets/Themes/quit_button.tres")
 const STYLE_QUIT_HOVER: StyleBox = preload("res://Assets/Themes/quit_button_hover.tres")
 const COIN_ICON: Texture2D = preload("res://Assets/Images/UI/coin_pouch.png")
 const FONT_SUBTITLE: FontFile = preload("res://Assets/Fonts/Amarante-Regular.ttf")
+const KenneyUI = preload("res://Scripts/ui/kenney_ui.gd")
 
 @onready var title_label: Label = $MarginContainer/VBoxContainer/PanelContainer/TopHeader/TitleLabel
 @onready var expedition_dots: HBoxContainer = $MarginContainer/VBoxContainer/PanelContainer/TopHeader/ExpeditionRow/ExpeditionDots
@@ -63,7 +64,7 @@ var _elite_intro_overlay: Control = null
 var _current_shield: int = 0
 var _last_player_hp: int = 0
 var _last_player_max_hp: int = 1
-var _traits_hud_box: HBoxContainer = null
+var _traits_hud_box: VBoxContainer = null
 var _sacrifice_overlay: Control = null
 var _game_over_overlay: Control = null
 var _loot_equip_button: Button = null
@@ -124,6 +125,117 @@ func _ready() -> void:
 	_settings_ui.back_requested.connect(_close_settings_menu)
 	if LocalizationManager != null:
 		LocalizationManager.language_changed.connect(_on_language_changed)
+	_apply_kenney_battle_theme()
+
+func _apply_kenney_battle_theme() -> void:
+	# 1) Top header: gradient banner without box border + fade dividers flanking title_label
+	var top_panel := get_node_or_null("MarginContainer/VBoxContainer/PanelContainer") as PanelContainer
+	if top_panel != null:
+		top_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		top_panel.custom_minimum_size = Vector2(580, 0)
+		top_panel.add_theme_stylebox_override("panel", KenneyUI.make_gradient_stylebox(true, 0.84, 32.0, 10.0, true))
+	if title_label != null and title_label.get_parent() != null and title_label.get_parent().name != "TitleBannerRow":
+		var parent_box := title_label.get_parent()
+		var idx := title_label.get_index()
+		var row := HBoxContainer.new()
+		row.name = "TitleBannerRow"
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 16)
+		parent_box.add_child(row)
+		parent_box.move_child(row, idx)
+		var div_l := TextureRect.new()
+		div_l.texture = KenneyUI.TEX_DIV_005
+		div_l.custom_minimum_size = Vector2(104, 24)
+		div_l.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		div_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(div_l)
+		title_label.reparent(row, false)
+		title_label.add_theme_font_override("font", KenneyUI.FONT_TITLE)
+		title_label.add_theme_font_size_override("font_size", 28)
+		title_label.add_theme_color_override("font_color", KenneyUI.COL_TEXT_WHITE)
+		var div_r := TextureRect.new()
+		div_r.texture = KenneyUI.TEX_DIV_005
+		div_r.flip_h = true
+		div_r.custom_minimum_size = Vector2(104, 24)
+		div_r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		div_r.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(div_r)
+
+	# 2) Hide empty center EnemyPanel box
+	var enemy_panel := get_node_or_null("MarginContainer/VBoxContainer/EnemyPanel") as Control
+	if enemy_panel != null:
+		enemy_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+
+	# 3) Bottom Battle HUD: seamless full-width edge-to-edge bottom gradient (Octopath-style) + borderless Actions container
+	if get_node_or_null("BattleBottomGradient") == null:
+		var bottom_grad := KenneyUI.make_edge_fade_rect(true, 195.0, 0.92)
+		bottom_grad.name = "BattleBottomGradient"
+		add_child(bottom_grad)
+		move_child(bottom_grad, 0)
+	if get_node_or_null("BattleTopGradient") == null:
+		var top_grad := KenneyUI.make_edge_fade_rect(false, 115.0, 0.62)
+		top_grad.name = "BattleTopGradient"
+		add_child(top_grad)
+		move_child(top_grad, 0)
+	var actions_panel := get_node_or_null("MarginContainer/VBoxContainer/Actions") as PanelContainer
+	if actions_panel != null:
+		var empty_actions := StyleBoxEmpty.new()
+		empty_actions.content_margin_left = 12
+		empty_actions.content_margin_right = 12
+		empty_actions.content_margin_top = 12
+		empty_actions.content_margin_bottom = 8
+		actions_panel.add_theme_stylebox_override("panel", empty_actions)
+	if attack_button != null:
+		KenneyUI.style_cta_button(attack_button, 22)
+	if item_button != null:
+		KenneyUI.style_framed_button(item_button, 20, true)
+	if escape_button != null:
+		KenneyUI.style_framed_button(escape_button, 20, false)
+	if history_button != null:
+		KenneyUI.style_framed_button(history_button, 18, false)
+		if history_button.get_parent() != self:
+			history_button.reparent(self, false)
+		history_button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		history_button.offset_left = -168.0
+		history_button.offset_right = -18.0
+		history_button.offset_top = -66.0
+		history_button.offset_bottom = -18.0
+	if camp_back_button != null:
+		KenneyUI.style_framed_button(camp_back_button, 18, false)
+
+	# 3.5) Crisp geometric HP & XP bars (matching Octopath + Kenney sharp corners)
+	KenneyUI.style_bar(player_hp_bar, Color(0.42, 0.76, 0.48, 0.96))
+	KenneyUI.style_bar(enemy_hp_bar, Color(0.84, 0.26, 0.32, 0.96))
+	KenneyUI.style_bar(xp_bar, Color(0.36, 0.68, 0.92, 0.95))
+
+	# 4) Loot modal: centered ornate 024 dark card + styled item icon slot
+	if loot_panel != null:
+		loot_panel.set_anchors_preset(Control.PRESET_CENTER)
+		loot_panel.offset_left = -290
+		loot_panel.offset_right = 290
+		loot_panel.offset_top = -240
+		loot_panel.offset_bottom = 240
+		KenneyUI.apply_ornate_panel(loot_panel, KenneyUI.TEX_BORDER_024, KenneyUI.COL_BORDER_SUBTLE, KenneyUI.COL_BG_DEEP, 32, 26)
+	if item_sprite != null and item_sprite.get_parent() != null and item_sprite.get_parent().name != "LootIconSlot":
+		var sprite_parent := item_sprite.get_parent()
+		var s_idx := item_sprite.get_index()
+		var icon_slot := PanelContainer.new()
+		icon_slot.name = "LootIconSlot"
+		icon_slot.custom_minimum_size = Vector2(96, 96)
+		icon_slot.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		icon_slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		icon_slot.add_theme_stylebox_override("panel", KenneyUI.make_item_slot_style(KenneyUI.COL_BORDER_BRIGHT, true))
+		sprite_parent.add_child(icon_slot)
+		sprite_parent.move_child(icon_slot, s_idx)
+		item_sprite.reparent(icon_slot, false)
+	if backpack_button != null:
+		KenneyUI.style_cta_button(backpack_button, 20)
+	if stash_button != null:
+		KenneyUI.style_framed_button(stash_button, 19, true)
+	if sell_button != null:
+		KenneyUI.style_ghost_button(sell_button, 18)
+	if _loot_equip_button != null:
+		KenneyUI.style_cta_button(_loot_equip_button, 20)
 
 func _build_moves_menu() -> void:
 	moves_container = HBoxContainer.new()
@@ -141,7 +253,7 @@ func _build_moves_menu() -> void:
 
 	for i in range(4):
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(235, 58)
+		btn.custom_minimum_size = Vector2(288, 76)
 		btn.clip_text = false
 		btn.pressed.connect(_on_move_button_pressed.bind(i))
 		_build_move_card_contents(btn)
@@ -151,12 +263,9 @@ func _build_moves_menu() -> void:
 
 	var back_btn := Button.new()
 	back_btn.text = "VOLTAR"
-	back_btn.custom_minimum_size = Vector2(96, 58)
+	back_btn.custom_minimum_size = Vector2(118, 76)
 	back_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	back_btn.add_theme_font_size_override("font_size", 15)
-	back_btn.add_theme_stylebox_override("normal", STYLE_QUIT)
-	back_btn.add_theme_stylebox_override("hover", STYLE_QUIT_HOVER)
-	back_btn.add_theme_stylebox_override("pressed", STYLE_QUIT_HOVER)
+	KenneyUI.style_framed_button(back_btn, 18, false)
 	back_btn.pressed.connect(_close_moves_menu)
 	moves_container.add_child(back_btn)
 	KeyboardNav.attach_key_hint(back_btn, "ESC")
@@ -166,10 +275,12 @@ func _build_moves_menu() -> void:
 	parent_box.move_child(moves_container, actions_row.get_index() + 1)
 
 func _on_history_button_pressed() -> void:
-	if AudioManager.has_method("play_ui_click"):
-		AudioManager.play_ui_click()
 	if log_container:
 		log_container.visible = not log_container.visible
+		if log_container.visible and AudioManager.has_method("play_pause"):
+			AudioManager.play_pause()
+		elif not log_container.visible and AudioManager.has_method("play_unpause"):
+			AudioManager.play_unpause()
 
 func _on_language_changed(_locale: String) -> void:
 	_update_progress(false)
@@ -227,65 +338,64 @@ func _make_status_badge(buff: Dictionary) -> PanelContainer:
 	var stat_key: String = str(buff.get("stat", ""))
 	var is_debuff := amount < 0
 
-	var stat_names := {
-		"strength": tr("Força"),
-		"intelligence": tr("Inteligência"),
-		"faith": tr("Fé"),
-		"agility": tr("Agilidade"),
-		"attack": tr("Ataque"),
-		"defense": tr("Defesa"),
-	}
-	var stat_pt: String = str(stat_names.get(stat_key, stat_key.capitalize()))
+	var stat_pt: String = StatTheme.display_name(stat_key)
 	var sign_str := "+" if amount > 0 else ""
 
 	var badge := PanelContainer.new()
 	badge.theme = preload("res://Scenes/ui/adventure_theme.tres")
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var stat_color := _color_for_stat(stat_key)
+	var bg_col := Color(0.18, 0.05, 0.08, 0.92) if is_debuff else Color(0.04, 0.055, 0.08, 0.92)
+	var border_col := Color(stat_color.r, stat_color.g, stat_color.b, 0.88)
 	var style := StyleBoxFlat.new()
-	style.content_margin_left = 10.0
-	style.content_margin_top = 5.0
-	style.content_margin_right = 10.0
-	style.content_margin_bottom = 5.0
-	style.corner_radius_top_left = 8
-	style.corner_radius_top_right = 8
-	style.corner_radius_bottom_right = 8
-	style.corner_radius_bottom_left = 8
-	style.border_width_left = 1
+	style.bg_color = bg_col
+	style.border_color = border_col
+	style.border_width_left = 3
 	style.border_width_top = 1
 	style.border_width_right = 1
 	style.border_width_bottom = 1
-
-	var stat_color := _color_for_stat(stat_key)
-	if is_debuff:
-		style.bg_color = Color(0.32, 0.09, 0.14, 0.58)
-		style.border_color = Color(stat_color.r, stat_color.g, stat_color.b, 0.45)
-	else:
-		style.bg_color = Color(0.14, 0.18, 0.25, 0.58)
-		style.border_color = Color(stat_color.r, stat_color.g, stat_color.b, 0.55)
+	style.corner_radius_top_left = 1
+	style.corner_radius_top_right = 1
+	style.corner_radius_bottom_right = 1
+	style.corner_radius_bottom_left = 1
+	style.content_margin_left = 10.0
+	style.content_margin_right = 10.0
+	style.content_margin_top = 5.0
+	style.content_margin_bottom = 5.0
 
 	badge.add_theme_stylebox_override("panel", style)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 6)
+	badge.add_child(row)
+
+	var stat_icon := StatTheme.icon_for(stat_key)
+	if stat_icon != null:
+		var icon_rect := TextureRect.new()
+		icon_rect.texture = stat_icon
+		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon_rect.custom_minimum_size = Vector2(20, 20)
+		icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(icon_rect)
+
 	var lbl := Label.new()
 	lbl.theme = preload("res://Scenes/ui/adventure_theme.tres")
 	var tag := "DEBUFF" if is_debuff else "BUFF"
 	var stacks: int = int(buff.get("stacks", 1))
 	var stack_suffix := " ×%d" % stacks if stacks > 1 else ""
 	lbl.text = "%s: %s %s%d%s (%dt)" % [tag, stat_pt, sign_str, amount, stack_suffix, turns]
-	lbl.add_theme_font_size_override("font_size", 14)
-	lbl.add_theme_color_override("font_color", Color(0.97, 0.95, 0.9, 1.0))
+	lbl.add_theme_font_size_override("font_size", 16)
+	lbl.add_theme_color_override("font_color", stat_color.lightened(0.22))
 	lbl.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08, 1.0))
 	lbl.add_theme_constant_override("outline_size", 3)
-	badge.add_child(lbl)
+	row.add_child(lbl)
 	return badge
 
 func _color_for_stat(stat_key: String) -> Color:
-	match stat_key.to_lower().strip_edges():
-		"defense": return Color(0.25, 0.92, 1.0, 1.0)
-		"strength": return Color(1.0, 0.68, 0.14, 1.0)
-		"attack": return Color(1.0, 0.48, 0.10, 1.0)
-		"intelligence": return Color(0.78, 0.49, 1.0, 1.0)
-		"faith": return Color(1.0, 0.95, 0.46, 1.0)
-		"agility": return Color(0.22, 0.95, 0.78, 1.0)
-		_: return Color(1.0, 0.85, 0.25, 1.0)
+	return StatTheme.color_for(stat_key)
 
 func update_expedition_progress(encounters_won: int, in_camp: bool, elite_ahead_or_active: bool = false) -> void:
 	if expedition_dots == null or expedition_label == null:
@@ -396,7 +506,7 @@ func _build_move_card_contents(btn: Button) -> void:
 	var role_badge := Label.new()
 	role_badge.name = "RoleBadge"
 	role_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	role_badge.add_theme_font_size_override("font_size", 10)
+	role_badge.add_theme_font_size_override("font_size", 15)
 	role_badge.add_theme_color_override("font_color", Color(0.98, 0.96, 0.92, 1.0))
 	top_row.add_child(role_badge)
 
@@ -405,40 +515,47 @@ func _build_move_card_contents(btn: Button) -> void:
 	name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	name_lbl.add_theme_font_size_override("font_size", 15)
+	name_lbl.add_theme_font_size_override("font_size", 22)
 	name_lbl.add_theme_color_override("font_color", Color(0.98, 0.97, 0.94, 1.0))
 	top_row.add_child(name_lbl)
 
 	var uses_lbl := Label.new()
 	uses_lbl.name = "UsesLabel"
 	uses_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	uses_lbl.add_theme_font_size_override("font_size", 12)
+	uses_lbl.add_theme_font_size_override("font_size", 17)
 	uses_lbl.add_theme_color_override("font_color", Color(0.95, 0.85, 0.45, 0.95))
 	top_row.add_child(uses_lbl)
 
-	var summary_lbl := Label.new()
+	var summary_lbl := RichTextLabel.new()
 	summary_lbl.name = "SummaryLabel"
 	summary_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	summary_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	summary_lbl.add_theme_font_size_override("font_size", 12)
-	summary_lbl.add_theme_color_override("font_color", Color(0.84, 0.87, 0.92, 0.92))
+	summary_lbl.bbcode_enabled = true
+	summary_lbl.fit_content = true
+	summary_lbl.scroll_active = false
+	summary_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	summary_lbl.add_theme_font_size_override("normal_font_size", 17)
+	summary_lbl.add_theme_color_override("default_color", Color(0.86, 0.89, 0.94, 0.95))
 	vbox.add_child(summary_lbl)
 
 
 func _attack_role_info(atk: AttackData) -> Dictionary:
 	match atk.effect_type:
 		"heal":
-			return {"tag": tr("CURA"), "accent": Color(0.42, 0.76, 0.46, 0.95), "bg": Color(0.14, 0.25, 0.18, 0.76)}
+			return {"tag": tr("CURA"), "accent": StatTheme.COLOR_AGILITY, "bg": Color(0.10, 0.21, 0.14, 0.95)}
 		"buff":
-			return {"tag": tr("BUFF"), "accent": Color(0.42, 0.70, 0.88, 0.95), "bg": Color(0.12, 0.22, 0.32, 0.76)}
+			var c := StatTheme.color_for(atk.buff_stat) if (atk.buff_stat != "" and atk.buff_stat != "none") else StatTheme.COLOR_FAITH
+			return {"tag": tr("BUFF"), "accent": c, "bg": Color(0.07 + c.r * 0.11, 0.09 + c.g * 0.11, 0.13 + c.b * 0.11, 0.95)}
 		"debuff":
-			return {"tag": tr("DEBUFF"), "accent": Color(0.72, 0.50, 0.84, 0.95), "bg": Color(0.20, 0.14, 0.28, 0.76)}
+			var c := StatTheme.color_for(atk.debuff_stat) if (atk.debuff_stat != "" and atk.debuff_stat != "none") else StatTheme.COLOR_DEFENSE
+			return {"tag": tr("DEBUFF"), "accent": c, "bg": Color(0.12 + c.r * 0.09, 0.08 + c.g * 0.07, 0.14 + c.b * 0.09, 0.95)}
 		"drain":
-			return {"tag": tr("DRENO"), "accent": Color(0.80, 0.44, 0.62, 0.95), "bg": Color(0.24, 0.13, 0.22, 0.76)}
+			return {"tag": tr("DRENO"), "accent": StatTheme.COLOR_FAITH, "bg": Color(0.10, 0.17, 0.22, 0.95)}
 		"damage_debuff":
-			return {"tag": tr("DANO"), "accent": Color(0.88, 0.58, 0.34, 0.95), "bg": Color(0.25, 0.16, 0.13, 0.76)}
+			var c := StatTheme.color_for(atk.debuff_stat) if (atk.debuff_stat != "" and atk.debuff_stat != "none") else StatTheme.COLOR_DEFENSE
+			return {"tag": tr("DANO"), "accent": c, "bg": Color(0.21, 0.12, 0.10, 0.95)}
 		_:
-			return {"tag": tr("DANO"), "accent": Color(0.86, 0.44, 0.38, 0.95), "bg": Color(0.24, 0.13, 0.14, 0.76)}
+			var dmg_col := StatTheme.COLOR_INTELLIGENCE if atk.damage_type == "magic" else StatTheme.COLOR_STRENGTH
+			return {"tag": tr("DANO"), "accent": dmg_col, "bg": Color(0.10 + dmg_col.r * 0.13, 0.09 + dmg_col.g * 0.09, 0.13 + dmg_col.b * 0.13, 0.95)}
 
 
 func _short_stat_label(stat_key: String) -> String:
@@ -489,28 +606,32 @@ func _format_attack_summary(atk: AttackData) -> String:
 	return " • ".join(parts)
 
 
-func _make_move_card_style(bg: Color, accent: Color, hovered: bool = false, is_disabled: bool = false) -> StyleBoxFlat:
+func _make_move_card_style(bg: Color, _accent: Color, hovered: bool = false, is_disabled: bool = false) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	if is_disabled:
-		sb.bg_color = Color(0.12, 0.14, 0.18, 0.55)
-		sb.border_color = Color(0.55, 0.52, 0.46, 0.35)
+		sb.bg_color = Color(0.04, 0.05, 0.07, 0.72)
 	elif hovered:
-		sb.bg_color = Color(bg.r, bg.g, bg.b, minf(0.94, bg.a + 0.16)).lightened(0.10)
-		sb.border_color = Color(0.96, 0.88, 0.58, 0.95)
+		sb.bg_color = Color(0.08 + bg.r * 0.25, 0.10 + bg.g * 0.25, 0.14 + bg.b * 0.25, 0.94)
 	else:
-		sb.bg_color = bg
-		sb.border_color = Color(0.86, 0.78, 0.56, 0.62)
-	sb.border_width_left = 4
-	sb.border_width_top = 1
-	sb.border_width_right = 1
-	sb.border_width_bottom = 1
-	if not is_disabled and not hovered:
-		sb.border_color = accent.lerp(Color(0.86, 0.78, 0.56, 0.8), 0.45)
-	sb.corner_radius_top_left = 10
-	sb.corner_radius_top_right = 10
-	sb.corner_radius_bottom_left = 10
-	sb.corner_radius_bottom_right = 10
+		sb.bg_color = Color(0.035 + bg.r * 0.15, 0.048 + bg.g * 0.15, 0.068 + bg.b * 0.15, 0.88)
 	return sb
+
+
+func _attach_move_card_border(btn: Button, accent: Color, is_disabled: bool) -> void:
+	var frame := btn.get_node_or_null("_KenneyMoveBorder") as NinePatchRect
+	if frame == null:
+		frame = NinePatchRect.new()
+		frame.name = "_KenneyMoveBorder"
+		frame.draw_center = false
+		frame.patch_margin_left = 14
+		frame.patch_margin_top = 14
+		frame.patch_margin_right = 14
+		frame.patch_margin_bottom = 14
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+		btn.add_child(frame)
+	frame.texture = KenneyUI.TEX_BORDER_007
+	frame.modulate = Color(0.35, 0.39, 0.45, 0.55) if is_disabled else accent.lerp(Color.WHITE, 0.25)
 
 
 func setup_attacks(attacks: Array[AttackData], uses_remaining: Array[int]) -> void:
@@ -523,10 +644,13 @@ func setup_attacks(attacks: Array[AttackData], uses_remaining: Array[int]) -> vo
 			var accent: Color = role["accent"]
 			var bg: Color = role["bg"]
 			btn.text = ""
+			var hover_sb := _make_move_card_style(bg, accent, true, false)
 			btn.add_theme_stylebox_override("normal", _make_move_card_style(bg, accent, false, false))
-			btn.add_theme_stylebox_override("hover", _make_move_card_style(bg, accent, true, false))
-			btn.add_theme_stylebox_override("pressed", _make_move_card_style(bg, accent, true, false))
+			btn.add_theme_stylebox_override("hover", hover_sb)
+			btn.add_theme_stylebox_override("pressed", hover_sb)
+			btn.add_theme_stylebox_override("focus", hover_sb)
 			btn.add_theme_stylebox_override("disabled", _make_move_card_style(bg, accent, false, true))
+			_attach_move_card_border(btn, accent, false)
 
 			var role_badge := btn.get_node_or_null("CardMargin/CardVBox/TopRow/RoleBadge") as Label
 			if role_badge != null:
@@ -535,9 +659,9 @@ func setup_attacks(attacks: Array[AttackData], uses_remaining: Array[int]) -> vo
 			var name_lbl := btn.get_node_or_null("CardMargin/CardVBox/TopRow/NameLabel") as Label
 			if name_lbl != null:
 				name_lbl.text = tr(atk.display_name)
-			var summary_lbl := btn.get_node_or_null("CardMargin/CardVBox/SummaryLabel") as Label
+			var summary_lbl := btn.get_node_or_null("CardMargin/CardVBox/SummaryLabel") as RichTextLabel
 			if summary_lbl != null:
-				summary_lbl.text = _format_attack_summary(atk)
+				summary_lbl.text = StatTheme.colorize_bbcode(_format_attack_summary(atk))
 
 			btn.tooltip_text = tr("%s\nPrecisão: %d%%") % [tr(atk.description), atk.accuracy]
 			btn.show()
@@ -560,8 +684,7 @@ func update_attack_uses(uses_remaining: Array[int]) -> void:
 			btn.disabled = left <= 0
 		else:
 			if uses_lbl != null:
-				uses_lbl.text = "∞"
-				uses_lbl.add_theme_color_override("font_color", Color(0.75, 0.82, 0.90, 0.85))
+				uses_lbl.text = ""
 			btn.disabled = false
 
 func _on_attack_button_pressed() -> void:
@@ -595,8 +718,8 @@ func _open_settings_menu() -> void:
 	_close_moves_menu()
 	if inventory_panel != null and inventory_panel.visible:
 		inventory_panel.close_panel()
-	if AudioManager.has_method("play_ui_click"):
-		AudioManager.play_ui_click()
+	if AudioManager.has_method("play_pause"):
+		AudioManager.play_pause()
 	_settings_ui.show()
 	if _settings_ui.has_node("Panel/VBox/Actions/Back"):
 		_settings_ui.get_node("Panel/VBox/Actions/Back").grab_focus()
@@ -604,6 +727,8 @@ func _open_settings_menu() -> void:
 func _close_settings_menu() -> void:
 	if _settings_ui == null:
 		return
+	if AudioManager.has_method("play_unpause"):
+		AudioManager.play_unpause()
 	_settings_ui.hide()
 	if KeyboardNav.is_keyboard_mode() and attack_button != null and attack_button.is_visible_in_tree() and not attack_button.disabled:
 		attack_button.grab_focus()
@@ -713,22 +838,22 @@ func update_enemy_health(current: int, maximum: int) -> void:
 	tween.tween_property(enemy_hp_bar, "value", current, 0.3).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func log_str(message: String) -> void:
-	log_label.append_text(message + "\n")
+	log_label.append_text(StatTheme.colorize_bbcode(message) + "\n")
 	log_label.scroll_to_line(log_label.get_line_count() - 1)
 
 func log_damage(message: String) -> void:
-	log_label.append_text("[color=red] [shake rate=20.0 level=5 connected + 1]" + message + "[/shake] [/color]\n")
+	log_label.append_text("[color=#%s][shake rate=20.0 level=5 connected=1]" % StatTheme.HEX_STRENGTH + StatTheme.colorize_bbcode(message) + "[/shake][/color]\n")
 	log_label.scroll_to_line(log_label.get_line_count() - 1)
 
 func log_heal(message: String) -> void:
-	log_label.append_text("[color=green] [wave amp=20.0 freq=5.0 connected=1]" + message + "[/wave][/color]\n")
+	log_label.append_text("[color=#%s][wave amp=20.0 freq=5.0 connected=1]" % StatTheme.HEX_AGILITY + StatTheme.colorize_bbcode(message) + "[/wave][/color]\n")
 	log_label.scroll_to_line(log_label.get_line_count() - 1)
 
 
 
 func _on_item_button_pressed() -> void:
-	if AudioManager.has_method("play_ui_click"):
-		AudioManager.play_ui_click()
+	if AudioManager.has_method("play_pause"):
+		AudioManager.play_pause()
 	inventory_panel.open_panel()
 
 func _on_inventory_item_selected(item: ItemData) -> void:
@@ -747,14 +872,51 @@ func _on_item_selected(id: int) -> void:
 func show_loot_screen(item: ItemData) -> void:
 	var tween = create_tween()
 	current_loot = item
-	loot_label.text = tr("O inimigo dropou:\n%s\n%s") % [item.get_display_title(), tr(item.description)]
+	var rarity_col := item.get_rarity_color()
+	loot_label.text = tr("O inimigo dropou:\n%s") % item.get_display_title()
+	loot_label.add_theme_color_override("font_color", rarity_col.lightened(0.12))
 	loot_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	loot_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	loot_label.custom_minimum_size = Vector2(360, 0)
+	loot_label.custom_minimum_size = Vector2(380, 0)
+	var loot_vbox := loot_label.get_parent()
+	var icon_slot := loot_vbox.get_node_or_null("LootIconSlot") as PanelContainer
+	if icon_slot != null:
+		icon_slot.add_theme_stylebox_override("panel", KenneyUI.make_item_slot_style(rarity_col, true))
+	var meta_row := loot_vbox.get_node_or_null("LootMetaRow") as HBoxContainer
+	if meta_row == null:
+		meta_row = HBoxContainer.new()
+		meta_row.name = "LootMetaRow"
+		meta_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		meta_row.add_theme_constant_override("separation", 8)
+		loot_vbox.add_child(meta_row)
+		loot_vbox.move_child(meta_row, loot_label.get_index() + 1)
+	for child in meta_row.get_children():
+		child.queue_free()
+	meta_row.add_child(KenneyUI.make_meta_badge(item.get_slot_label().to_upper(), KenneyUI.COL_TEXT_MUTED))
+	if item.has_rarity_and_dice():
+		meta_row.add_child(KenneyUI.make_meta_badge(item.get_rarity_label().to_upper(), rarity_col))
+		meta_row.add_child(KenneyUI.make_meta_badge("d%d" % item.get_dice_sides(), Color(0.84, 0.89, 0.96, 1.0)))
+	var desc_rtl := loot_vbox.get_node_or_null("LootDescRich") as RichTextLabel
+	if desc_rtl == null:
+		desc_rtl = RichTextLabel.new()
+		desc_rtl.name = "LootDescRich"
+		desc_rtl.bbcode_enabled = true
+		desc_rtl.fit_content = true
+		desc_rtl.scroll_active = false
+		desc_rtl.custom_minimum_size = Vector2(380, 0)
+		desc_rtl.add_theme_font_size_override("normal_font_size", 18)
+		desc_rtl.add_theme_color_override("default_color", Color(0.92, 0.93, 0.96, 1.0))
+		loot_vbox.add_child(desc_rtl)
+		loot_vbox.move_child(desc_rtl, meta_row.get_index() + 1)
+	desc_rtl.text = "[center]%s[/center]" % StatTheme.colorize_bbcode(tr(item.description))
 	if _loot_equip_button != null:
 		_loot_equip_button.visible = item.is_equipment()
 		if item.is_equipment():
 			_loot_equip_button.text = tr("EQUIPAR (%s)") % item.get_slot_label().to_upper()
+			KenneyUI.style_cta_button(_loot_equip_button, 20)
+			KenneyUI.style_framed_button(backpack_button, 19, true)
+		else:
+			KenneyUI.style_cta_button(backpack_button, 20)
 	
 	backpack_button.disabled = not GameState.has_inventory_space()
 	item_sprite.texture = item.icon
@@ -802,8 +964,8 @@ func _build_loot_equip_button() -> void:
 func _build_equipped_traits_hud() -> void:
 	if _traits_hud_box != null:
 		return
-	_traits_hud_box = HBoxContainer.new()
-	_traits_hud_box.position = Vector2(24, 108)
+	_traits_hud_box = VBoxContainer.new()
+	_traits_hud_box.position = Vector2(20, 62)
 	_traits_hud_box.add_theme_constant_override("separation", 6)
 	add_child(_traits_hud_box)
 	update_equipped_traits(GameState.equipped_items)
@@ -817,36 +979,34 @@ func update_equipped_traits(equipped: Dictionary) -> void:
 	for slot in GameState.EQUIPMENT_SLOTS:
 		var item: ItemData = equipped.get(slot, null)
 		var pill := PanelContainer.new()
-		pill.custom_minimum_size = Vector2(46, 46)
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.08, 0.09, 0.12, 0.85)
-		sb.border_width_left = 2
-		sb.border_width_right = 2
-		sb.border_width_top = 2
-		sb.border_width_bottom = 2
-		sb.corner_radius_top_left = 6
-		sb.corner_radius_top_right = 6
-		sb.corner_radius_bottom_left = 6
-		sb.corner_radius_bottom_right = 6
-		sb.border_color = item.get_rarity_color() if item != null else Color(0.32, 0.34, 0.40, 0.7)
-		pill.add_theme_stylebox_override("panel", sb)
+		pill.custom_minimum_size = Vector2(42, 42)
+		var empty_slot_color := StatTheme.COLOR_DEFENSE if slot == "defense" else (StatTheme.COLOR_STRENGTH if slot == "attack" else StatTheme.COLOR_FAITH)
+		var slot_tint := item.get_rarity_color() if item != null else Color(empty_slot_color.r, empty_slot_color.g, empty_slot_color.b, 0.78)
+		var pad := KenneyUI.apply_ornate_panel(
+			pill,
+			KenneyUI.TEX_BORDER_011 if item != null else KenneyUI.TEX_BORDER_007,
+			slot_tint,
+			Color(0.035, 0.048, 0.068, 0.88),
+			5,
+			5
+		)
 		var inner := VBoxContainer.new()
 		inner.alignment = BoxContainer.ALIGNMENT_CENTER
-		pill.add_child(inner)
+		pad.add_child(inner)
 		if item != null:
 			var tex := TextureRect.new()
 			tex.texture = item.icon
 			tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			tex.custom_minimum_size = Vector2(28, 28)
+			tex.custom_minimum_size = Vector2(24, 24)
 			inner.add_child(tex)
 			pill.tooltip_text = tr("%s\n(Traço de %s — pode ser sacrificado ao chegar a 0 HP)") % [item.get_full_tooltip(), item.get_slot_label()]
 		else:
 			var lbl := Label.new()
 			lbl.text = tr(slot_short[slot])
 			lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			lbl.add_theme_font_size_override("font_size", 11)
-			lbl.add_theme_color_override("font_color", Color(0.5, 0.52, 0.58, 0.85))
+			lbl.add_theme_font_size_override("font_size", 12)
+			lbl.add_theme_color_override("font_color", empty_slot_color.lightened(0.15))
 			inner.add_child(lbl)
 			pill.tooltip_text = tr("Slot de %s vazio") % tr(slot_short[slot])
 		_traits_hud_box.add_child(pill)
@@ -878,10 +1038,10 @@ func show_sacrifice_modal(equipped: Array[ItemData], max_hp: int) -> void:
 	sb.border_width_top = 3
 	sb.border_width_bottom = 3
 	sb.border_color = Color(0.95, 0.68, 0.22, 1.0)
-	sb.corner_radius_top_left = 10
-	sb.corner_radius_top_right = 10
-	sb.corner_radius_bottom_left = 10
-	sb.corner_radius_bottom_right = 10
+	sb.corner_radius_top_left = StatTheme.RADIUS_DEFAULT
+	sb.corner_radius_top_right = StatTheme.RADIUS_DEFAULT
+	sb.corner_radius_bottom_left = StatTheme.RADIUS_DEFAULT
+	sb.corner_radius_bottom_right = StatTheme.RADIUS_DEFAULT
 	sb.content_margin_left = 24
 	sb.content_margin_right = 24
 	sb.content_margin_top = 20
@@ -977,29 +1137,14 @@ func show_game_over_modal(summary: Dictionary) -> void:
 	overlay.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(560, 0)
+	panel.custom_minimum_size = Vector2(580, 0)
 	panel.theme = preload("res://Scenes/ui/adventure_theme.tres")
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.07, 0.09, 0.15, 0.94)
-	sb.border_width_left = 2
-	sb.border_width_top = 2
-	sb.border_width_right = 2
-	sb.border_width_bottom = 2
-	sb.border_color = Color(0.86, 0.78, 0.56, 0.85)
-	sb.corner_radius_top_left = 10
-	sb.corner_radius_top_right = 10
-	sb.corner_radius_bottom_left = 10
-	sb.corner_radius_bottom_right = 10
-	sb.content_margin_left = 28
-	sb.content_margin_right = 28
-	sb.content_margin_top = 22
-	sb.content_margin_bottom = 22
-	panel.add_theme_stylebox_override("panel", sb)
 	center.add_child(panel)
+	var panel_pad := KenneyUI.apply_ornate_panel(panel, KenneyUI.TEX_BORDER_024, KenneyUI.COL_BORDER_SUBTLE, KenneyUI.COL_BG_DEEP, 32, 26)
 
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 12)
-	panel.add_child(vbox)
+	panel_pad.add_child(vbox)
 
 	var title := Label.new()
 	title.text = tr("FIM DE JOGO")
@@ -1037,11 +1182,8 @@ func show_game_over_modal(summary: Dictionary) -> void:
 	var return_btn := Button.new()
 	return_btn.name = "ReturnToMenuButton"
 	return_btn.text = tr("VOLTAR AO MENU")
-	return_btn.custom_minimum_size = Vector2(0, 48)
-	return_btn.add_theme_font_size_override("font_size", 18)
-	return_btn.add_theme_stylebox_override("normal", STYLE_QUIT)
-	return_btn.add_theme_stylebox_override("hover", STYLE_QUIT_HOVER)
-	return_btn.add_theme_stylebox_override("pressed", STYLE_QUIT_HOVER)
+	return_btn.custom_minimum_size = Vector2(0, 50)
+	KenneyUI.style_cta_button(return_btn, 20)
 	return_btn.pressed.connect(func():
 		return_btn.disabled = true
 		if AudioManager != null and AudioManager.has_method("play_ui_click"):
@@ -1087,18 +1229,18 @@ func _build_game_over_item_section(section_title: String, items: Array, title_co
 			continue
 		var chip := PanelContainer.new()
 		var chip_sb := StyleBoxFlat.new()
-		chip_sb.bg_color = Color(0.11, 0.14, 0.22, 0.82)
-		chip_sb.border_width_left = 1
+		chip_sb.bg_color = Color(0.055, 0.075, 0.105, 0.92)
+		chip_sb.border_width_left = 3
 		chip_sb.border_width_top = 1
 		chip_sb.border_width_right = 1
 		chip_sb.border_width_bottom = 1
-		chip_sb.border_color = item.get_rarity_color().lerp(Color(0.86, 0.78, 0.56, 0.85), 0.35)
-		chip_sb.corner_radius_top_left = 8
-		chip_sb.corner_radius_top_right = 8
-		chip_sb.corner_radius_bottom_left = 8
-		chip_sb.corner_radius_bottom_right = 8
+		chip_sb.border_color = item.get_rarity_color()
+		chip_sb.corner_radius_top_left = 1
+		chip_sb.corner_radius_top_right = 1
+		chip_sb.corner_radius_bottom_left = 1
+		chip_sb.corner_radius_bottom_right = 1
 		chip_sb.content_margin_left = 8
-		chip_sb.content_margin_right = 8
+		chip_sb.content_margin_right = 10
 		chip_sb.content_margin_top = 4
 		chip_sb.content_margin_bottom = 4
 		chip.add_theme_stylebox_override("panel", chip_sb)
@@ -1133,7 +1275,12 @@ func hide_sacrifice_modal() -> void:
 
 func _on_loot_chosen(decision: String) -> void:
 	loot_panel.hide()
-	AudioManager.play_ui_click()
+	if decision == "sell":
+		AudioManager.play_buy_sell()
+	elif decision == "equip":
+		AudioManager.play_equip()
+	else:
+		AudioManager.play_ui_choose()
 	loot_decision_made.emit(decision, current_loot)
 
 func _on_turn_changed(current_turn: String) -> void:
@@ -1357,7 +1504,7 @@ func _build_player_progress_hud() -> void:
 
 	coin_counter_label = Label.new()
 	coin_counter_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	coin_counter_label.add_theme_font_size_override("font_size", 15)
+	coin_counter_label.add_theme_font_size_override("font_size", 18)
 	coin_counter_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.38, 1.0))
 	coin_counter_label.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08, 1.0))
 	coin_counter_label.add_theme_constant_override("outline_size", 4)
@@ -1368,7 +1515,7 @@ func _build_player_progress_hud() -> void:
 	progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	progress_label.theme = preload("res://Scenes/ui/adventure_theme.tres")
 	progress_label.add_theme_font_override("font", FONT_SUBTITLE)
-	progress_label.add_theme_font_size_override("font_size", 14)
+	progress_label.add_theme_font_size_override("font_size", 17)
 	progress_label.add_theme_color_override("font_color", Color(0.97, 0.95, 0.9, 1.0))
 	progress_label.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08, 1.0))
 	progress_label.add_theme_constant_override("outline_size", 4)
@@ -1410,7 +1557,7 @@ func _build_enemy_info_label() -> void:
 	enemy_info_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	enemy_info_label.theme = preload("res://Scenes/ui/adventure_theme.tres")
 	enemy_info_label.add_theme_font_override("font", FONT_SUBTITLE)
-	enemy_info_label.add_theme_font_size_override("font_size", 14)
+	enemy_info_label.add_theme_font_size_override("font_size", 17)
 	enemy_info_label.add_theme_color_override("font_color", Color(0.97, 0.95, 0.9, 1.0))
 	enemy_info_label.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.08, 1.0))
 	enemy_info_label.add_theme_constant_override("outline_size", 4)
@@ -1423,7 +1570,7 @@ func _build_enemy_info_label() -> void:
 	elite_mechanic_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	elite_mechanic_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	elite_mechanic_label.theme = preload("res://Scenes/ui/adventure_theme.tres")
-	elite_mechanic_label.add_theme_font_size_override("font_size", 13)
+	elite_mechanic_label.add_theme_font_size_override("font_size", 16)
 	elite_mechanic_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.36, 1.0))
 	elite_mechanic_label.add_theme_color_override("font_outline_color", Color(0.04, 0.05, 0.08, 0.95))
 	elite_mechanic_label.add_theme_constant_override("outline_size", 4)

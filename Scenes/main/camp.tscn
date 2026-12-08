@@ -49,24 +49,24 @@ theme_override_constants/separation = 24
 [node name="Title" type="Label" parent="MarginContainer/VBoxContainer/HBoxContainer"]
 layout_mode = 2
 text = "ESTOQUE"
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 size_flags_horizontal = 3
 
 [node name="ProfileNameLabel" type="Label" parent="MarginContainer/VBoxContainer/HBoxContainer"]
 layout_mode = 2
 text = "Perfil"
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 19
 
 [node name="CoinsLabel" type="Label" parent="MarginContainer/VBoxContainer/HBoxContainer"]
 layout_mode = 2
 text = "0 moedas"
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 25
 theme_override_colors/font_color = Color(0.93, 0.76, 0.43, 1)
 
 [node name="Subtitle" type="Label" parent="MarginContainer/VBoxContainer"]
 layout_mode = 2
 text = "Prepare a mochila antes de partir. O que ficar no baú estará esperando por você."
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 18
 
 [node name="HBoxContainer2" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
 layout_mode = 2
@@ -86,12 +86,12 @@ theme_override_constants/separation = 14
 [node name="Label" type="Label" parent="MarginContainer/VBoxContainer/HBoxContainer2/Shop/VBoxContainer"]
 layout_mode = 2
 text = "MERCADOR"
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 25
 
 [node name="Hint" type="Label" parent="MarginContainer/VBoxContainer/HBoxContainer2/Shop/VBoxContainer"]
 layout_mode = 2
 text = "Consumíveis para a próxima expedição."
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 autowrap_mode = 2
 custom_minimum_size = Vector2(0, 36)
 theme_override_colors/font_color = Color(0.66, 0.73, 0.66, 1)
@@ -121,12 +121,12 @@ theme_override_constants/separation = 14
 [node name="Label" type="Label" parent="MarginContainer/VBoxContainer/HBoxContainer2/Bag/VBoxContainer"]
 layout_mode = 2
 text = "MOCHILA"
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 25
 
 [node name="Hint" type="Label" parent="MarginContainer/VBoxContainer/HBoxContainer2/Bag/VBoxContainer"]
 layout_mode = 2
 text = "Clique em um item para guardar no baú."
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 autowrap_mode = 2
 custom_minimum_size = Vector2(0, 36)
 theme_override_colors/font_color = Color(0.66, 0.73, 0.66, 1)
@@ -156,12 +156,12 @@ theme_override_constants/separation = 14
 [node name="Label" type="Label" parent="MarginContainer/VBoxContainer/HBoxContainer2/Stash/VBoxContainer"]
 layout_mode = 2
 text = "BAÚ"
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 25
 
 [node name="Hint" type="Label" parent="MarginContainer/VBoxContainer/HBoxContainer2/Stash/VBoxContainer"]
 layout_mode = 2
 text = "Clique em um item para levar na mochila."
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 autowrap_mode = 2
 custom_minimum_size = Vector2(0, 36)
 theme_override_colors/font_color = Color(0.66, 0.73, 0.66, 1)
@@ -181,7 +181,7 @@ theme_override_constants/v_separation = 12
 [node name="Status" type="Label" parent="MarginContainer/VBoxContainer"]
 layout_mode = 2
 text = "As compras vão para a mochila. Transfira itens para liberar espaço."
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 17
 custom_minimum_size = Vector2(0, 24)
 
 [node name="HBoxContainer3" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]

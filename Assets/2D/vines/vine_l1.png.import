@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cg0exnf4272sw"
 path.s3tc="res://.godot/imported/vine_l1.png-b2d73175510a7a6fd200d22a4077393c.s3tc.ctex"
+path.etc2="res://.godot/imported/vine_l1.png-b2d73175510a7a6fd200d22a4077393c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Assets/2D/vines/vine_l1.png"
-dest_files=["res://.godot/imported/vine_l1.png-b2d73175510a7a6fd200d22a4077393c.s3tc.ctex"]
+dest_files=["res://.godot/imported/vine_l1.png-b2d73175510a7a6fd200d22a4077393c.s3tc.ctex", "res://.godot/imported/vine_l1.png-b2d73175510a7a6fd200d22a4077393c.etc2.ctex"]
 
 [params]
 

@@ -120,16 +120,16 @@ func get_serialization_id() -> String:
 		return catalog_key
 	return resource_path
 
+func has_rarity_and_dice() -> bool:
+	return item_type != "backpack_upgrade" and item_type != "dice"
+
 func get_display_title() -> String:
-	var localized_name := TranslationServer.translate(item_name)
-	if item_type == "backpack_upgrade" or item_type == "dice":
-		return localized_name
-	return "%s [%s | d%d]" % [localized_name, get_rarity_label(), get_dice_sides()]
+	return TranslationServer.translate(item_name)
 
 func get_full_tooltip() -> String:
 	var localized_name := TranslationServer.translate(item_name)
 	var localized_desc := TranslationServer.translate(description)
-	var header := "%s (%s - %s | d%d)" % [localized_name, get_slot_label(), get_rarity_label(), get_dice_sides()]
-	if item_type == "backpack_upgrade" or item_type == "dice":
+	var header := "%s\n%s • %s • d%d" % [localized_name, get_slot_label(), get_rarity_label(), get_dice_sides()]
+	if not has_rarity_and_dice():
 		header = localized_name
 	return "%s\n%s" % [header, localized_desc]

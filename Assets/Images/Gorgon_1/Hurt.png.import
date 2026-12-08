@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://fk2mso3x2fg8"
 path.s3tc="res://.godot/imported/Hurt.png-56a3dd8424df4566ad970fa8f87025ab.s3tc.ctex"
+path.etc2="res://.godot/imported/Hurt.png-56a3dd8424df4566ad970fa8f87025ab.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Assets/Images/Gorgon_1/Hurt.png"
-dest_files=["res://.godot/imported/Hurt.png-56a3dd8424df4566ad970fa8f87025ab.s3tc.ctex"]
+dest_files=["res://.godot/imported/Hurt.png-56a3dd8424df4566ad970fa8f87025ab.s3tc.ctex", "res://.godot/imported/Hurt.png-56a3dd8424df4566ad970fa8f87025ab.etc2.ctex"]
 
 [params]
 

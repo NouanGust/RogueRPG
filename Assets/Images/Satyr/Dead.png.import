@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cj60ls8ow8pxw"
 path.s3tc="res://.godot/imported/Dead.png-97b1852aa1de53e26882ef369405079c.s3tc.ctex"
+path.etc2="res://.godot/imported/Dead.png-97b1852aa1de53e26882ef369405079c.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Assets/Images/Satyr/Dead.png"
-dest_files=["res://.godot/imported/Dead.png-97b1852aa1de53e26882ef369405079c.s3tc.ctex"]
+dest_files=["res://.godot/imported/Dead.png-97b1852aa1de53e26882ef369405079c.s3tc.ctex", "res://.godot/imported/Dead.png-97b1852aa1de53e26882ef369405079c.etc2.ctex"]
 
 [params]
 

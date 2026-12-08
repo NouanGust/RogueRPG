@@ -37,19 +37,19 @@ theme_override_constants/separation = 14
 [node name="Eyebrow" type="Label" parent="Panel/VBox"]
 layout_mode = 2
 text = "ROGUERPG  /  ACAMPAMENTO"
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.82, 0.65, 0.38, 1)
 
 [node name="Title" type="Label" parent="Panel/VBox"]
 layout_mode = 2
 text = "Configurações"
 theme_override_fonts/font = ExtResource("3_amarante")
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 
 [node name="Subtitle" type="Label" parent="Panel/VBox"]
 layout_mode = 2
 text = "Ajuste o som e as cores da sua aventura."
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 18
 
 [node name="Separator" type="HSeparator" parent="Panel/VBox"]
 layout_mode = 2
@@ -67,7 +67,7 @@ theme_override_constants/separation = 14
 [node name="AudioSection" type="Label" parent="Panel/VBox/Scroll/List"]
 layout_mode = 2
 text = "ÁUDIO"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.82, 0.65, 0.38, 1)
 
 [node name="Master" type="VBoxContainer" parent="Panel/VBox/Scroll/List"]
@@ -80,13 +80,13 @@ layout_mode = 2
 [node name="Name" type="Label" parent="Panel/VBox/Scroll/List/Master/Heading"]
 layout_mode = 2
 text = "Volume geral"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 size_flags_horizontal = 3
 
 [node name="Value" type="Label" parent="Panel/VBox/Scroll/List/Master/Heading"]
 layout_mode = 2
 text = "100%"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 custom_minimum_size = Vector2(58, 0)
 horizontal_alignment = 2
 
@@ -99,7 +99,7 @@ step = 0.01
 [node name="Hint" type="Label" parent="Panel/VBox/Scroll/List/Master"]
 layout_mode = 2
 text = "Todo o áudio do jogo"
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.67, 0.74, 0.68, 1)
 
 [node name="Music" type="VBoxContainer" parent="Panel/VBox/Scroll/List"]
@@ -112,13 +112,13 @@ layout_mode = 2
 [node name="Name" type="Label" parent="Panel/VBox/Scroll/List/Music/Heading"]
 layout_mode = 2
 text = "Música"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 size_flags_horizontal = 3
 
 [node name="Value" type="Label" parent="Panel/VBox/Scroll/List/Music/Heading"]
 layout_mode = 2
 text = "100%"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 custom_minimum_size = Vector2(58, 0)
 horizontal_alignment = 2
 
@@ -131,7 +131,7 @@ step = 0.01
 [node name="Hint" type="Label" parent="Panel/VBox/Scroll/List/Music"]
 layout_mode = 2
 text = "Trilha do acampamento e da jornada"
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.67, 0.74, 0.68, 1)
 
 [node name="SFX" type="VBoxContainer" parent="Panel/VBox/Scroll/List"]
@@ -144,13 +144,13 @@ layout_mode = 2
 [node name="Name" type="Label" parent="Panel/VBox/Scroll/List/SFX/Heading"]
 layout_mode = 2
 text = "Efeitos"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 size_flags_horizontal = 3
 
 [node name="Value" type="Label" parent="Panel/VBox/Scroll/List/SFX/Heading"]
 layout_mode = 2
 text = "100%"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 custom_minimum_size = Vector2(58, 0)
 horizontal_alignment = 2
 
@@ -163,7 +163,7 @@ step = 0.01
 [node name="Hint" type="Label" parent="Panel/VBox/Scroll/List/SFX"]
 layout_mode = 2
 text = "Ataques, dados e interface"
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.67, 0.74, 0.68, 1)
 
 [node name="VisualSeparator" type="HSeparator" parent="Panel/VBox/Scroll/List"]
@@ -172,7 +172,7 @@ layout_mode = 2
 [node name="VisualSection" type="Label" parent="Panel/VBox/Scroll/List"]
 layout_mode = 2
 text = "VISUAL E CORES"
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.82, 0.65, 0.38, 1)
 
 [node name="Gamma" type="VBoxContainer" parent="Panel/VBox/Scroll/List"]
@@ -185,13 +185,13 @@ layout_mode = 2
 [node name="Name" type="Label" parent="Panel/VBox/Scroll/List/Gamma/Heading"]
 layout_mode = 2
 text = "Gamma"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 size_flags_horizontal = 3
 
 [node name="Value" type="Label" parent="Panel/VBox/Scroll/List/Gamma/Heading"]
 layout_mode = 2
 text = "1.18"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 custom_minimum_size = Vector2(58, 0)
 horizontal_alignment = 2
 
@@ -213,13 +213,13 @@ layout_mode = 2
 [node name="Name" type="Label" parent="Panel/VBox/Scroll/List/Contrast/Heading"]
 layout_mode = 2
 text = "Contraste"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 size_flags_horizontal = 3
 
 [node name="Value" type="Label" parent="Panel/VBox/Scroll/List/Contrast/Heading"]
 layout_mode = 2
 text = "1.12"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 custom_minimum_size = Vector2(58, 0)
 horizontal_alignment = 2
 
@@ -241,13 +241,13 @@ layout_mode = 2
 [node name="Name" type="Label" parent="Panel/VBox/Scroll/List/Saturation/Heading"]
 layout_mode = 2
 text = "Saturação"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 size_flags_horizontal = 3
 
 [node name="Value" type="Label" parent="Panel/VBox/Scroll/List/Saturation/Heading"]
 layout_mode = 2
 text = "1.16"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 custom_minimum_size = Vector2(58, 0)
 horizontal_alignment = 2
 
@@ -269,13 +269,13 @@ layout_mode = 2
 [node name="Name" type="Label" parent="Panel/VBox/Scroll/List/Brightness/Heading"]
 layout_mode = 2
 text = "Brilho"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 size_flags_horizontal = 3
 
 [node name="Value" type="Label" parent="Panel/VBox/Scroll/List/Brightness/Heading"]
 layout_mode = 2
 text = "1.00"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 custom_minimum_size = Vector2(58, 0)
 horizontal_alignment = 2
 
@@ -297,13 +297,13 @@ layout_mode = 2
 [node name="Name" type="Label" parent="Panel/VBox/Scroll/List/Vignette/Heading"]
 layout_mode = 2
 text = "Vinheta"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 size_flags_horizontal = 3
 
 [node name="Value" type="Label" parent="Panel/VBox/Scroll/List/Vignette/Heading"]
 layout_mode = 2
 text = "28%"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 custom_minimum_size = Vector2(58, 0)
 horizontal_alignment = 2
 
@@ -322,7 +322,7 @@ theme_override_constants/separation = 8
 [node name="Name" type="Label" parent="Panel/VBox/Scroll/List/TreeSway"]
 layout_mode = 2
 text = "Movimento das árvores"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 size_flags_horizontal = 3
 
 [node name="Toggle" type="CheckButton" parent="Panel/VBox/Scroll/List/TreeSway"]
@@ -337,7 +337,7 @@ theme_override_constants/separation = 8
 [node name="Name" type="Label" parent="Panel/VBox/Scroll/List/PostProcess"]
 layout_mode = 2
 text = "Pós-processamento (cores)"
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 19
 size_flags_horizontal = 3
 
 [node name="Toggle" type="CheckButton" parent="Panel/VBox/Scroll/List/PostProcess"]

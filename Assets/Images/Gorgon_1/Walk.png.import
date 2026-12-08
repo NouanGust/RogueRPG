@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://cagqkfylofubb"
 path.s3tc="res://.godot/imported/Walk.png-bc276da4718e6f8ab148c2e37dcc925f.s3tc.ctex"
+path.etc2="res://.godot/imported/Walk.png-bc276da4718e6f8ab148c2e37dcc925f.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Assets/Images/Gorgon_1/Walk.png"
-dest_files=["res://.godot/imported/Walk.png-bc276da4718e6f8ab148c2e37dcc925f.s3tc.ctex"]
+dest_files=["res://.godot/imported/Walk.png-bc276da4718e6f8ab148c2e37dcc925f.s3tc.ctex", "res://.godot/imported/Walk.png-bc276da4718e6f8ab148c2e37dcc925f.etc2.ctex"]
 
 [params]
 

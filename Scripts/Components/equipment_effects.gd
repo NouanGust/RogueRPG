@@ -109,13 +109,13 @@ func on_player_attack_hit(
 				if dmg_type == "physical" and randf() <= item.proc_chance:
 					var d := dice.roll(sides)
 					extra_damage += d
-					popups.append({"amount": d, "label": item.item_name, "color": Color(1.0, 0.55, 0.35, 1.0)})
+					popups.append({"amount": d, "label": item.item_name, "color": StatTheme.COLOR_STRENGTH})
 					logs.append("[color=#%s]%s[/color]: +%d de dano cortante (1d%d)!" % [hex, item.item_name, d, sides])
 			&"heavy_armor_crush":
 				if enemy_stats.get_value("defense") >= 3:
 					var d := dice.roll(sides)
 					extra_damage += d
-					popups.append({"amount": d, "label": item.item_name, "color": Color(1.0, 0.62, 0.28, 1.0)})
+					popups.append({"amount": d, "label": item.item_name, "color": StatTheme.COLOR_DEFENSE})
 					logs.append("[color=#%s]%s[/color] esmagou a armadura: +%d de dano (1d%d)!" % [hex, item.item_name, d, sides])
 			&"crit_dice_bonus":
 				if is_crit:
@@ -127,19 +127,19 @@ func on_player_attack_hit(
 				if dmg_type == "magic" and randf() <= item.proc_chance:
 					var d := dice.roll(sides)
 					extra_damage += d
-					popups.append({"amount": d, "label": item.item_name, "color": Color(0.84, 0.48, 1.0, 1.0)})
+					popups.append({"amount": d, "label": item.item_name, "color": StatTheme.COLOR_INTELLIGENCE})
 					logs.append("[color=#%s]%s[/color]: +%d de dano arcano (1d%d)!" % [hex, item.item_name, d, sides])
 			&"faith_dice_boost":
 				if dmg_type == "magic":
 					var d := dice.roll(sides)
 					extra_damage += d
-					popups.append({"amount": d, "label": item.item_name, "color": Color(1.0, 0.94, 0.48, 1.0)})
+					popups.append({"amount": d, "label": item.item_name, "color": StatTheme.COLOR_FAITH})
 					logs.append("[color=#%s]%s[/color]: +%d de dano sagrado (1d%d)!" % [hex, item.item_name, d, sides])
 			&"first_strike_dice":
 				if is_first_hit:
 					var d := dice.roll(sides)
 					extra_damage += d
-					popups.append({"amount": d, "label": item.item_name, "color": Color(0.45, 0.95, 0.65, 1.0)})
+					popups.append({"amount": d, "label": item.item_name, "color": StatTheme.COLOR_AGILITY})
 					logs.append("[color=#%s]%s[/color] (Ataque Surpresa): +%d de dano (1d%d)!" % [hex, item.item_name, d, sides])
 			&"every_3_turns_true_dmg":
 				if player_attack_count % 3 == 0:

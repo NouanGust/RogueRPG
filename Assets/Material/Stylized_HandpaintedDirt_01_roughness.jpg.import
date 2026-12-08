@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://doyrkxnc0gjp5"
 path.s3tc="res://.godot/imported/Stylized_HandpaintedDirt_01_roughness.jpg-c8f63a6aa0b2dcd577a0d52c114cbc34.s3tc.ctex"
+path.etc2="res://.godot/imported/Stylized_HandpaintedDirt_01_roughness.jpg-c8f63a6aa0b2dcd577a0d52c114cbc34.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Assets/Material/Stylized_HandpaintedDirt_01_roughness.jpg"
-dest_files=["res://.godot/imported/Stylized_HandpaintedDirt_01_roughness.jpg-c8f63a6aa0b2dcd577a0d52c114cbc34.s3tc.ctex"]
+dest_files=["res://.godot/imported/Stylized_HandpaintedDirt_01_roughness.jpg-c8f63a6aa0b2dcd577a0d52c114cbc34.s3tc.ctex", "res://.godot/imported/Stylized_HandpaintedDirt_01_roughness.jpg-c8f63a6aa0b2dcd577a0d52c114cbc34.etc2.ctex"]
 
 [params]
 

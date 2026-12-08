@@ -21,11 +21,10 @@
 [ext_resource type="AudioStream" uid="uid://2twdcj8bysqe" path="res://Assets/Music/SFX/UI_choose.wav" id="17_idpok"]
 [ext_resource type="Texture2D" uid="uid://dhpk4emx0qfa2" path="res://Assets/Painterly Sky BGs (158).png" id="18_sf1r6"]
 [ext_resource type="Texture2D" uid="uid://c80j3elrcvi5m" path="res://Assets/Material/Stylized_HandpaintedDirt_01_basecolor.jpg" id="18_trnot"]
-[ext_resource type="Texture2D" uid="uid://r6d8upgp5q86" path="res://Assets/Material/Stylized_HandpaintedDirt_01_height.jpg" id="19_sf1r6"]
 [ext_resource type="Texture2D" uid="uid://b2tvkd12gvriy" path="res://Assets/Material/Stylized_HandpaintedDirt_01_normalogl.jpg" id="20_bwk33"]
 [ext_resource type="Script" uid="uid://8kwf686gj1kl" path="res://Scripts/Components/dice_roller.gd" id="21_e6731"]
 [ext_resource type="Texture2D" uid="uid://doyrkxnc0gjp5" path="res://Assets/Material/Stylized_HandpaintedDirt_01_roughness.jpg" id="21_np1vh"]
-[ext_resource type="PackedScene" path="res://Scenes/battle/level_up_panel.tscn" id="22_levelup"]
+[ext_resource type="PackedScene" uid="uid://dsjiwenms4ysa" path="res://Scenes/battle/level_up_panel.tscn" id="22_levelup"]
 [ext_resource type="PackedScene" uid="uid://dq3mvl7neiur2" path="res://Scenes/3D/Props/tree_2d_prop.tscn" id="23_tree2d"]
 [ext_resource type="Texture2D" uid="uid://di073ijmd6rbw" path="res://Assets/2D/stone/stone6.png" id="24_stone_sm"]
 [ext_resource type="Texture2D" uid="uid://dvhaxmtmi3fgh" path="res://Assets/2D/stone/stone9.png" id="25_stone_lg"]
@@ -48,7 +47,7 @@
 [ext_resource type="Resource" uid="uid://dw286hfar8057" path="res://Scripts/resources/karasu_tengu.tres" id="41_elite_karasu"]
 [ext_resource type="Shader" uid="uid://co3boywv2g8t7" path="res://Assets/Shadders/post_process_grading.gdshader" id="42_post_grading"]
 [ext_resource type="Script" uid="uid://d0es2cxq1op44" path="res://Scripts/ui/post_process_sync.gd" id="43_post_sync"]
-[ext_resource type="Script" path="res://Scenes/3D/Scripts/foliage_batcher.gd" id="44_foliage_batcher"]
+[ext_resource type="Script" uid="uid://6rmjpy3swcqb" path="res://Scenes/3D/Scripts/foliage_batcher.gd" id="44_foliage_batcher"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_bwk33"]
 panorama = ExtResource("18_sf1r6")
@@ -194,6 +193,7 @@ transform = Transform3D(1.0000001, 0, 8.940697e-08, 0, 1, 0, -5.9604645e-08, 0, 
 [node name="UILayer" parent="." unique_id=760799296 instance=ExtResource("3_sakwf")]
 
 [node name="LevelUpPanel" parent="UILayer/BattleUI" parent_id_path=PackedInt32Array(760799296, 2146490657) index="6" unique_id=131000923 instance=ExtResource("22_levelup")]
+visible = true
 
 [node name="DiceRoller" type="Node" parent="." unique_id=1341412926]
 script = ExtResource("21_e6731")

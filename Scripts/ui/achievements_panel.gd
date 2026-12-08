@@ -50,10 +50,10 @@ func _build_card(ach: AchievementData) -> PanelContainer:
 	style.content_margin_top = 10.0
 	style.content_margin_right = 14.0
 	style.content_margin_bottom = 10.0
-	style.corner_radius_top_left = 8
-	style.corner_radius_top_right = 8
-	style.corner_radius_bottom_right = 8
-	style.corner_radius_bottom_left = 8
+	style.corner_radius_top_left = StatTheme.RADIUS_DEFAULT
+	style.corner_radius_top_right = StatTheme.RADIUS_DEFAULT
+	style.corner_radius_bottom_right = StatTheme.RADIUS_DEFAULT
+	style.corner_radius_bottom_left = StatTheme.RADIUS_DEFAULT
 	style.border_width_left = 2
 	style.border_width_top = 2
 	style.border_width_right = 2
@@ -81,10 +81,10 @@ func _build_card(ach: AchievementData) -> PanelContainer:
 	icon_style.border_width_top = 1
 	icon_style.border_width_right = 1
 	icon_style.border_width_bottom = 1
-	icon_style.corner_radius_top_left = 6
-	icon_style.corner_radius_top_right = 6
-	icon_style.corner_radius_bottom_right = 6
-	icon_style.corner_radius_bottom_left = 6
+	icon_style.corner_radius_top_left = StatTheme.RADIUS_SMALL
+	icon_style.corner_radius_top_right = StatTheme.RADIUS_SMALL
+	icon_style.corner_radius_bottom_right = StatTheme.RADIUS_SMALL
+	icon_style.corner_radius_bottom_left = StatTheme.RADIUS_SMALL
 	icon_style.content_margin_left = 4.0
 	icon_style.content_margin_top = 4.0
 	icon_style.content_margin_right = 4.0
@@ -105,14 +105,14 @@ func _build_card(ach: AchievementData) -> PanelContainer:
 	name_lbl.text = tr(ach.title)
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	name_lbl.add_theme_font_size_override("font_size", 18)
+	name_lbl.add_theme_font_size_override("font_size", 21)
 	name_lbl.add_theme_color_override("font_color", Color(1.0, 0.9, 0.5, 1.0) if unlocked else Color(0.7, 0.72, 0.76, 1.0))
 	hbox.add_child(name_lbl)
 
 	var status_lbl := Label.new()
 	status_lbl.text = tr("CONCLUÍDA") if unlocked else tr("BLOQUEADA")
 	status_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	status_lbl.add_theme_font_size_override("font_size", 13)
+	status_lbl.add_theme_font_size_override("font_size", 15)
 	status_lbl.add_theme_color_override("font_color", Color(0.45, 1.0, 0.58, 1.0) if unlocked else Color(0.55, 0.55, 0.6, 1.0))
 	hbox.add_child(status_lbl)
 

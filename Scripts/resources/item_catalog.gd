@@ -20,14 +20,35 @@ const POTION_LARGE_ICON: Texture2D = preload("res://Assets/2D/Itens/Separated Fi
 const ELIXIR_ICON: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc122.png")
 
 # Ícones de equipamentos (Assets/2D/Itens/Separated Files/64x64)
+const ICON_DEF_LEATHER: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1981.png")
 const ICON_DEF_ARMOR: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1921.png")
+const ICON_DEF_COLOSSUS: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1934.png")
+const ICON_DEF_RUNE_ROBE: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc2094.png")
+const ICON_DEF_SHADOW_CLOAK: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc2071.png")
 const ICON_DEF_CLOAK: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc2083.png")
-const ICON_DEF_SHIELD: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1811.png")
+const ICON_DEF_SHIELD: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc854.png")
+
 const ICON_ATK_SWORD: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1448.png")
 const ICON_ATK_AXE: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1784.png")
 const ICON_ATK_BOW: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1781.png")
-const ICON_ATK_STAFF: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1690.png")
+const ICON_ATK_STAFF: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1712.png")
+const ICON_ATK_SCEPTER: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1696.png")
 const ICON_ATK_DAGGER: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1694.png")
+const ICON_ATK_BALANCE: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1726.png")
+
+const ICON_SPEC_BURN_RING: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1845.png")
+const ICON_SPEC_FROST_NECKLACE: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1850.png")
+const ICON_SPEC_VAMPIRE_AMULET: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1849.png")
+const ICON_SPEC_STORM_ORB: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc2124.png")
+const ICON_SPEC_CLOVER: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc600.png")
+const ICON_SPEC_GELADINHO: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc2146.png")
+const ICON_SPEC_HAVAIANA: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1154.png")
+const ICON_SPEC_PIMENTA: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc510.png")
+const ICON_SPEC_CAFEZIN: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc519.png")
+const ICON_SPEC_FILTRO: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1.png")
+const ICON_SPEC_DOG: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1156.png")
+const ICON_SPEC_PACOQUITA: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc542.png")
+const ICON_SPEC_GUARANA: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc436.png")
 const ICON_SPECIAL: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc2182.png")
 
 static var _cache: Dictionary = {}
@@ -445,9 +466,17 @@ static func _get_equipment_icon(item_type: String, item_id: String) -> Texture2D
 	match item_type:
 		"defense":
 			match item_id:
+				"gibao_couro":
+					return ICON_DEF_LEATHER
+				"peitoral_colosso":
+					return ICON_DEF_COLOSSUS
 				"escudo_bastiao":
 					return ICON_DEF_SHIELD
-				"manto_runas", "capa_sombria", "veste_neblina":
+				"manto_runas":
+					return ICON_DEF_RUNE_ROBE
+				"capa_sombria":
+					return ICON_DEF_SHADOW_CLOAK
+				"veste_neblina":
 					return ICON_DEF_CLOAK
 				_:
 					return ICON_DEF_ARMOR
@@ -457,14 +486,46 @@ static func _get_equipment_icon(item_type: String, item_id: String) -> Texture2D
 					return ICON_ATK_AXE
 				"arco_caca":
 					return ICON_ATK_BOW
-				"cajado_brasas", "cetro_fe":
+				"cajado_brasas":
 					return ICON_ATK_STAFF
+				"cetro_fe":
+					return ICON_ATK_SCEPTER
 				"adaga_vibora":
 					return ICON_ATK_DAGGER
+				"lamina_equilibrio":
+					return ICON_ATK_BALANCE
 				_:
 					return ICON_ATK_SWORD
 		"special":
-			return ICON_SPECIAL
+			match item_id:
+				"anel_brasas":
+					return ICON_SPEC_BURN_RING
+				"colar_inverno":
+					return ICON_SPEC_FROST_NECKLACE
+				"amuleto_vampiro":
+					return ICON_SPEC_VAMPIRE_AMULET
+				"orbe_tempestade":
+					return ICON_SPEC_STORM_ORB
+				"talisma_trevo":
+					return ICON_SPEC_CLOVER
+				"geladinho":
+					return ICON_SPEC_GELADINHO
+				"havaiana_de_pau":
+					return ICON_SPEC_HAVAIANA
+				"conserva_pimenta":
+					return ICON_SPEC_PIMENTA
+				"cafezin":
+					return ICON_SPEC_CAFEZIN
+				"filtro_barro":
+					return ICON_SPEC_FILTRO
+				"dog_caramelo":
+					return ICON_SPEC_DOG
+				"pacoquita":
+					return ICON_SPEC_PACOQUITA
+				"guarana":
+					return ICON_SPEC_GUARANA
+				_:
+					return ICON_SPECIAL
 		_:
 			return null
 

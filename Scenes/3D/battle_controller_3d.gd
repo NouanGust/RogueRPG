@@ -429,12 +429,12 @@ func player_use_attack(attack_index: int) -> void:
 			if self_res.has("buff_stat"):
 				buff_just_applied = true
 				AudioManager.play_buff_sfx(item_sfx)
-				msg += " (+%d %s por %d turnos)" % [int(self_res.get("buff_amount", 0)), str(self_res.get("buff_stat", "")), int(self_res.get("buff_turns", 1))]
+				msg += " (+%d %s por %d turnos)" % [int(self_res.get("buff_amount", 0)), StatTheme.bbcode_stat(str(self_res.get("buff_stat", ""))), int(self_res.get("buff_turns", 1))]
 			ui.log_heal(msg)
 		elif self_res.get("type") == "buff":
 			AudioManager.play_buff_sfx(item_sfx)
 			buff_just_applied = true
-			ui.log_heal("Você usou %s: +%d %s por %d turnos." % [attack_name, int(self_res.get("amount", 0)), str(self_res.get("buff_stat", "")), int(self_res.get("buff_turns", 1))])
+			ui.log_heal("Você usou %s: +%d %s por %d turnos." % [attack_name, int(self_res.get("amount", 0)), StatTheme.bbcode_stat(str(self_res.get("buff_stat", ""))), int(self_res.get("buff_turns", 1))])
 		var def_fx := equipment_effects.on_player_defensive_or_heal(
 			GameState.get_equipped_list(),
 			self_res.get("type") == "heal",
@@ -503,7 +503,7 @@ func player_use_attack(attack_index: int) -> void:
 		var slash_pal: int = attack_data.slash_palette if attack_data != null else (class_data.slash_palette if class_data != null else 7)
 		_spawn_slash(_vfx_position_for(enemy_node, 0.12), slash_tex, slash_pal, false)
 
-	var attack_buff_color := _get_player_attack_buff_color()
+	var attack_damage_color := _get_player_attack_damage_color(attack_data)
 	var pre_fx := equipment_effects.compute_pre_attack_modifiers(GameState.get_equipped_list(), player_node.health_component, attack_data)
 	player_dmg_mult *= float(pre_fx.get("damage_multiplier", 1.0))
 	var flat_extra: int = int(pre_fx.get("flat_extra", 0))
@@ -514,7 +514,7 @@ func player_use_attack(attack_index: int) -> void:
 		var res_type: String = str(result.get("type", "damage"))
 		if res_type == "debuff":
 			AudioManager.play_debuff_sfx(item_sfx)
-			ui.log_str("Você usou %s: inimigo recebeu -%d %s por %d turnos." % [attack_name, int(result.get("amount", 0)), str(result.get("debuff_stat", "")), int(result.get("debuff_turns", 1))])
+			ui.log_str("Você usou %s: inimigo recebeu -%d %s por %d turnos." % [attack_name, int(result.get("amount", 0)), StatTheme.bbcode_stat(str(result.get("debuff_stat", ""))), int(result.get("debuff_turns", 1))])
 		else:
 			var damage: int = int(result.get("amount", 0))
 			var is_crit: bool = bool(result.get("is_critical", false))
@@ -523,10 +523,10 @@ func player_use_attack(attack_index: int) -> void:
 			trigger_hit_pause(0.14 if is_crit else 0.08)
 			if is_crit:
 				trigger_camera_shake(0.18, 0.18)
-			_spawn_combat_number(damage, enemy_node, is_crit, attack_buff_color)
+			_spawn_combat_number(damage, enemy_node, is_crit, attack_damage_color)
 			if res_type == "damage_debuff":
 				AudioManager.play_debuff_sfx(item_sfx)
-				ui.log_damage("%sVocê usou %s: %d de dano e -%d %s no inimigo." % [crit_tag, attack_name, damage, int(result.get("debuff_amount", 0)), str(result.get("debuff_stat", ""))])
+				ui.log_damage("%sVocê usou %s: %d de dano e -%d %s no inimigo." % [crit_tag, attack_name, damage, int(result.get("debuff_amount", 0)), StatTheme.bbcode_stat(str(result.get("debuff_stat", "")))])
 			elif res_type == "drain":
 				var drain_heal: int = int(result.get("heal_amount", 0))
 				_spawn_heal_number(drain_heal, player_node)
@@ -722,14 +722,14 @@ func enemy_act() -> void:
 			elif self_res.get("type") == "buff":
 				enemy_buffed_now = true
 				AudioManager.play_buff_sfx(item_sfx)
-				ui.log_str("O inimigo usou %s (+%d %s por %d turnos)." % [attack_name, int(self_res.get("amount", 0)), str(self_res.get("buff_stat", "")), int(self_res.get("buff_turns", 1))])
+				ui.log_str("O inimigo usou %s (+%d %s por %d turnos)." % [attack_name, int(self_res.get("amount", 0)), StatTheme.bbcode_stat(str(self_res.get("buff_stat", ""))), int(self_res.get("buff_turns", 1))])
 				if enemy_data != null and enemy_data.id == &"elite_karasu_tengu" and chosen_attack != null and chosen_attack.id == &"elite_karasu_windstep":
 					_enter_karasu_shadows()
 			elif self_res.get("type") == "debuff":
 				buff_just_applied = true
 				enemy_hit_player = true
 				AudioManager.play_debuff_sfx(item_sfx)
-				ui.log_damage("O inimigo usou %s: você sofreu -%d %s por %d turnos." % [attack_name, int(self_res.get("amount", 0)), str(self_res.get("debuff_stat", "")), int(self_res.get("debuff_turns", 1))])
+				ui.log_damage("O inimigo usou %s: você sofreu -%d %s por %d turnos." % [attack_name, int(self_res.get("amount", 0)), StatTheme.bbcode_stat(str(self_res.get("debuff_stat", ""))), int(self_res.get("debuff_turns", 1))])
 	elif style == "ranged":
 		enemy_node.play_attack()
 		await get_tree().create_timer(0.35).timeout
@@ -1052,24 +1052,24 @@ func use_item_from_inventory(item: ItemData) -> void:
 		return
 	var in_camp := phase == Phase.CAMP
 	if item.is_equipment():
-		if not in_camp:
-			ui.log_str("Você só pode trocar equipamentos no Acampamento ou Lobby.")
-			return
 		var previous := GameState.equip_item(item)
 		GameState.remove_item(item)
 		if previous != null:
 			GameState.add_item(previous)
 		_sync_player_equipment_stats(true)
-		AudioManager.play_ui_choose()
+		AudioManager.play_equip()
 		ui.log_heal("Você equipou [color=#%s]%s[/color] no slot de %s." % [item.get_rarity_hex(), item.item_name, item.get_slot_label()])
 		ui.inventory_panel.refresh_items()
 		return
 	if item.item_type not in ["potion", "elixir"]:
+		AudioManager.play_ui_denied()
 		ui.log_str("Esse item ainda não pode ser usado. Ele foi mantido na mochila.")
 		return
 	if item.item_type == "potion" and player_node.health_component.current_hp == player_node.health_component.max_hp:
+		AudioManager.play_ui_denied()
 		ui.log_str("Sua vida já está cheia. A poção foi mantida na mochila.")
 		return
+	AudioManager.play_use_item()
 	_enter_phase(Phase.RESOLVING)
 	var sides := item.get_dice_sides()
 	match item.item_type:
@@ -1090,7 +1090,7 @@ func use_item_from_inventory(item: ItemData) -> void:
 			player_node.stats_component.apply_buff(chosen_stat, buff_amount, turns)
 			equipment_effects.elixir_next_attack_bonus += bonus_dice
 			buff_just_applied = not in_camp
-			ui.log_heal("[color=#%s]%s[/color]: +%d %s por %d turnos e +%d de dano bônus (1d%d) no próximo ataque!" % [item.get_rarity_hex(), item.item_name, buff_amount, chosen_stat, turns, bonus_dice, sides])
+			ui.log_heal("[color=#%s]%s[/color]: +%d %s por %d turnos e +%d de dano bônus (1d%d) no próximo ataque!" % [item.get_rarity_hex(), item.item_name, buff_amount, StatTheme.bbcode_stat(chosen_stat), turns, bonus_dice, sides])
 	GameState.remove_item(item)
 	if item.item_type == "elixir":
 		AudioManager.play_buff_sfx(item_sfx)
@@ -1404,27 +1404,34 @@ func _on_player_level_up(new_level: int) -> void:
 	})
 
 	ui.log_str("[color=yellow]LEVEL UP! Você alcançou o Nível %d![/color]" % new_level)
-	ui.log_str("Atributos aumentaram: FOR+%d, INT+%d, FÉ+%d, AGI+%d" % [str_roll, int_roll, fai_roll, agi_roll])
+	ui.log_str("Atributos aumentaram: %s+%d, %s+%d, %s+%d, %s+%d" % [
+		StatTheme.bbcode_stat("strength", "FOR"), str_roll,
+		StatTheme.bbcode_stat("intelligence", "INT"), int_roll,
+		StatTheme.bbcode_stat("faith", "FÉ"), fai_roll,
+		StatTheme.bbcode_stat("agility", "AGI"), agi_roll
+	])
 
 
 
 # --- Utils ---
 
-func _get_player_attack_buff_color() -> Color:
+func _get_player_attack_damage_color(attack_data: AttackData = null) -> Color:
 	if player_node == null or player_node.stats_component == null:
-		return Color(0, 0, 0, 0)
-	if player_node.stats_component.get_modifier("attack") <= 0:
-		return Color(0, 0, 0, 0)
-	var stat_key := str(player_node.stats_component.active_buff.get("stat", "")).to_lower().strip_edges()
-	if stat_key == "primary_stat":
-		stat_key = player_node.stats_component.primary_stat.to_lower().strip_edges()
-	match stat_key:
-		"strength": return Color(1.0, 0.68, 0.14, 1.0)
-		"intelligence": return Color(0.78, 0.49, 1.0, 1.0)
-		"faith": return Color(1.0, 0.95, 0.46, 1.0)
-		"agility": return Color(0.22, 0.95, 0.78, 1.0)
-		"attack": return Color(1.0, 0.48, 0.10, 1.0)
-		_: return Color(0, 0, 0, 0)
+		return StatTheme.COLOR_STRENGTH
+	# Se houver um buff ativo no atributo de ataque, prioriza a cor do atributo buffado
+	if player_node.stats_component.get_modifier("attack") > 0:
+		var buff_key := str(player_node.stats_component.active_buff.get("stat", "")).to_lower().strip_edges()
+		if buff_key == "primary_stat":
+			buff_key = player_node.stats_component.primary_stat.to_lower().strip_edges()
+		if buff_key in ["strength", "intelligence", "faith", "agility", "defense"]:
+			return StatTheme.color_for(buff_key)
+	# Caso contrário, usa a cor do atributo principal da classe do jogador
+	var primary := player_node.stats_component.primary_stat.to_lower().strip_edges()
+	if not primary.is_empty():
+		return StatTheme.color_for(primary)
+	if attack_data != null and attack_data.damage_type == "magic":
+		return StatTheme.COLOR_INTELLIGENCE
+	return StatTheme.COLOR_STRENGTH
 
 func _spawn_combat_number(
 	amount: int,

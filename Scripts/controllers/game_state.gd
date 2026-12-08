@@ -132,6 +132,8 @@ signal equipment_changed(equipped: Dictionary)
 
 var selected_class: ClassData
 var rolled_attributes: Dictionary = {}
+var pending_roll_by_class: Dictionary = {}
+var pending_roll_reroll_available: bool = true
 var equipped_attacks: Array[AttackData] = []
 var current_enemy: EnemyData
 var current_level: int = 1
@@ -159,6 +161,8 @@ func reset_run() -> void:
 	is_quick_start_tutorial = false
 	selected_class = null
 	rolled_attributes = {}
+	pending_roll_by_class.clear()
+	pending_roll_reroll_available = true
 	equipped_attacks.clear()
 	current_enemy = null
 	current_level = 1

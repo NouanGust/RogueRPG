@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bbisymahtuf6q"
 path.s3tc="res://.godot/imported/Hurt.png-abaeb23805319a5f18d1518b7936bf75.s3tc.ctex"
+path.etc2="res://.godot/imported/Hurt.png-abaeb23805319a5f18d1518b7936bf75.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://Assets/Images/Satyr/Hurt.png"
-dest_files=["res://.godot/imported/Hurt.png-abaeb23805319a5f18d1518b7936bf75.s3tc.ctex"]
+dest_files=["res://.godot/imported/Hurt.png-abaeb23805319a5f18d1518b7936bf75.s3tc.ctex", "res://.godot/imported/Hurt.png-abaeb23805319a5f18d1518b7936bf75.etc2.ctex"]
 
 [params]
 
