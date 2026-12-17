@@ -91,22 +91,109 @@ func setup(data: ClassData) -> void:
 	portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	stats_label.bbcode_enabled = true
-	stats_label.fit_content = true
-	stats_label.scroll_active = false
-	var raw_stats := (
-		tr("HP Base: %d\nAtaque Base: %d\nDefesa Base: %d\n\nForça d%d\nInteligência d%d\nFé d%d\nAgilidade d%d")
-		% [
-			class_data.base_hp,
-			class_data.base_attack,
-			class_data.base_defense,
-			class_data.strength_dice,
-			class_data.intelligence_dice,
-			class_data.faith_dice,
-			class_data.agility_dice
-		]
-	)
-	stats_label.text = StatTheme.colorize_bbcode(raw_stats)
+	if description_label != null:
+		description_label.hide()
+
+	stats_label.hide()
+	var vbox := stats_label.get_parent() as VBoxContainer
+	if vbox != null:
+		var stats_hbox := vbox.get_node_or_null("StatsHBox") as HBoxContainer
+		if stats_hbox == null:
+			stats_hbox = HBoxContainer.new()
+			stats_hbox.name = "StatsHBox"
+			stats_hbox.add_theme_constant_override("separation", 12)
+			vbox.add_child(stats_hbox)
+			vbox.move_child(stats_hbox, stats_label.get_index() + 1)
+
+		var base_rtl := stats_hbox.get_node_or_null("BaseStatsLabel") as RichTextLabel
+		if base_rtl == null:
+			base_rtl = RichTextLabel.new()
+			base_rtl.name = "BaseStatsLabel"
+			base_rtl.bbcode_enabled = true
+			base_rtl.fit_content = true
+			base_rtl.scroll_active = false
+			base_rtl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			base_rtl.add_theme_font_size_override("normal_font_size", 16)
+			stats_hbox.add_child(base_rtl)
+
+		var dice_rtl := stats_hbox.get_node_or_null("DiceStatsLabel") as RichTextLabel
+		if dice_rtl == null:
+			dice_rtl = RichTextLabel.new()
+			dice_rtl.name = "DiceStatsLabel"
+			dice_rtl.bbcode_enabled = true
+			dice_rtl.fit_content = true
+			dice_rtl.scroll_active = false
+			dice_rtl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			dice_rtl.add_theme_font_size_override("normal_font_size", 16)
+			stats_hbox.add_child(dice_rtl)
+
+		var base_raw := (
+			tr("HP Base: %d\nAtaque Base: %d\nDefesa Base: %d")
+			% [class_data.base_hp, class_data.base_attack, class_data.base_defense]
+		)
+		var dice_raw := (
+			tr("Força d%d\nInteligência d%d\nFé d%d\nAgilidade d%d")
+			% [class_data.strength_dice, class_data.intelligence_dice, class_data.faith_dice, class_data.agility_dice]
+		)
+		base_rtl.text = StatTheme.colorize_bbcode(base_raw)
+		dice_rtl.text = StatTheme.colorize_bbcode(dice_raw)
+
+	_populate_starting_kit(class_data)
+
+func _populate_starting_kit(data: ClassData) -> void:
+	var vbox := stats_label.get_parent() as VBoxContainer
+	if vbox == null or data == null:
+		return
+	var kit_box := vbox.get_node_or_null("StartingKitBox") as VBoxContainer
+	if kit_box == null:
+		kit_box = VBoxContainer.new()
+		kit_box.name = "StartingKitBox"
+		kit_box.add_theme_constant_override("separation", 4)
+		vbox.add_child(kit_box)
+		vbox.move_child(kit_box, confirm_button.get_index())
+	for child in kit_box.get_children():
+		child.queue_free()
+
+	var all_keys: Array[String] = []
+	for k in data.starting_equipment_keys:
+		all_keys.append(k)
+	for k in data.starting_backpack_keys:
+		all_keys.append(k)
+	if all_keys.is_empty():
+		kit_box.hide()
+		return
+	kit_box.show()
+
+	var header := Label.new()
+	header.text = tr("Kit Inicial:")
+	header.add_theme_font_size_override("font_size", 14)
+	header.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45, 0.95))
+	kit_box.add_child(header)
+
+	for key in all_keys:
+		var item := ItemCatalog.parse_key(key)
+		if item == null:
+			continue
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		row.tooltip_text = item.get_full_tooltip()
+		kit_box.add_child(row)
+
+		var icon_rect := TextureRect.new()
+		icon_rect.texture = item.icon
+		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon_rect.custom_minimum_size = Vector2(22, 22)
+		row.add_child(icon_rect)
+
+		var lbl := Label.new()
+		lbl.text = tr(item.item_name)
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		lbl.add_theme_font_size_override("font_size", 13)
+		lbl.add_theme_color_override("font_color", item.get_rarity_color().lightened(0.16))
+		row.add_child(lbl)
 
 func _on_selected_button_pressed() -> void:
 	AudioManager.play_ui_choose()

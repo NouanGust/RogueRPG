@@ -192,8 +192,9 @@ transform = Transform3D(1.0000001, 0, 8.940697e-08, 0, 1, 0, -5.9604645e-08, 0, 
 
 [node name="UILayer" parent="." unique_id=760799296 instance=ExtResource("3_sakwf")]
 
-[node name="LevelUpPanel" parent="UILayer/BattleUI" parent_id_path=PackedInt32Array(760799296, 2146490657) index="6" unique_id=131000923 instance=ExtResource("22_levelup")]
-visible = true
+[node name="LevelUpPanel" parent="UILayer/BattleUI" parent_id_path=PackedInt32Array(760799296, 2146490657) index="5" unique_id=131000923 instance=ExtResource("22_levelup")]
+visible = false
+layout_mode = 1
 
 [node name="DiceRoller" type="Node" parent="." unique_id=1341412926]
 script = ExtResource("21_e6731")

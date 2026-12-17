@@ -427,3 +427,82 @@ Seu herói evoluiu,Your hero leveled up,Seu herói evoluiu
 Acampamento seguro,Safe Camp,Acampamento seguro
 ÚLTIMO SUSPIRO — Sacrifique um item equipado!,LAST BREATH — Sacrifice an equipped item!,ÚLTIMO SUSPIRO — Sacrifique um item equipado!
 Você está PETRIFICADO!,You are PETRIFIED!,Você está PETRIFICADO!
+
+# === V2.1 UI, ITEMS & ATTACK DESCRIPTIONS ===
+NOVO,NEW,NOVO
+NOVO!,NEW!,NOVO!
+FICHA DO HERÓI,HERO SHEET,FICHA DO HERÓI
+Clique no herói para ver a ficha,Click the hero to view sheet,Clique no herói para ver a ficha
+Classe:,Class:,Classe:
+Nível %d,Level %d,Nível %d
+Dano:,Damage:,Dano:
+Defesa Física:,Physical Defense:,Defesa Física:
+Defesa Mágica:,Magic Defense:,Defesa Mágica:
+"Traços Equipados (%d/3):","Equipped Traits (%d/3):","Traços Equipados (%d/3):"
+Kit Inicial:,Starting Kit:,Kit Inicial:
+RETORNAR (Seguro),RETURN (Safe),RETORNAR (Seguro)
+"Equipar (%s)","Equip (%s)","Equipar (%s)"
+"Equipar agora (%s)","Equip now (%s)","Equipar agora (%s)"
+Levar na Mochila,Move to Backpack,Levar na Mochila
+Levar na Mochila (Cheia),Move to Backpack (Full),Levar na Mochila (Cheia)
+Guardar no Baú,Store in Stash,Guardar no Baú
+"Vender (+%d moedas)","Sell (+%d coins)","Vender (+%d moedas)"
+Cancelar,Cancel,Cancelar
+"Vendeu %s por +%d moedas.","Sold %s for +%d coins.","Vendeu %s por +%d moedas."
+"%s guardado na Mochila!","%s stored in Backpack!","%s guardado na Mochila!"
+"%s guardado no Baú!","%s stored in Stash!","%s guardado no Baú!"
+"Equipou %s! %s foi para a Mochila.","Equipped %s! %s moved to Backpack.","Equipou %s! %s foi para a Mochila."
+"Equipou %s! %s foi guardado no Baú.","Equipped %s! %s stored in Stash.","Equipou %s! %s foi guardado no Baú."
+"%s equipado no slot de %s!","%s equipped in %s slot!","%s equipado no slot de %s!"
+"+%d Dano Geral, +%d%% Precisão. Seu 1º ataque do combate causa +1d%d de dano extra.","+%d General DMG, +%d%% Accuracy. Your 1st attack in combat deals +1d%d extra DMG.","+%d Dano Geral, +%d%% Precisão. Seu 1º ataque do combate causa +1d%d de dano extra."
+"Cura +1d%d HP no início da luta. %d%% de chance de causar +1d%d de dano de gelo e reduzir precisão inimiga em -15%%.","Heals +1d%d HP at battle start. %d%% chance to deal +1d%d frost DMG and reduce enemy accuracy by -15%%.","Cura +1d%d HP no início da luta. %d%% de chance de causar +1d%d de dano de gelo e reduzir precisão inimiga em -15%%."
+"+%d Agilidade e +%d%% de dano no 1º turno. Ao iniciar a luta, se 1d%d cair alto, faz um ataque extra imediato.","+%d Agility & +%d%% 1st-turn DMG. At battle start, if 1d%d rolls high, triggers an immediate extra strike.","+%d Agilidade e +%d%% de dano no 1º turno. Ao iniciar a luta, se 1d%d cair alto, faz um ataque extra imediato."
+"Abaixo de 50%% HP: +%d Ataque e seus golpes causam +1d%d de dano extra.","Below 50%% HP: +%d ATK & your attacks deal +1d%d extra DMG.","Abaixo de 50%% HP: +%d Ataque e seus golpes causam +1d%d de dano extra."
+Causa 100% de dano físico. Sempre acerta (100% de precisão).,Deals 100% physical damage. Always hits (100% accuracy).,Causa 100% de dano físico. Sempre acerta (100% de precisão).
+Causa 150% +1 de dano físico. Tem 80% de precisão.,Deals 150% +1 physical damage. 80% accuracy.,Causa 150% +1 de dano físico. Tem 80% de precisão.
+Aumenta sua Defesa Física em +3 por 2 turnos.,Increases your Physical Defense by +3 for 2 turns.,Aumenta sua Defesa Física em +3 por 2 turnos.
+Aumenta sua Força em +3 por 3 turnos.,Increases your Strength by +3 for 3 turns.,Aumenta sua Força em +3 por 3 turnos.
+Causa 90% de dano físico e reduz a Defesa do inimigo em -2 por 2 turnos (95% de precisão).,Deals 90% physical damage and lowers enemy Defense by -2 for 2 turns (95% accuracy).,Causa 90% de dano físico e reduz a Defesa do inimigo em -2 por 2 turnos (95% de precisão).
+Causa 125% +1 de dano físico. Tem 90% de precisão.,Deals 125% +1 physical damage. 90% accuracy.,Causa 125% +1 de dano físico. Tem 90% de precisão.
+Causa 135% de dano físico e ignora 50% da Defesa do inimigo (85% de precisão).,Deals 135% physical damage and ignores 50% of enemy Defense (85% accuracy).,Causa 135% de dano físico e ignora 50% da Defesa do inimigo (85% de precisão).
+Recupera 35% da Força +4 de HP e aumenta sua Defesa em +2 por 2 turnos.,Restores 35% of Strength +4 HP and increases Defense by +2 for 2 turns.,Recupera 35% da Força +4 de HP e aumenta sua Defesa em +2 por 2 turnos.
+"Causa 200% +2 de dano físico. Alto risco: 75% de precisão.","Deals 200% +2 physical damage. High risk: 75% accuracy.","Causa 200% +2 de dano físico. Alto risco: 75% de precisão."
+Causa 100% +1 de dano mágico. Sempre acerta (100% de precisão).,Deals 100% +1 magic damage. Always hits (100% accuracy).,Causa 100% +1 de dano mágico. Sempre acerta (100% de precisão).
+Causa 155% +1 de dano mágico. Tem 80% de precisão.,Deals 155% +1 magic damage. 80% accuracy.,Causa 155% +1 de dano mágico. Tem 80% de precisão.
+Aumenta sua Inteligência em +3 por 3 turnos.,Increases your Intelligence by +3 for 3 turns.,Aumenta sua Inteligência em +3 por 3 turnos.
+Causa 85% +2 de dano mágico. Sempre acerta (100% de precisão).,Deals 85% +2 magic damage. Always hits (100% accuracy).,Causa 85% +2 de dano mágico. Sempre acerta (100% de precisão).
+Causa 80% de dano mágico e reduz o Ataque do inimigo em -2 por 2 turnos (95% de precisão).,Deals 80% magic damage and lowers enemy Attack by -2 for 2 turns (95% accuracy).,Causa 80% de dano mágico e reduz o Ataque do inimigo em -2 por 2 turnos (95% de precisão).
+Causa 130% +1 de dano mágico e ignora 50% da Defesa do inimigo (90% de precisão).,Deals 130% +1 magic damage and ignores 50% of enemy Defense (90% accuracy).,Causa 130% +1 de dano mágico e ignora 50% da Defesa do inimigo (90% de precisão).
+Aumenta sua Inteligência em +5 por 2 turnos.,Increases your Intelligence by +5 for 2 turns.,Aumenta sua Inteligência em +5 por 2 turnos.
+Causa 115% +3 de dano mágico. Tem 90% de precisão.,Deals 115% +3 magic damage. 90% accuracy.,Causa 115% +3 de dano mágico. Tem 90% de precisão.
+"Causa 210% +2 de dano mágico. Alto risco: 75% de precisão.","Deals 210% +2 magic damage. High risk: 75% accuracy.","Causa 210% +2 de dano mágico. Alto risco: 75% de precisão."
+Causa 100% de dano mágico. Sempre acerta (100% de precisão).,Deals 100% magic damage. Always hits (100% accuracy).,Causa 100% de dano mágico. Sempre acerta (100% de precisão).
+Causa 145% +1 de dano mágico. Tem 85% de precisão.,Deals 145% +1 magic damage. 85% accuracy.,Causa 145% +1 de dano mágico. Tem 85% de precisão.
+Restaura 50% da Fé +4 de HP.,Restores 50% of Faith +4 HP.,Restaura 50% da Fé +4 de HP.
+Aumenta sua Fé em +3 por 3 turnos.,Increases your Faith by +3 for 3 turns.,Aumenta sua Fé em +3 por 3 turnos.
+Reduz o Ataque do inimigo em -3 por 3 turnos (95% de precisão).,Lowers enemy Attack by -3 for 3 turns (95% accuracy).,Reduz o Ataque do inimigo em -3 por 3 turnos (95% de precisão).
+Causa 100% de dano mágico e cura 35% do dano causado (95% de precisão).,Deals 100% magic damage and heals for 35% of damage dealt (95% accuracy).,Causa 100% de dano mágico e cura 35% do dano causado (95% de precisão).
+Aumenta sua Defesa em +3 por 3 turnos.,Increases your Defense by +3 for 3 turns.,Aumenta sua Defesa em +3 por 3 turnos.
+Causa 150% +2 de dano mágico. Tem 90% de precisão.,Deals 150% +2 magic damage. 90% accuracy.,Causa 150% +2 de dano mágico. Tem 90% de precisão.
+Restaura 80% da Fé +6 de HP e aumenta sua Fé em +4 por 3 turnos.,Restores 80% of Faith +6 HP and increases your Faith by +4 for 3 turns.,Restaura 80% da Fé +6 de HP e aumenta sua Fé em +4 por 3 turnos.
+"Esq: Equipar • Dir: Mover • Segurar: Opções","Left: Equip • Right: Move • Hold: Options","Esq: Equipar • Dir: Mover • Segurar: Opções"
+"Esq/Dir: Mover • Segurar: Opções","Left/Right: Move • Hold: Options","Esq/Dir: Mover • Segurar: Opções"
+"Shift: ver passiva e cálculo","Shift: view passive & math","Shift: ver passiva e cálculo"
+"Shift: ver cálculo","Shift: view math","Shift: ver cálculo"
+"Dado: 1d%d","Dice: 1d%d","Dado: 1d%d"
+"Cálculo: %d~%d + 1d%d HP","Math: %d~%d + 1d%d HP","Cálculo: %d~%d + 1d%d HP"
+"Cálculo: +%d~%d atributo (%dt) + 1d%d dano","Math: +%d~%d stat (%dt) + 1d%d DMG","Cálculo: +%d~%d atributo (%dt) + 1d%d dano"
+Dano Geral,General DMG,Dano Geral
+Ignora Defesa,Ignores DEF,Ignora Defesa
+Chance,Chance,Chance
+Venda,Sell,Venda
+"Cálculo: round((ATQ %d + Bônus %d) × %d%%) + %d = %d dano bruto","Math: round((ATK %d + Bonus %d) × %d%%) + %d = %d raw DMG","Cálculo: round((ATQ %d + Bônus %d) × %d%%) + %d = %d dano bruto"
+"Ignora %d%% da defesa inimiga","Ignores %d%% of enemy defense","Ignora %d%% da defesa inimiga"
+"Drena %d%% do dano final como HP","Drains %d%% of final damage as HP","Drena %d%% do dano final como HP"
+"Debuff: -%d %s (%d turnos)","Debuff: -%d %s (%d turns)","Debuff: -%d %s (%d turns)"
+"Cálculo: round(%s %d × %d%%) + %d = %d HP","Math: round(%s %d × %d%%) + %d = %d HP","Cálculo: round(%s %d × %d%%) + %d = %d HP"
+"Buff: +%d %s (%d turnos)","Buff: +%d %s (%d turns)","Buff: +%d %s (%d turns)"
+"Efeito: +%d %s por %d turnos","Effect: +%d %s for %d turns","Efeito: +%d %s por %d turnos"
+"Efeito: -%d %s por %d turnos","Effect: -%d %s for %d turns","Efeito: -%d %s por %d turnos"
+"Precisão: %d%%","Accuracy: %d%%","Precisão: %d%%"
+Dano,DMG,Dano

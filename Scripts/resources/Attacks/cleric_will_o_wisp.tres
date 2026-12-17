@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"cleric_will_o_wisp"
 display_name = "Fogo Fátuo"
-description = "Causa dano espiritual e recupera 35% do dano como vida."
+description = "Causa 100% de dano mágico e cura 35% do dano causado (95% de precisão)."
 effect_type = "drain"
 accuracy = 95
 max_uses = 3

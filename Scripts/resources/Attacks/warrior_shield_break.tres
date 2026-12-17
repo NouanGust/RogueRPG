@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"warrior_shield_break"
 display_name = "Quebra-Escudo"
-description = "Causa dano e reduz a defesa do inimigo em -2 por 2 turnos."
+description = "Causa 90% de dano físico e reduz a Defesa do inimigo em -2 por 2 turnos (95% de precisão)."
 effect_type = "damage_debuff"
 power_multiplier = 0.9
 accuracy = 95

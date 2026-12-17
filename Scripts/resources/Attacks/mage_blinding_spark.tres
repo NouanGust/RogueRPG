@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"mage_blinding_spark"
 display_name = "Centelha Ofuscante"
-description = "Causa dano leve e reduz o ataque do inimigo em -2 por 2 turnos."
+description = "Causa 80% de dano mágico e reduz o Ataque do inimigo em -2 por 2 turnos (95% de precisão)."
 effect_type = "damage_debuff"
 power_multiplier = 0.8
 accuracy = 95

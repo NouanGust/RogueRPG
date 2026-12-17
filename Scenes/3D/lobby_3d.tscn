@@ -287,7 +287,7 @@ offset_top = -23.0
 offset_right = 42.5
 grow_horizontal = 2
 grow_vertical = 0
-text = "versão 2.0 alpha"
+text = "versão 2.1.0"
 horizontal_alignment = 1
 
 [node name="StashUI" parent="UILayer" unique_id=1886277990 instance=ExtResource("13_wimh0")]

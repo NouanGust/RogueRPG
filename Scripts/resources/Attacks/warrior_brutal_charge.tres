@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"warrior_brutal_charge"
 display_name = "Investida Brutal"
-description = "Golpe potente que ignora metade da defesa do inimigo."
+description = "Causa 135% de dano físico e ignora 50% da Defesa do inimigo (85% de precisão)."
 effect_type = "damage"
 power_multiplier = 1.35
 accuracy = 85

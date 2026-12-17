@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"cleric_blessing"
 display_name = "Bênção Espiritual"
-description = "Aumenta a fé em +3 por 3 turnos."
+description = "Aumenta sua Fé em +3 por 3 turnos."
 effect_type = "buff"
 accuracy = 100
 max_uses = 3

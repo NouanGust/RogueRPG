@@ -143,6 +143,7 @@ var run_active: bool = false
 var returning_from_battle: bool = false
 var encounters_won: int = 0
 var is_quick_start_tutorial: bool = false
+var shop_has_new_items: bool = true
 
 const DEFAULT_QUICK_START_CLASS_PATH := "res://Scripts/resources/Warrior.tres"
 
@@ -159,6 +160,7 @@ func reset_run() -> void:
 	encounters_won = 0
 	returning_from_battle = false
 	is_quick_start_tutorial = false
+	shop_has_new_items = true
 	selected_class = null
 	rolled_attributes = {}
 	pending_roll_by_class.clear()
@@ -292,6 +294,7 @@ func prepare_quick_start(preferred_class: ClassData = null) -> bool:
 		var main_sides: int = maxi(1, int(cls.get(main_attr + "_dice")))
 		attrs[main_attr] = maxi(mini(main_sides, 3), int(attrs[main_attr]))
 	set_rolled_attributes(attrs)
+	grant_starting_kit_for_class(cls)
 	is_quick_start_tutorial = true
 
 	if not SaveManager.save_active_run(selected_class, rolled_attributes):
@@ -332,6 +335,24 @@ func load_inventory_from_save() -> void:
 	inventory = SaveManager.get_saved_backpack()
 	equipped_items = SaveManager.get_saved_equipped()
 	equipment_changed.emit(equipped_items.duplicate())
+
+func grant_starting_kit_for_class(cls: ClassData) -> void:
+	if cls == null:
+		return
+	for key in cls.starting_equipment_keys:
+		var item := ItemCatalog.parse_key(key)
+		if item == null:
+			continue
+		if item.is_equipment() and has_equipped_slot_free(item.item_type):
+			equip_item(item)
+		elif has_inventory_space():
+			add_item(item)
+	for key in cls.starting_backpack_keys:
+		var item := ItemCatalog.parse_key(key)
+		if item == null:
+			continue
+		if has_inventory_space():
+			add_item(item)
 
 #===================
 # Equipamentos (3 slots fixos: Defesa, Ataque, Especial)

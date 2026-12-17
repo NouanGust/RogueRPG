@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"mage_ember_barrage"
 display_name = "Rajada de Brasas"
-description = "Disparo rápido de dano consistente com bônus fixo."
+description = "Causa 115% +3 de dano mágico. Tem 90% de precisão."
 power_multiplier = 1.15
 flat_bonus = 3
 accuracy = 90

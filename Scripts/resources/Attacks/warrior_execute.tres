@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"warrior_execute"
 display_name = "Lâmina Executora"
-description = "Golpe finalizador de dano extremo com 75% de precisão."
+description = "Causa 200% +2 de dano físico. Alto risco: 75% de precisão."
 effect_type = "damage"
 power_multiplier = 2.0
 flat_bonus = 2

@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"cleric_spirit_orb"
 display_name = "Orbe Espiritual"
-description = "Disparo espiritual preciso que sempre acerta."
+description = "Causa 100% de dano mágico. Sempre acerta (100% de precisão)."
 attack_style = "ranged"
 projectile_texture = ExtResource("2_proj")
 projectile_flight_frames = 5

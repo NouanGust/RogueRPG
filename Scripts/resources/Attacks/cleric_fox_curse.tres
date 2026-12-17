@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"cleric_fox_curse"
 display_name = "Maldição da Raposa"
-description = "Reduz o ataque do inimigo em -3 por 3 turnos."
+description = "Reduz o Ataque do inimigo em -3 por 3 turnos (95% de precisão)."
 effect_type = "debuff"
 accuracy = 95
 max_uses = 4

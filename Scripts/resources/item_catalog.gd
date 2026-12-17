@@ -42,7 +42,7 @@ const ICON_SPEC_VAMPIRE_AMULET: Texture2D = preload("res://Assets/2D/Itens/Separ
 const ICON_SPEC_STORM_ORB: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc2124.png")
 const ICON_SPEC_CLOVER: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc600.png")
 const ICON_SPEC_GELADINHO: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc2146.png")
-const ICON_SPEC_HAVAIANA: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1154.png")
+const ICON_SPEC_HAVAIANA: Texture2D = preload("res://Assets/2D/Itens/havaiana_de_pau.png")
 const ICON_SPEC_PIMENTA: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc510.png")
 const ICON_SPEC_CAFEZIN: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc519.png")
 const ICON_SPEC_FILTRO: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1.png")
@@ -336,7 +336,7 @@ static func _build_item(item_id: String, rarity: String) -> ItemData:
 			item.bonus_accuracy = [5, 10, 15, 20][t]
 			item.special_effect_id = &"first_strike_dice"
 			item.cost = [6, 12, 23, 42][t]
-			item.description = _t("+%d Dano Geral, +%d%% Precisão. 1º ataque do combate causa +1d%d surpresa.") % [item.bonus_general_damage, item.bonus_accuracy, d]
+			item.description = _t("+%d Dano Geral, +%d%% Precisão. Seu 1º ataque do combate causa +1d%d de dano extra.") % [item.bonus_general_damage, item.bonus_accuracy, d]
 
 		"lamina_equilibrio":
 			item.item_type = "attack"
@@ -394,7 +394,7 @@ static func _build_item(item_id: String, rarity: String) -> ItemData:
 			item.special_effect_id = &"geladinho"
 			item.proc_chance = [0.25, 0.35, 0.45, 0.60][t]
 			item.cost = [7, 14, 26, 46][t]
-			item.description = _t("Refresca no início da luta (+1d%d HP). %d%% de causar +1d%d de gelo e -15%% precisão inimiga.") % [d, int(item.proc_chance * 100), d]
+			item.description = _t("Cura +1d%d HP no início da luta. %d%% de chance de causar +1d%d de dano de gelo e reduzir precisão inimiga em -15%%.") % [d, int(item.proc_chance * 100), d]
 
 		"havaiana_de_pau":
 			item.item_type = "special"
@@ -419,7 +419,7 @@ static func _build_item(item_id: String, rarity: String) -> ItemData:
 			item.secondary_value = [0.15, 0.20, 0.30, 0.40][t]
 			item.special_effect_id = &"cafezin"
 			item.cost = [7, 14, 26, 48][t]
-			item.description = _t("+%d Agilidade e +%d%% dano no 1º turno. Ao iniciar luta, rola 1d%d: metade alta dá golpe rápido!") % [item.bonus_agility, int(item.secondary_value * 100), d]
+			item.description = _t("+%d Agilidade e +%d%% de dano no 1º turno. Ao iniciar a luta, se 1d%d cair alto, faz um ataque extra imediato.") % [item.bonus_agility, int(item.secondary_value * 100), d]
 
 		"filtro_barro":
 			item.item_type = "special"
@@ -451,7 +451,7 @@ static func _build_item(item_id: String, rarity: String) -> ItemData:
 			item.special_effect_id = &"guarana"
 			item.effect_value = [2, 4, 6, 10][t]
 			item.cost = [7, 14, 26, 48][t]
-			item.description = _t("Abaixo de 50%% HP: +%d Ataque e seus golpes somam +1d%d de gás extra!") % [item.effect_value, d]
+			item.description = _t("Abaixo de 50%% HP: +%d Ataque e seus golpes causam +1d%d de dano extra.") % [item.effect_value, d]
 
 		_:
 			return null

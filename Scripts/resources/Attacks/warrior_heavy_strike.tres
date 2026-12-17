@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"warrior_heavy_strike"
 display_name = "Golpe Pesado"
-description = "Ataque devastador com maior dano, mas menor precisão."
+description = "Causa 150% +1 de dano físico. Tem 80% de precisão."
 effect_type = "damage"
 power_multiplier = 1.5
 flat_bonus = 1

@@ -229,4 +229,6 @@ faith_dice = 4
 slash_texture = ExtResource("7_slash")
 attacks = Array[ExtResource("8_atk_script")]([ExtResource("9_atk1"), ExtResource("10_atk2"), ExtResource("11_atk3"), ExtResource("12_atk4")])
 unlockable_attacks = Array[ExtResource("8_atk_script")]([ExtResource("13_u1"), ExtResource("14_u2"), ExtResource("15_u3"), ExtResource("16_u4"), ExtResource("17_u5")])
+starting_equipment_keys = Array[String](["item:gibao_couro:common"])
+starting_backpack_keys = Array[String](["item:potion:common"])
 metadata/_custom_type_script = "uid://dykg8obmcya8q"

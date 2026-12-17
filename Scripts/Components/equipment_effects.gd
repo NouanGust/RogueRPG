@@ -46,7 +46,7 @@ func on_battle_start(equipped: Array[ItemData], player_stats: StatsComponent, pl
 				if roll > int(sides / 2) and enemy_health != null and enemy_health.current_hp > 0:
 					var bonus_dmg := dice.roll(sides)
 					enemy_health.take_damage(bonus_dmg)
-					popups.append({"amount": bonus_dmg, "label": item.item_name, "color": Color(1.0, 0.78, 0.35, 1.0)})
+					popups.append({"amount": bonus_dmg, "label": item.item_name, "icon": item.icon, "effect_id": String(item.special_effect_id), "color": Color(1.0, 0.78, 0.35, 1.0)})
 					logs.append("[color=#%s]%s[/color] bateu forte! Golpe rápido causou %d de dano (1d%d)!" % [item.get_rarity_hex(), item.item_name, bonus_dmg, sides])
 	return {"logs": logs, "popups": popups}
 
@@ -109,43 +109,43 @@ func on_player_attack_hit(
 				if dmg_type == "physical" and randf() <= item.proc_chance:
 					var d := dice.roll(sides)
 					extra_damage += d
-					popups.append({"amount": d, "label": item.item_name, "color": StatTheme.COLOR_STRENGTH})
+					popups.append({"amount": d, "label": item.item_name, "icon": item.icon, "effect_id": String(item.special_effect_id), "color": StatTheme.COLOR_STRENGTH})
 					logs.append("[color=#%s]%s[/color]: +%d de dano cortante (1d%d)!" % [hex, item.item_name, d, sides])
 			&"heavy_armor_crush":
 				if enemy_stats.get_value("defense") >= 3:
 					var d := dice.roll(sides)
 					extra_damage += d
-					popups.append({"amount": d, "label": item.item_name, "color": StatTheme.COLOR_DEFENSE})
+					popups.append({"amount": d, "label": item.item_name, "icon": item.icon, "effect_id": String(item.special_effect_id), "color": StatTheme.COLOR_DEFENSE})
 					logs.append("[color=#%s]%s[/color] esmagou a armadura: +%d de dano (1d%d)!" % [hex, item.item_name, d, sides])
 			&"crit_dice_bonus":
 				if is_crit:
 					var d := dice.roll(sides)
 					extra_damage += d
-					popups.append({"amount": d, "label": item.item_name, "color": Color(1.0, 0.86, 0.22, 1.0)})
+					popups.append({"amount": d, "label": item.item_name, "icon": item.icon, "effect_id": String(item.special_effect_id), "color": Color(1.0, 0.86, 0.22, 1.0)})
 					logs.append("[color=#%s]%s[/color] (Crítico): +%d perfurante (1d%d)!" % [hex, item.item_name, d, sides])
 			&"magic_dice_proc":
 				if dmg_type == "magic" and randf() <= item.proc_chance:
 					var d := dice.roll(sides)
 					extra_damage += d
-					popups.append({"amount": d, "label": item.item_name, "color": StatTheme.COLOR_INTELLIGENCE})
+					popups.append({"amount": d, "label": item.item_name, "icon": item.icon, "effect_id": String(item.special_effect_id), "color": StatTheme.COLOR_INTELLIGENCE})
 					logs.append("[color=#%s]%s[/color]: +%d de dano arcano (1d%d)!" % [hex, item.item_name, d, sides])
 			&"faith_dice_boost":
 				if dmg_type == "magic":
 					var d := dice.roll(sides)
 					extra_damage += d
-					popups.append({"amount": d, "label": item.item_name, "color": StatTheme.COLOR_FAITH})
+					popups.append({"amount": d, "label": item.item_name, "icon": item.icon, "effect_id": String(item.special_effect_id), "color": StatTheme.COLOR_FAITH})
 					logs.append("[color=#%s]%s[/color]: +%d de dano sagrado (1d%d)!" % [hex, item.item_name, d, sides])
 			&"first_strike_dice":
 				if is_first_hit:
 					var d := dice.roll(sides)
 					extra_damage += d
-					popups.append({"amount": d, "label": item.item_name, "color": StatTheme.COLOR_AGILITY})
+					popups.append({"amount": d, "label": item.item_name, "icon": item.icon, "effect_id": String(item.special_effect_id), "color": StatTheme.COLOR_AGILITY})
 					logs.append("[color=#%s]%s[/color] (Ataque Surpresa): +%d de dano (1d%d)!" % [hex, item.item_name, d, sides])
 			&"every_3_turns_true_dmg":
 				if player_attack_count % 3 == 0:
 					var d := dice.roll(sides)
 					extra_damage += d
-					popups.append({"amount": d, "label": item.item_name, "color": col})
+					popups.append({"amount": d, "label": item.item_name, "icon": item.icon, "effect_id": String(item.special_effect_id), "color": col})
 					logs.append("[color=#%s]%s[/color] (Equilíbrio): +%d de dano puro (1d%d)!" % [hex, item.item_name, d, sides])
 			&"burn_ring":
 				if randf() <= item.proc_chance:
@@ -157,7 +157,7 @@ func on_player_attack_hit(
 					var d := dice.roll(sides)
 					extra_damage += d
 					enemy_stats.apply_debuff("attack", 2, 1)
-					popups.append({"amount": d, "label": item.item_name, "color": Color(0.42, 0.92, 1.0, 1.0)})
+					popups.append({"amount": d, "label": item.item_name, "icon": item.icon, "effect_id": String(item.special_effect_id), "color": Color(0.42, 0.92, 1.0, 1.0)})
 					logs.append("[color=#%s]%s[/color] congelou o inimigo: +%d gelo (1d%d) e -2 Ataque!" % [hex, item.item_name, d, sides])
 			&"vampire_amulet":
 				var drain := maxi(1, roundi(dealt_damage * item.secondary_value))
@@ -167,7 +167,7 @@ func on_player_attack_hit(
 				if randf() <= item.proc_chance:
 					var d := dice.roll(sides)
 					extra_damage += d
-					popups.append({"amount": d, "label": item.item_name, "color": Color(1.0, 0.92, 0.25, 1.0)})
+					popups.append({"amount": d, "label": item.item_name, "icon": item.icon, "effect_id": String(item.special_effect_id), "color": Color(1.0, 0.92, 0.25, 1.0)})
 					logs.append("[color=#%s]%s[/color] disparou um raio: +%d dano elétrico (1d%d)!" % [hex, item.item_name, d, sides])
 			&"clover_talisman":
 				if is_crit:
@@ -180,14 +180,14 @@ func on_player_attack_hit(
 					extra_damage += d
 					enemy_accuracy_penalty_turns = maxi(enemy_accuracy_penalty_turns, 1)
 					enemy_accuracy_penalty_value = maxi(enemy_accuracy_penalty_value, 15)
-					popups.append({"amount": d, "label": item.item_name, "color": Color(0.38, 0.92, 1.0, 1.0)})
+					popups.append({"amount": d, "label": item.item_name, "icon": item.icon, "effect_id": String(item.special_effect_id), "color": Color(0.38, 0.92, 1.0, 1.0)})
 					logs.append("[color=#%s]%s[/color] deu Dor de Cabeça Gelada: +%d gelo (1d%d) e -15%% precisão inimiga!" % [hex, item.item_name, d, sides])
 			&"havaiana_de_pau":
 				if is_ranged or is_crit:
 					var d := dice.roll(sides)
 					extra_damage += d
 					enemy_stats.apply_debuff("defense", 2, 2)
-					popups.append({"amount": d, "label": item.item_name, "color": Color(0.35, 0.76, 1.0, 1.0)})
+					popups.append({"amount": d, "label": item.item_name, "icon": item.icon, "effect_id": String(item.special_effect_id), "color": Color(0.35, 0.76, 1.0, 1.0)})
 					logs.append("[color=#%s]%s[/color] acertou em cheio! Trauma (-2 Def) e +%d de dano (1d%d)!" % [hex, item.item_name, d, sides])
 			&"conserva_pimenta":
 				if is_first_hit:
@@ -200,13 +200,13 @@ func on_player_attack_hit(
 					var d := dice.roll(sides)
 					extra_damage += d
 					enemy_stats.apply_debuff("attack", 1, 1)
-					popups.append({"amount": d, "label": item.item_name, "color": Color(1.0, 0.72, 0.28, 1.0)})
+					popups.append({"amount": d, "label": item.item_name, "icon": item.icon, "effect_id": String(item.special_effect_id), "color": Color(1.0, 0.72, 0.28, 1.0)})
 					logs.append("[color=#%s]%s[/color] mordeu a canela do inimigo: +%d dano (1d%d) e -1 Ataque!" % [hex, item.item_name, d, sides])
 			&"guarana":
 				if player_health.current_hp * 2 <= player_health.max_hp:
 					var d := dice.roll(sides)
 					extra_damage += d
-					popups.append({"amount": d, "label": item.item_name, "color": Color(0.32, 0.94, 0.42, 1.0)})
+					popups.append({"amount": d, "label": item.item_name, "icon": item.icon, "effect_id": String(item.special_effect_id), "color": Color(0.32, 0.94, 0.42, 1.0)})
 					logs.append("[color=#%s]%s[/color] deu gás extra: +%d de dano (1d%d)!" % [hex, item.item_name, d, sides])
 
 	if extra_damage > 0 and enemy_health.current_hp > 0:

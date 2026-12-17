@@ -32,3 +32,7 @@ extends Resource
 @export_group("Ataques Disponíveis (4)")
 @export var attacks: Array[AttackData] = []
 @export var unlockable_attacks: Array[AttackData] = []
+
+@export_group("Kit Inicial")
+@export var starting_equipment_keys: Array[String] = []
+@export var starting_backpack_keys: Array[String] = []

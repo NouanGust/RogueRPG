@@ -55,7 +55,8 @@ func start_item_effect(
 	start_position: Vector2,
 	final_color: Color,
 	drift_x: float = 36.0,
-	text_scale: float = 1.15
+	text_scale: float = 1.15,
+	icon_tex: Texture2D = null
 ) -> void:
 	text = label_text
 	modulate = Color.WHITE
@@ -64,6 +65,17 @@ func start_item_effect(
 	add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.08, 0.96))
 	add_theme_constant_override("outline_size", 5)
 	reset_size()
+	if icon_tex != null:
+		var icon_rect := TextureRect.new()
+		icon_rect.texture = icon_tex
+		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon_rect.custom_minimum_size = Vector2(28, 28)
+		icon_rect.size = Vector2(28, 28)
+		icon_rect.position = Vector2(-34, (size.y - 28.0) * 0.5)
+		icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(icon_rect)
 	pivot_offset = size / 2.0
 	position = start_position - (size / 2.0)
 	scale = Vector2.ONE * (text_scale * 0.65)

@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"mage_fireball"
 display_name = "Bola de Fogo"
-description = "Explosão ígnea de alto dano com 80% de precisão."
+description = "Causa 155% +1 de dano mágico. Tem 80% de precisão."
 effect_type = "damage"
 power_multiplier = 1.55
 flat_bonus = 1

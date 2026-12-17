@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"cleric_celestial_judgment"
 display_name = "Julgamento Celeste"
-description = "Ataque espiritual poderoso com bônus fixo de dano."
+description = "Causa 150% +2 de dano mágico. Tem 90% de precisão."
 power_multiplier = 1.5
 flat_bonus = 2
 accuracy = 90

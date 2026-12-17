@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"warrior_shield_guard"
 display_name = "Postura Firme"
-description = "Aumenta a defesa em +3 por 2 turnos."
+description = "Aumenta sua Defesa Física em +3 por 2 turnos."
 effect_type = "buff"
 accuracy = 100
 max_uses = 4

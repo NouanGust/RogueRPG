@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"mage_ember_burst"
 display_name = "Chama Rápida"
-description = "Disparo veloz com bônus fixo de dano."
+description = "Causa 85% +2 de dano mágico. Sempre acerta (100% de precisão)."
 power_multiplier = 0.85
 flat_bonus = 2
 max_uses = 5

@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"cleric_spirit_awakening"
 display_name = "Despertar Espiritual"
-description = "Grande cura espiritual e +4 de fé por 3 turnos."
+description = "Restaura 80% da Fé +6 de HP e aumenta sua Fé em +4 por 3 turnos."
 effect_type = "heal"
 power_multiplier = 0.8
 flat_bonus = 6

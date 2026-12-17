@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"warrior_second_wind"
 display_name = "Fôlego de Combate"
-description = "Recupera vida e aumenta a defesa em +2 por 2 turnos."
+description = "Recupera 35% da Força +4 de HP e aumenta sua Defesa em +2 por 2 turnos."
 effect_type = "heal"
 power_multiplier = 0.35
 flat_bonus = 4

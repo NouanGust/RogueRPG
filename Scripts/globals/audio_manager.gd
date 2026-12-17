@@ -1,5 +1,9 @@
 extends Node
 
+const MENU_MUSIC_STREAM: AudioStream = preload("res://Assets/Music/MenuTheme.mp3")
+const FALLBACK_BATTLE_MUSIC_STREAM: AudioStream = preload("res://Assets/Music/battleTheme.wav")
+const BATTLE_MUSIC_PATH := "res://Assets/Music/Teste_musica_batalha.wav"
+
 @onready var menu_music_player: AudioStreamPlayer = $MenuMusicPlayer
 
 @export_group("UI")
@@ -20,6 +24,7 @@ extends Node
 
 var _web_audio_unlocked: bool = not OS.has_feature("web")
 var _pending_menu_music: bool = false
+var _pending_battle_music: bool = false
 
 
 func _input(event: InputEvent) -> void:
@@ -32,22 +37,46 @@ func _input(event: InputEvent) -> void:
 	)
 	if is_gesture:
 		_web_audio_unlocked = true
-		if _pending_menu_music:
+		if _pending_battle_music:
+			_pending_battle_music = false
+			play_battle_music()
+		elif _pending_menu_music:
 			_pending_menu_music = false
-			if not menu_music_player.playing:
-				menu_music_player.play()
+			play_menu_music()
 
 
 func play_menu_music() -> void:
+	_pending_battle_music = false
 	if not _web_audio_unlocked:
 		_pending_menu_music = true
 		return
+	if menu_music_player.stream != MENU_MUSIC_STREAM:
+		menu_music_player.stop()
+		menu_music_player.stream = MENU_MUSIC_STREAM
+	if not menu_music_player.playing:
+		menu_music_player.play()
+
+
+func play_battle_music() -> void:
+	_pending_menu_music = false
+	if not _web_audio_unlocked:
+		_pending_battle_music = true
+		return
+	var battle_stream: AudioStream = null
+	if ResourceLoader.exists(BATTLE_MUSIC_PATH):
+		battle_stream = load(BATTLE_MUSIC_PATH) as AudioStream
+	if battle_stream == null:
+		battle_stream = FALLBACK_BATTLE_MUSIC_STREAM
+	if menu_music_player.stream != battle_stream:
+		menu_music_player.stop()
+		menu_music_player.stream = battle_stream
 	if not menu_music_player.playing:
 		menu_music_player.play()
 		
 
 func stop_music() -> void:
 	_pending_menu_music = false
+	_pending_battle_music = false
 	if menu_music_player.playing:
 		menu_music_player.stop()
 

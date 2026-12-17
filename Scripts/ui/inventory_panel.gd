@@ -62,7 +62,7 @@ func refresh_items() -> void:
 		btn.text = ""
 		btn.custom_minimum_size = Vector2(0, 62)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.tooltip_text = item.get_full_tooltip()
+		btn.tooltip_text = item.get_full_tooltip(true)
 		btn.pressed.connect(_on_item_button_pressed.bind(item))
 
 		var normal_sb := _make_item_button_style(rarity_col, false)

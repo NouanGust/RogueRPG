@@ -17,6 +17,7 @@ const STYLE_QUIT_HOVER: StyleBox = preload("res://Assets/Themes/quit_button_hove
 const COIN_ICON: Texture2D = preload("res://Assets/Images/UI/coin_pouch.png")
 const FONT_SUBTITLE: FontFile = preload("res://Assets/Fonts/Amarante-Regular.ttf")
 const KenneyUI = preload("res://Scripts/ui/kenney_ui.gd")
+const ShiftTooltipButton = preload("res://Scripts/ui/shift_tooltip_button.gd")
 
 @onready var title_label: Label = $MarginContainer/VBoxContainer/PanelContainer/TopHeader/TitleLabel
 @onready var expedition_dots: HBoxContainer = $MarginContainer/VBoxContainer/PanelContainer/TopHeader/ExpeditionRow/ExpeditionDots
@@ -61,6 +62,7 @@ var moves_grid: GridContainer
 var move_buttons: Array[Button] = []
 var current_attacks: Array[AttackData] = []
 var _elite_intro_overlay: Control = null
+var _elite_intro_prompt_tween: Tween = null
 var _current_shield: int = 0
 var _last_player_hp: int = 0
 var _last_player_max_hp: int = 1
@@ -252,7 +254,7 @@ func _build_moves_menu() -> void:
 	moves_container.add_child(moves_grid)
 
 	for i in range(4):
-		var btn := Button.new()
+		var btn := ShiftTooltipButton.new()
 		btn.custom_minimum_size = Vector2(288, 76)
 		btn.clip_text = false
 		btn.pressed.connect(_on_move_button_pressed.bind(i))
@@ -297,6 +299,19 @@ func _on_language_changed(_locale: String) -> void:
 func update_status_badges(player_buffs, enemy_buffs) -> void:
 	_populate_status_panel(player_status_panel, tr("HERÓI"), player_buffs)
 	_populate_status_panel(enemy_status_panel, tr("INIMIGO"), enemy_buffs)
+	refresh_attack_cards()
+
+func refresh_attack_cards() -> void:
+	for i in range(mini(move_buttons.size(), current_attacks.size())):
+		var atk := current_attacks[i]
+		var btn := move_buttons[i]
+		if atk == null or not is_instance_valid(btn):
+			continue
+		var summary_lbl := btn.get_node_or_null("CardMargin/CardVBox/SummaryLabel") as RichTextLabel
+		if summary_lbl != null:
+			summary_lbl.text = StatTheme.colorize_bbcode(_format_attack_summary(atk))
+		if btn is ShiftTooltipButton:
+			(btn as ShiftTooltipButton).set_shift_tooltips(_format_attack_tooltip(atk, false), _format_attack_tooltip(atk, true))
 
 func _populate_status_panel(panel: VBoxContainer, owner_title: String, buffs_input) -> void:
 	if panel == null:
@@ -480,6 +495,64 @@ func update_expedition_progress(encounters_won: int, in_camp: bool, elite_ahead_
 		else:
 			expedition_label.text = tr("%sBatalha %d/%d | Área segura em %d") % [prefix, current_battle, CAMP_INTERVAL, remaining]
 
+const ICON_ROLE_PHYS: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1448.png")
+const ICON_ROLE_MAGIC: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1712.png")
+const ICON_ROLE_HEAL: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc276.png")
+const ICON_ROLE_BUFF: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc854.png")
+const ICON_ROLE_DEBUFF: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1694.png")
+const ICON_ROLE_DRAIN: Texture2D = preload("res://Assets/2D/Itens/Separated Files/64x64/fc1849.png")
+
+func _attack_role_icon(atk: AttackData) -> Texture2D:
+	match atk.effect_type:
+		"heal":
+			return ICON_ROLE_HEAL
+		"buff":
+			return ICON_ROLE_BUFF
+		"debuff":
+			return ICON_ROLE_DEBUFF
+		"drain":
+			return ICON_ROLE_DRAIN
+		_:
+			var is_magic := atk.damage_type == "magic" or "mage_" in atk.resource_path.to_lower() or "cleric_" in atk.resource_path.to_lower() or "mage_" in String(atk.id).to_lower() or "cleric_" in String(atk.id).to_lower()
+			return ICON_ROLE_MAGIC if is_magic else ICON_ROLE_PHYS
+
+func _format_attack_tooltip(atk: AttackData, detailed: bool) -> String:
+	var desc := tr(atk.description)
+	if not detailed:
+		return "%s\n\n[%s]" % [desc, tr("Shift: ver cálculo")]
+	var parts: Array[String] = [desc, ""]
+	var stats: StatsComponent = null
+	if controller != null and is_instance_valid(controller.player_node):
+		stats = controller.player_node.stats_component
+	match atk.effect_type:
+		"damage", "damage_debuff", "drain":
+			var base_atk := stats.get_value("attack") if stats != null else 0
+			var is_magic := atk.damage_type == "magic"
+			var bonus_type := (stats.get_equipment_bonus("magic_damage") if is_magic else stats.get_equipment_bonus("physical_damage")) if stats != null else 0
+			var raw_est := roundi((base_atk + bonus_type) * atk.power_multiplier) + atk.flat_bonus
+			parts.append(tr("Cálculo: round((ATQ %d + Bônus %d) × %d%%) + %d = %d dano bruto") % [base_atk, bonus_type, roundi(atk.power_multiplier * 100.0), atk.flat_bonus, raw_est])
+			if atk.ignore_defense_ratio > 0.0:
+				parts.append(tr("Ignora %d%% da defesa inimiga") % roundi(atk.ignore_defense_ratio * 100.0))
+			if atk.drain_ratio > 0.0:
+				parts.append(tr("Drena %d%% do dano final como HP") % roundi(atk.drain_ratio * 100.0))
+			if atk.debuff_stat != "none" and atk.debuff_amount > 0:
+				parts.append(tr("Debuff: -%d %s (%d turnos)") % [atk.debuff_amount, _short_stat_label(atk.debuff_stat), atk.debuff_turns])
+		"heal":
+			var main_key := stats.primary_stat if (stats != null and stats.primary_stat != "") else "faith"
+			var main_val := stats.get_value(main_key) if stats != null else 0
+			var heal_est := maxi(1, roundi(main_val * atk.power_multiplier) + atk.flat_bonus)
+			parts.append(tr("Cálculo: round(%s %d × %d%%) + %d = %d HP") % [_short_stat_label(main_key), main_val, roundi(atk.power_multiplier * 100.0), atk.flat_bonus, heal_est])
+			if atk.buff_stat != "none" and atk.buff_amount > 0:
+				parts.append(tr("Buff: +%d %s (%d turnos)") % [atk.buff_amount, _short_stat_label(atk.buff_stat), atk.buff_turns])
+		"buff":
+			if atk.buff_stat != "none" and atk.buff_amount > 0:
+				parts.append(tr("Efeito: +%d %s por %d turnos") % [atk.buff_amount, _short_stat_label(atk.buff_stat), atk.buff_turns])
+		"debuff":
+			if atk.debuff_stat != "none" and atk.debuff_amount > 0:
+				parts.append(tr("Efeito: -%d %s por %d turnos") % [atk.debuff_amount, _short_stat_label(atk.debuff_stat), atk.debuff_turns])
+	parts.append(tr("Precisão: %d%%") % atk.accuracy)
+	return "\n".join(parts)
+
 func _build_move_card_contents(btn: Button) -> void:
 	var margin := MarginContainer.new()
 	margin.name = "CardMargin"
@@ -508,6 +581,7 @@ func _build_move_card_contents(btn: Button) -> void:
 	role_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	role_badge.add_theme_font_size_override("font_size", 15)
 	role_badge.add_theme_color_override("font_color", Color(0.98, 0.96, 0.92, 1.0))
+	role_badge.hide()
 	top_row.add_child(role_badge)
 
 	var name_lbl := Label.new()
@@ -536,6 +610,19 @@ func _build_move_card_contents(btn: Button) -> void:
 	summary_lbl.add_theme_font_size_override("normal_font_size", 17)
 	summary_lbl.add_theme_color_override("default_color", Color(0.86, 0.89, 0.94, 0.95))
 	vbox.add_child(summary_lbl)
+
+	var role_icon := TextureRect.new()
+	role_icon.name = "RoleIcon"
+	role_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	role_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	role_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	role_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	role_icon.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	role_icon.offset_left = -32
+	role_icon.offset_top = -32
+	role_icon.offset_right = -10
+	role_icon.offset_bottom = -10
+	btn.add_child(role_icon)
 
 
 func _attack_role_info(atk: AttackData) -> Dictionary:
@@ -572,13 +659,23 @@ func _short_stat_label(stat_key: String) -> String:
 
 func _format_attack_summary(atk: AttackData) -> String:
 	var parts: Array[String] = []
+	var stats: StatsComponent = null
+	if controller != null and is_instance_valid(controller.player_node):
+		stats = controller.player_node.stats_component
 	match atk.effect_type:
 		"damage", "damage_debuff", "drain":
-			var pct := roundi(atk.power_multiplier * 100.0)
-			var pwr := "%d%%" % pct
-			if atk.flat_bonus > 0:
-				pwr += " +%d" % atk.flat_bonus
-			parts.append(pwr)
+			if stats != null:
+				var base_atk := stats.get_value("attack")
+				var is_magic := atk.damage_type == "magic" or "mage_" in atk.resource_path.to_lower() or "cleric_" in atk.resource_path.to_lower()
+				var bonus_type := stats.get_equipment_bonus("magic_damage") if is_magic else stats.get_equipment_bonus("physical_damage")
+				var raw_est := roundi((base_atk + bonus_type) * atk.power_multiplier) + atk.flat_bonus
+				parts.append("%d %s" % [raw_est, tr("Dano")])
+			else:
+				var pct := roundi(atk.power_multiplier * 100.0)
+				var pwr := "%d%%" % pct
+				if atk.flat_bonus > 0:
+					pwr += " +%d" % atk.flat_bonus
+				parts.append(pwr)
 			if atk.accuracy < 100:
 				parts.append(tr("Prec %d%%") % atk.accuracy)
 			else:
@@ -590,7 +687,13 @@ func _format_attack_summary(atk: AttackData) -> String:
 			if atk.debuff_stat != "none" and atk.debuff_amount > 0:
 				parts.append("-%d %s" % [atk.debuff_amount, _short_stat_label(atk.debuff_stat)])
 		"heal":
-			parts.append(tr("Restaura HP"))
+			if stats != null:
+				var main_key := stats.primary_stat if stats.primary_stat != "" else "faith"
+				var main_val := stats.get_value(main_key)
+				var heal_est := maxi(1, roundi(main_val * atk.power_multiplier) + atk.flat_bonus)
+				parts.append("+%d HP" % heal_est)
+			else:
+				parts.append(tr("Restaura HP"))
 			if atk.buff_stat != "none" and atk.buff_amount > 0:
 				parts.append("+%d %s (%dt)" % [atk.buff_amount, _short_stat_label(atk.buff_stat), atk.buff_turns])
 		"buff":
@@ -655,7 +758,10 @@ func setup_attacks(attacks: Array[AttackData], uses_remaining: Array[int]) -> vo
 			var role_badge := btn.get_node_or_null("CardMargin/CardVBox/TopRow/RoleBadge") as Label
 			if role_badge != null:
 				role_badge.text = "[%s]" % role["tag"]
-				role_badge.add_theme_color_override("font_color", accent.lightened(0.25))
+				role_badge.hide()
+			var role_icon := btn.get_node_or_null("RoleIcon") as TextureRect
+			if role_icon != null:
+				role_icon.texture = _attack_role_icon(atk)
 			var name_lbl := btn.get_node_or_null("CardMargin/CardVBox/TopRow/NameLabel") as Label
 			if name_lbl != null:
 				name_lbl.text = tr(atk.display_name)
@@ -663,7 +769,11 @@ func setup_attacks(attacks: Array[AttackData], uses_remaining: Array[int]) -> vo
 			if summary_lbl != null:
 				summary_lbl.text = StatTheme.colorize_bbcode(_format_attack_summary(atk))
 
-			btn.tooltip_text = tr("%s\nPrecisão: %d%%") % [tr(atk.description), atk.accuracy]
+			btn.set_meta("_attack_data", atk)
+			if btn is ShiftTooltipButton:
+				(btn as ShiftTooltipButton).set_shift_tooltips(_format_attack_tooltip(atk, false), _format_attack_tooltip(atk, true))
+			else:
+				btn.tooltip_text = _format_attack_tooltip(atk, Input.is_key_pressed(KEY_SHIFT))
 			btn.show()
 		else:
 			btn.hide()
@@ -696,6 +806,7 @@ func _on_attack_button_pressed() -> void:
 		return
 	if AudioManager.has_method("play_ui_click"):
 		AudioManager.play_ui_click()
+	refresh_attack_cards()
 	actions_row.hide()
 	moves_container.show()
 	if KeyboardNav.is_keyboard_mode():
@@ -734,6 +845,12 @@ func _close_settings_menu() -> void:
 		attack_button.grab_focus()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.keycode == KEY_SHIFT and not event.echo:
+		for btn in move_buttons:
+			if is_instance_valid(btn) and btn.visible:
+				var a := btn.get_meta("_attack_data", null) as AttackData
+				if a != null:
+					btn.tooltip_text = _format_attack_tooltip(a, event.pressed)
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	if _elite_intro_overlay != null or _sacrifice_overlay != null:
@@ -852,6 +969,16 @@ func log_heal(message: String) -> void:
 
 
 func _on_item_button_pressed() -> void:
+	if inventory_panel == null:
+		return
+	if inventory_panel.visible:
+		if inventory_panel.has_method("close_panel"):
+			inventory_panel.close_panel()
+		else:
+			inventory_panel.hide()
+		if KeyboardNav.is_keyboard_mode() and item_button != null and item_button.is_visible_in_tree() and not item_button.disabled:
+			item_button.grab_focus()
+		return
 	if AudioManager.has_method("play_pause"):
 		AudioManager.play_pause()
 	inventory_panel.open_panel()
@@ -1834,11 +1961,17 @@ func show_elite_intro_confirm_prompt() -> void:
 	var prompt := _elite_intro_overlay.get_node_or_null("ContinuePrompt") as Label
 	if prompt == null:
 		return
-	var tw := create_tween().set_loops()
+	if _elite_intro_prompt_tween != null and _elite_intro_prompt_tween.is_valid():
+		_elite_intro_prompt_tween.kill()
+	var tw := prompt.create_tween().set_loops()
 	tw.tween_property(prompt, "modulate:a", 1.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_property(prompt, "modulate:a", 0.35, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_elite_intro_prompt_tween = tw
 
 func end_elite_intro() -> void:
+	if _elite_intro_prompt_tween != null and _elite_intro_prompt_tween.is_valid():
+		_elite_intro_prompt_tween.kill()
+	_elite_intro_prompt_tween = null
 	if is_instance_valid(_elite_intro_overlay):
 		_elite_intro_overlay.queue_free()
 	_elite_intro_overlay = null

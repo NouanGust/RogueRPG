@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"cleric_healing_light"
 display_name = "Luz Curativa"
-description = "Restaura vida com base na fé do personagem."
+description = "Restaura 50% da Fé +4 de HP."
 effect_type = "heal"
 power_multiplier = 0.5
 flat_bonus = 4

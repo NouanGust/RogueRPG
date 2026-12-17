@@ -2,6 +2,7 @@ class_name BattleController3D
 extends Node3D
 
 const Progression = preload("res://Scripts/resources/progression_rules.gd")
+const ItemVFX3D = preload("res://Scenes/3D/VFX/item_vfx_3d.gd")
 
 signal battle_started
 signal turn_changed(current_turn: String)
@@ -75,6 +76,7 @@ const ELITE_MIN_BREATHER_ROUNDS := 3
 const ELITE_SPAWN_CHANCE := 0.38
 
 func _ready() -> void:
+	AudioManager.play_battle_music()
 	ui.set_controller(self)
 	ui.attack_pressed.connect(player_attack)
 	if ui.has_signal("attack_selected"):
@@ -221,7 +223,10 @@ func _spawn_enemy_for_level(level: int) -> void:
 	var start_popups: Array = start_fx.get("popups", [])
 	for idx in range(start_popups.size()):
 		var p: Dictionary = start_popups[idx]
-		_spawn_item_damage_popup(int(p["amount"]), enemy_node, str(p["label"]), p["color"], idx)
+		_spawn_item_damage_popup(int(p["amount"]), enemy_node, str(p["label"]), p["color"], idx, p.get("icon", null))
+		ItemVFX3D.spawn_for_effect(self, str(p.get("effect_id", "")), player_node, enemy_node, p["color"])
+	if player_node.health_component.shield > 0:
+		ItemVFX3D.spawn_for_effect(self, "shield_pulse", player_node, enemy_node, Color(0.35, 0.82, 1.0, 1.0))
 	for entry in start_fx.get("logs", []):
 		ui.log_str(entry)
 	if enemy_node.health_component.current_hp <= 0:
@@ -443,6 +448,8 @@ func player_use_attack(attack_index: int) -> void:
 		)
 		if int(def_fx.get("extra_heal", 0)) > 0:
 			_spawn_heal_number(int(def_fx["extra_heal"]), player_node)
+		if int(def_fx.get("shield_gained", 0)) > 0:
+			ItemVFX3D.spawn_for_effect(self, "shield_pulse", player_node, enemy_node, Color(0.35, 0.85, 1.0, 1.0))
 		for entry in def_fx.get("logs", []):
 			ui.log_heal(entry)
 		_on_player_defensive_action()
@@ -551,9 +558,11 @@ func player_use_attack(attack_index: int) -> void:
 			var hit_popups: Array = hit_fx.get("popups", [])
 			for idx in range(hit_popups.size()):
 				var p: Dictionary = hit_popups[idx]
-				_spawn_item_damage_popup(int(p["amount"]), enemy_node, str(p["label"]), p["color"], idx)
+				_spawn_item_damage_popup(int(p["amount"]), enemy_node, str(p["label"]), p["color"], idx, p.get("icon", null))
+				ItemVFX3D.spawn_for_effect(self, str(p.get("effect_id", "")), player_node, enemy_node, p["color"])
 			if int(hit_fx.get("heal_amount", 0)) > 0:
 				_spawn_heal_number(int(hit_fx["heal_amount"]), player_node)
+				ItemVFX3D.spawn_for_effect(self, "vampire_amulet", player_node, enemy_node, Color(0.92, 0.14, 0.26, 1.0))
 			if int(hit_fx.get("bonus_coins", 0)) > 0 and ui.has_method("update_coin_counter"):
 				ui.update_coin_counter(true)
 			for entry in hit_fx.get("logs", []):
@@ -586,6 +595,7 @@ func player_escape() -> void:
 			ui.log_str(SaveManager.last_error)
 			return
 		GameState.returning_from_battle = true
+		GameState.shop_has_new_items = true
 		if ui != null and ui.has_method("hide_game_over_modal"):
 			ui.hide_game_over_modal()
 		if player_node.health_component.current_hp <= 0:
@@ -664,7 +674,8 @@ func enemy_act() -> void:
 
 	var burn_tick := equipment_effects.tick_enemy_burn(enemy_node.health_component, dice_roller)
 	if int(burn_tick.get("damage", 0)) > 0:
-		_spawn_item_damage_popup(int(burn_tick["damage"]), enemy_node, "Queimadura", Color(1.0, 0.42, 0.14, 1.0), 0)
+		_spawn_item_damage_popup(int(burn_tick["damage"]), enemy_node, "Queimadura", Color(1.0, 0.42, 0.14, 1.0), 0, ItemCatalog.ICON_SPEC_BURN_RING)
+		ItemVFX3D.spawn_for_effect(self, "burn_tick", player_node, enemy_node, Color(1.0, 0.42, 0.14, 1.0))
 		ui.log_damage(str(burn_tick.get("log", "")))
 		await get_tree().create_timer(0.35).timeout
 		if enemy_node.health_component.current_hp <= 0 or not battle_active or phase != Phase.ENEMY or _sacrifice_pending:
@@ -1215,8 +1226,11 @@ func _on_loot_decision(decision: String, item: ItemData) -> void:
 			if item.is_equipment():
 				var old_item := GameState.equip_item(item)
 				if old_item != null:
-					SaveManager.add_to_stash(old_item)
-					ui.log_str("%s anterior foi enviado para o Baú." % old_item.item_name)
+					if GameState.add_item(old_item):
+						ui.log_str("%s anterior foi guardado na Mochila." % old_item.item_name)
+					else:
+						SaveManager.add_to_stash(old_item)
+						ui.log_str("Mochila cheia! %s anterior foi enviado para o Baú." % old_item.item_name)
 				_sync_player_equipment_stats(true)
 				ui.log_heal("Você equipou [color=#%s]%s[/color]!" % [item.get_rarity_hex(), item.item_name])
 			else:
@@ -1354,6 +1368,7 @@ func return_to_menu_from_defeat() -> void:
 	if ui != null and ui.has_method("hide_game_over_modal"):
 		ui.hide_game_over_modal()
 	GameState.returning_from_battle = true
+	GameState.shop_has_new_items = true
 	SceneTransition.change_scene_void("res://Scenes/3D/lobby_3d.tscn")
 
 func _sync_player_equipment_stats(adjust_current_hp: bool = false, keep_dead_zero: bool = false) -> void:
@@ -1452,7 +1467,8 @@ func _spawn_item_damage_popup(
 	actor: Node3D,
 	label_name: String,
 	color: Color,
-	index: int = 0
+	index: int = 0,
+	icon_tex: Texture2D = null
 ) -> void:
 	if amount <= 0 or damage_text_scene == null or actor == null or main_camera == null:
 		return
@@ -1462,7 +1478,8 @@ func _spawn_item_damage_popup(
 	var lateral_offset := Vector2(side * 105.0, -56.0 - float(index) * 34.0)
 	var spawn_pos := main_camera.unproject_position(actor.global_position) + lateral_offset
 	if text_node.has_method("start_item_effect"):
-		text_node.start_item_effect("+%d %s" % [amount, label_name], spawn_pos, color, side * 34.0, 1.15)
+		var display_txt := "+%d" % amount if icon_tex != null else "+%d %s" % [amount, label_name]
+		text_node.start_item_effect(display_txt, spawn_pos, color, side * 34.0, 1.15, icon_tex)
 	else:
 		text_node.start(amount, spawn_pos, false, color, "+")
 

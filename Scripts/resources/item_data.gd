@@ -126,10 +126,86 @@ func has_rarity_and_dice() -> bool:
 func get_display_title() -> String:
 	return TranslationServer.translate(item_name)
 
-func get_full_tooltip() -> String:
+func get_short_description() -> String:
+	var localized := TranslationServer.translate(description).strip_edges()
+	if localized.is_empty():
+		return ""
+	var dot_idx := localized.find(". ")
+	if dot_idx > 0 and dot_idx + 1 < localized.length():
+		localized = localized.substr(0, dot_idx + 1)
+	for marker in [" causando ", " dealing ", " for 1d", " (ignora", " (ignores", " (2 ", " (3 ", " (1x"]:
+		var m_idx := localized.find(marker)
+		if m_idx > 0:
+			localized = localized.substr(0, m_idx).strip_edges()
+			if not localized.ends_with(".") and not localized.ends_with("!"):
+				localized += "."
+			break
+	return localized
+
+func get_passive_description() -> String:
+	var localized := TranslationServer.translate(description).strip_edges()
+	var dot_idx := localized.find(". ")
+	if dot_idx > 0 and dot_idx + 2 < localized.length():
+		return localized.substr(dot_idx + 2).strip_edges()
+	return ""
+
+func get_calculation_details() -> String:
+	var lines: Array[String] = []
+	if has_rarity_and_dice():
+		lines.append(TranslationServer.translate("Dado: 1d%d") % get_dice_sides())
+	if item_type == "potion" and max_base_value > 0:
+		lines.append(TranslationServer.translate("Cálculo: %d~%d + 1d%d HP") % [min_base_value, max_base_value, get_dice_sides()])
+	elif item_type == "elixir" and max_base_value > 0:
+		lines.append(TranslationServer.translate("Cálculo: +%d~%d atributo (%dt) + 1d%d dano") % [min_base_value, max_base_value, duration_turns, get_dice_sides()])
+	if bonus_defense > 0:
+		lines.append("+%d %s" % [bonus_defense, TranslationServer.translate("Defesa Física")])
+	if bonus_magic_defense > 0:
+		lines.append("+%d %s" % [bonus_magic_defense, TranslationServer.translate("Defesa Mágica")])
+	if bonus_max_hp > 0:
+		lines.append("+%d HP Máx" % bonus_max_hp)
+	if bonus_physical_damage > 0:
+		lines.append("+%d %s" % [bonus_physical_damage, TranslationServer.translate("Dano Físico")])
+	if bonus_magic_damage > 0:
+		lines.append("+%d %s" % [bonus_magic_damage, TranslationServer.translate("Dano Mágico")])
+	if bonus_general_damage > 0:
+		lines.append("+%d %s" % [bonus_general_damage, TranslationServer.translate("Dano Geral")])
+	if bonus_strength > 0:
+		lines.append("+%d %s" % [bonus_strength, TranslationServer.translate("Força")])
+	if bonus_intelligence > 0:
+		lines.append("+%d %s" % [bonus_intelligence, TranslationServer.translate("Inteligência")])
+	if bonus_faith > 0:
+		lines.append("+%d %s" % [bonus_faith, TranslationServer.translate("Fé")])
+	if bonus_agility > 0:
+		lines.append("+%d %s" % [bonus_agility, TranslationServer.translate("Agilidade")])
+	if bonus_crit_marbles > 0:
+		lines.append("+%d %s" % [bonus_crit_marbles, TranslationServer.translate("Crítico")])
+	if bonus_accuracy > 0:
+		lines.append("+%d%% %s" % [bonus_accuracy, TranslationServer.translate("Precisão")])
+	if ignore_defense_ratio > 0.0:
+		lines.append("%s: %d%%" % [TranslationServer.translate("Ignora Defesa"), roundi(ignore_defense_ratio * 100.0)])
+	if proc_chance > 0.0:
+		lines.append("%s: %d%%" % [TranslationServer.translate("Chance"), roundi(proc_chance * 100.0)])
+	if cost > 0:
+		lines.append("%s: %d" % [TranslationServer.translate("Venda"), maxi(1, int(cost / 2))])
+	return " • ".join(lines)
+
+func get_full_tooltip(detailed: bool = false) -> String:
 	var localized_name := TranslationServer.translate(item_name)
-	var localized_desc := TranslationServer.translate(description)
-	var header := "%s\n%s • %s • d%d" % [localized_name, get_slot_label(), get_rarity_label(), get_dice_sides()]
+	var header := "%s\n%s - %s" % [localized_name, get_slot_label(), get_rarity_label()]
 	if not has_rarity_and_dice():
 		header = localized_name
-	return "%s\n%s" % [header, localized_desc]
+	elif detailed:
+		header = "%s\n%s - %s • d%d" % [localized_name, get_slot_label(), get_rarity_label(), get_dice_sides()]
+
+	if detailed:
+		var full_desc := TranslationServer.translate(description)
+		var calc := get_calculation_details()
+		if calc.is_empty():
+			return "%s\n%s" % [header, full_desc]
+		return "%s\n%s\n\n%s" % [header, full_desc, calc]
+
+	var short_desc := get_short_description()
+	var passive := get_passive_description()
+	if not passive.is_empty():
+		return "%s\n%s\n\n[%s]" % [header, short_desc, TranslationServer.translate("Shift: ver passiva e cálculo")]
+	return "%s\n%s\n\n[%s]" % [header, short_desc, TranslationServer.translate("Shift: ver cálculo")]

@@ -29,12 +29,19 @@ extends Node3D
 @onready var stats_label: RichTextLabel = $UILayer/MainUI/MarginContainer/HBoxContainer2/Panel/MarginContainer/PlayerActorInfos
 
 
+const KenneyUI = preload("res://Scripts/ui/kenney_ui.gd")
+
 @onready var player_node: PlayerActor3D = $PlayerActor3D
 var is_moving: bool = false
 var settings_ui: Control
 var settings_return_ui: Control
 var menu_back_button: Button
 var achievements_ui: AchievementsPanel
+var _stash_new_badge: PanelContainer
+var _inspect_ui: Control
+var _inspect_rtl: RichTextLabel
+var _pos_inspect: Marker3D
+var _player_click_area: Area3D
 
 func _ready() -> void:
 	
@@ -49,8 +56,10 @@ func _ready() -> void:
 	save_ui.load_confirmed.connect(_on_save_selected_in_lobby)
 	save_ui.back_requested.connect(_on_load_back_requested)
 	battle_button.pressed.connect(_on_start_battle_pressed)
-	stash_button.pressed.connect(func(): move_to_station(pos_stash, stash_ui))
+	stash_button.pressed.connect(_open_stash)
 	stash_back_button.pressed.connect(func(): move_to_station(pos_main, main_ui))
+	_setup_stash_new_badge()
+	_setup_character_inspection()
 	AudioManager.play_menu_music()
 	fade_sceen.hide()
 	settings_ui = preload("res://Scenes/main/SettingsScene.tscn").instantiate()
@@ -111,6 +120,15 @@ func _ready() -> void:
 		_play_intro()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _inspect_ui != null and _inspect_ui.visible:
+		if event is InputEventKey and event.pressed and not event.echo and event.is_action_pressed("ui_cancel"):
+			move_to_station(pos_main, main_ui)
+			get_viewport().set_input_as_handled()
+		return
+	if main_ui != null and main_ui.visible and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if _try_click_player_sprite(event.position):
+			get_viewport().set_input_as_handled()
+			return
 	if is_moving or not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	var focused := get_viewport().gui_get_focus_owner()
@@ -134,7 +152,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_on_start_battle_pressed()
 				get_viewport().set_input_as_handled()
 			KEY_E:
-				move_to_station(pos_stash, stash_ui)
+				_open_stash()
 				get_viewport().set_input_as_handled()
 			KEY_C:
 				if AudioManager.has_method("play_ui_click"):
@@ -171,84 +189,242 @@ func _update_main_ui_info() -> void:
 		var attrs = GameState.rolled_attributes
 		var current_level = GameState.current_level
 		
-		var info_text = tr("[b]Classe:[/b] %s (Nível %d)\n\n") % [char_class, current_level]
-		info_text += "[b]XP:[/b] %d / %d\n\n" % [GameState.current_xp, GameState.get_xp_required()]
-		
-		# --- HP ---
-		var current_hp = player_node.health_component.current_hp
-		var max_hp = player_node.health_component.max_hp
-		var base_hp = GameState.selected_class.base_hp
-		var bonus_hp = max_hp - base_hp 
-		
-		var hp_tooltip = tr("Base: %d | Modificador: %d") % [base_hp, bonus_hp]
-		if bonus_hp >= 0: hp_tooltip = tr("Base: %d | Modificador: +%d") % [base_hp, bonus_hp]
-		info_text += "[hint=%s][b]HP:[/b] %d/%d[/hint]\n" % [hp_tooltip, current_hp, max_hp]
-		
-		
-		## --- DANO (ATAQUE) E DEFESA ---
-		# 1. Identifica o atributo principal da classe para o cálculo de Dano
-		var primary_stat = GameState.selected_class.main_attribute
-		var main_stat_value = attrs.get(primary_stat, 0)
-		var class_base_atk = GameState.selected_class.base_attack
-		var total_base_atk = class_base_atk + main_stat_value
-		
-		# 2. Identifica a agilidade para o cálculo de Defesa
-		var agi_value = attrs.get("agility", 0)
-		var class_base_def = GameState.selected_class.base_defense
-		var total_base_def = class_base_def + int(agi_value / 2)
-		
-		var mod_atk = 0
-		var mod_def = 0
-		
-		if player_node.stats_component.has_method("get_modifier"):
-			mod_atk = player_node.stats_component.get_modifier("attack")
-			mod_def = player_node.stats_component.get_modifier("defense")
-			
-		# Monta os tooltips detalhando a origem do poder
-		var stat_names = {
-			"strength": tr("Força"),
-			"intelligence": tr("Inteligência"),
-			"faith": tr("Fé"),
-			"agility": tr("Agilidade")
-		}
-		var stat_name_loc: String = str(stat_names.get(primary_stat, primary_stat.capitalize()))
-		var atk_tooltip = tr("Ataque da Classe: %d | Bónus (%s): +%d | Modificadores: %d") % [class_base_atk, stat_name_loc, main_stat_value, mod_atk]
-		if mod_atk > 0: atk_tooltip = tr("Ataque da Classe: %d | Bónus (%s): +%d | Modificadores: +%d") % [class_base_atk, stat_name_loc, main_stat_value, mod_atk]
-		
-		var def_tooltip = tr("Defesa da Classe: %d | Bónus (Agilidade): +%d | Modificadores: %d") % [class_base_def, int(agi_value / 2), mod_def]
-		if mod_def > 0: def_tooltip = tr("Defesa da Classe: %d | Bónus (Agilidade): +%d | Modificadores: +%d") % [class_base_def, int(agi_value / 2), mod_def]
-		
-		var total_mdef := player_node.stats_component.get_value("magic_defense")
-		info_text += tr("[hint=%s][b]Dano:[/b] %d[/hint]\n") % [atk_tooltip, total_base_atk + mod_atk]
-		info_text += tr("[hint=%s][b]Defesa Física:[/b] %d[/hint]\n") % [def_tooltip, total_base_def + mod_def]
-		info_text += tr("[b]Defesa Mágica:[/b] %d\n\n") % total_mdef
-		# --- ATRIBUTOS PRINCIPAIS ---
-		for stat_key in stat_names.keys():
-			var base_val = attrs.get(stat_key, 0)
-			var mod_val = 0
-			
-			if player_node.stats_component.has_method("get_modifier"):
-				mod_val = player_node.stats_component.get_modifier(stat_key)
-			
-			var total_val = base_val + mod_val
-			
-			var stat_tooltip = tr("Valor Base (Dado): %d | Modificador: %d") % [base_val, mod_val]
-			if mod_val >= 0: stat_tooltip = tr("Valor Base (Dado): %d | Modificador: +%d") % [base_val, mod_val]
-			
-			info_text += "[hint=%s]%s: %d[/hint]\n" % [stat_tooltip, stat_names[stat_key], total_val]
-
-		info_text += tr("\n[b]Traços Equipados (%d/3):[/b]\n") % GameState.get_equipped_count()
-		var slot_pt := {"defense": tr("Def"), "attack": tr("Atq"), "special": tr("Esp")}
-		for slot in GameState.EQUIPMENT_SLOTS:
-			var eq_item: ItemData = GameState.get_equipped_item(slot)
-			if eq_item != null:
-				info_text += "[color=#%s]%s: %s (d%d)[/color]\n" % [eq_item.get_rarity_hex(), slot_pt[slot], tr(eq_item.item_name), eq_item.get_dice_sides()]
-			else:
-				info_text += "[color=#888888]%s: —[/color]\n" % slot_pt[slot]
-		
+		var info_text := _build_character_info_bbcode()
 		stats_label.text = info_text
+		if _inspect_rtl != null:
+			_inspect_rtl.text = info_text
 	else:
-		stats_label.text = tr("Nenhum herói vivo.")
+		var empty_msg := tr("Nenhum herói vivo.")
+		stats_label.text = empty_msg
+		if _inspect_rtl != null:
+			_inspect_rtl.text = empty_msg
+
+func _build_character_info_bbcode() -> String:
+	var char_class := tr(GameState.selected_class.display_name)
+	var attrs = GameState.rolled_attributes
+	var current_level = GameState.current_level
+
+	var info_text = "[b][color=#f5d76e]%s[/color][/b] %s (%s)\n" % [tr("Classe:"), char_class, tr("Nível %d") % current_level]
+	info_text += "[b][color=#94d2bd]XP:[/color][/b] %d / %d\n\n" % [GameState.current_xp, GameState.get_xp_required()]
+
+	var current_hp = player_node.health_component.current_hp
+	var max_hp = player_node.health_component.max_hp
+	var base_hp = GameState.selected_class.base_hp
+	var bonus_hp = max_hp - base_hp
+	var hp_tooltip = tr("Base: %d | Modificador: %d") % [base_hp, bonus_hp]
+	if bonus_hp >= 0: hp_tooltip = tr("Base: %d | Modificador: +%d") % [base_hp, bonus_hp]
+	info_text += "[hint=%s][b][color=#%s]HP:[/color][/b] %d/%d[/hint]\n" % [hp_tooltip, StatTheme.HEX_AGILITY, current_hp, max_hp]
+
+	var primary_stat = GameState.selected_class.main_attribute
+	var main_stat_value = attrs.get(primary_stat, 0)
+	var class_base_atk = GameState.selected_class.base_attack
+	var total_base_atk = class_base_atk + main_stat_value
+	var agi_value = attrs.get("agility", 0)
+	var class_base_def = GameState.selected_class.base_defense
+	var total_base_def = class_base_def + int(agi_value / 2)
+	var mod_atk = 0
+	var mod_def = 0
+	if player_node.stats_component.has_method("get_modifier"):
+		mod_atk = player_node.stats_component.get_modifier("attack")
+		mod_def = player_node.stats_component.get_modifier("defense")
+
+	var stat_names = {
+		"strength": tr("Força"),
+		"intelligence": tr("Inteligência"),
+		"faith": tr("Fé"),
+		"agility": tr("Agilidade")
+	}
+	var stat_name_loc: String = str(stat_names.get(primary_stat, primary_stat.capitalize()))
+	var atk_tooltip = tr("Ataque da Classe: %d | Bónus (%s): +%d | Modificadores: %d") % [class_base_atk, stat_name_loc, main_stat_value, mod_atk]
+	if mod_atk > 0: atk_tooltip = tr("Ataque da Classe: %d | Bónus (%s): +%d | Modificadores: +%d") % [class_base_atk, stat_name_loc, main_stat_value, mod_atk]
+	var def_tooltip = tr("Defesa da Classe: %d | Bónus (Agilidade): +%d | Modificadores: %d") % [class_base_def, int(agi_value / 2), mod_def]
+	if mod_def > 0: def_tooltip = tr("Defesa da Classe: %d | Bónus (Agilidade): +%d | Modificadores: +%d") % [class_base_def, int(agi_value / 2), mod_def]
+
+	var total_mdef := player_node.stats_component.get_value("magic_defense")
+	info_text += "[hint=%s][b][color=#%s]%s[/color][/b] %d[/hint]\n" % [atk_tooltip, StatTheme.HEX_STRENGTH, tr("Dano:"), total_base_atk + mod_atk]
+	info_text += "[hint=%s][b][color=#%s]%s[/color][/b] %d[/hint]\n" % [def_tooltip, StatTheme.HEX_DEFENSE, tr("Defesa Física:"), total_base_def + mod_def]
+	info_text += "[b][color=#%s]%s[/color][/b] %d\n\n" % [StatTheme.HEX_INTELLIGENCE, tr("Defesa Mágica:"), total_mdef]
+
+	for stat_key in stat_names.keys():
+		var base_val = attrs.get(stat_key, 0)
+		var mod_val = 0
+		if player_node.stats_component.has_method("get_modifier"):
+			mod_val = player_node.stats_component.get_modifier(stat_key)
+		var total_val = base_val + mod_val
+		var stat_tooltip = tr("Valor Base (Dado): %d | Modificador: %d") % [base_val, mod_val]
+		if mod_val >= 0: stat_tooltip = tr("Valor Base (Dado): %d | Modificador: +%d") % [base_val, mod_val]
+		info_text += "[hint=%s][color=#%s]%s:[/color] %d[/hint]\n" % [stat_tooltip, StatTheme.color_for(stat_key).to_html(false), stat_names[stat_key], total_val]
+
+	info_text += "\n[b][color=#f5d76e]%s[/color][/b]\n" % (tr("Traços Equipados (%d/3):") % GameState.get_equipped_count())
+	var slot_pt := {"defense": tr("Def"), "attack": tr("Atq"), "special": tr("Esp")}
+	for slot in GameState.EQUIPMENT_SLOTS:
+		var eq_item: ItemData = GameState.get_equipped_item(slot)
+		if eq_item != null:
+			info_text += "[color=#%s]%s: %s (d%d)[/color]\n" % [eq_item.get_rarity_hex(), slot_pt[slot], tr(eq_item.item_name), eq_item.get_dice_sides()]
+		else:
+			info_text += "[color=#7f8c9a]%s: —[/color]\n" % slot_pt[slot]
+	return info_text
+
+func _open_stash() -> void:
+	GameState.shop_has_new_items = false
+	_update_stash_badge()
+	move_to_station(pos_stash, stash_ui)
+
+func _setup_stash_new_badge() -> void:
+	if stash_button == null or _stash_new_badge != null:
+		return
+	_stash_new_badge = PanelContainer.new()
+	_stash_new_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stash_new_badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_stash_new_badge.offset_left = -56
+	_stash_new_badge.offset_top = -12
+	_stash_new_badge.offset_right = 8
+	_stash_new_badge.offset_bottom = 12
+	var sb := StatTheme.make_rounded_style(Color(0.88, 0.24, 0.18, 0.96), Color(1.0, 0.84, 0.35, 1.0), 8, 2, 6.0, 1.0)
+	_stash_new_badge.add_theme_stylebox_override("panel", sb)
+	var lbl := Label.new()
+	lbl.text = tr("NOVO!")
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override("font_size", 12)
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.96, 0.85, 1.0))
+	_stash_new_badge.add_child(lbl)
+	stash_button.add_child(_stash_new_badge)
+	_update_stash_badge()
+
+func _update_stash_badge() -> void:
+	if _stash_new_badge != null:
+		_stash_new_badge.visible = GameState.shop_has_new_items
+
+func _setup_character_inspection() -> void:
+	if main_ui != null:
+		main_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var mc := main_ui.get_node_or_null("MarginContainer") as Control
+		if mc != null:
+			mc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var hbox1 := main_ui.get_node_or_null("MarginContainer/HBoxContainer") as Control
+		if hbox1 != null:
+			hbox1.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var hbox2 := main_ui.get_node_or_null("MarginContainer/HBoxContainer2") as Control
+		if hbox2 != null:
+			hbox2.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var old_panel := $UILayer/MainUI/MarginContainer/HBoxContainer2/Panel as Control
+	if old_panel != null:
+		old_panel.hide()
+		var hint_lbl := Label.new()
+		hint_lbl.text = tr("Clique no herói para ver a ficha")
+		hint_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hint_lbl.add_theme_font_size_override("font_size", 14)
+		hint_lbl.add_theme_color_override("font_color", Color(0.86, 0.90, 0.95, 0.62))
+		hint_lbl.add_theme_color_override("font_shadow_color", Color(0.02, 0.03, 0.05, 0.85))
+		hint_lbl.add_theme_constant_override("shadow_offset_x", 1)
+		hint_lbl.add_theme_constant_override("shadow_offset_y", 1)
+		$UILayer/MainUI/MarginContainer/HBoxContainer2.add_child(hint_lbl)
+
+	if player_node != null:
+		_pos_inspect = Marker3D.new()
+		_pos_inspect.name = "PosInspect"
+		$CameraStations.add_child(_pos_inspect)
+		_pos_inspect.global_position = player_node.global_position + Vector3(0.48, 0.08, 1.45)
+		_pos_inspect.global_rotation = pos_main.global_rotation
+
+		_player_click_area = Area3D.new()
+		_player_click_area.input_ray_pickable = true
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(1.1, 1.6, 0.5)
+		shape.shape = box
+		shape.position = Vector3(0.0, 0.15, 0.0)
+		_player_click_area.add_child(shape)
+		player_node.add_child(_player_click_area)
+		_player_click_area.input_event.connect(_on_player_area_input)
+		_player_click_area.mouse_entered.connect(func():
+			if main_ui != null and main_ui.visible and player_node.sprite != null:
+				player_node.sprite.modulate = Color(1.12, 1.12, 1.12, 1.0))
+		_player_click_area.mouse_exited.connect(func():
+			if player_node.sprite != null:
+				player_node.sprite.modulate = Color.WHITE)
+
+	_inspect_ui = Control.new()
+	_inspect_ui.name = "InspectUI"
+	_inspect_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_inspect_ui.theme = preload("res://Scenes/ui/adventure_theme.tres")
+	_inspect_ui.hide()
+	$UILayer.add_child(_inspect_ui)
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_right", 48)
+	margin.add_theme_constant_override("margin_top", 48)
+	margin.add_theme_constant_override("margin_bottom", 48)
+	_inspect_ui.add_child(margin)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(400, 0)
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_END
+	panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var inner_pad := KenneyUI.apply_ornate_panel(panel, KenneyUI.TEX_BORDER_024, KenneyUI.COL_BORDER_SUBTLE, KenneyUI.COL_BG_DEEP, 26, 24)
+	margin.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	inner_pad.add_child(vbox)
+
+	var title := Label.new()
+	title.text = tr("FICHA DO HERÓI")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_override("font", KenneyUI.FONT_TITLE)
+	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45, 1.0))
+	vbox.add_child(title)
+
+	_inspect_rtl = RichTextLabel.new()
+	_inspect_rtl.bbcode_enabled = true
+	_inspect_rtl.fit_content = true
+	_inspect_rtl.scroll_active = false
+	_inspect_rtl.custom_minimum_size = Vector2(360, 0)
+	_inspect_rtl.add_theme_font_size_override("normal_font_size", 17)
+	_inspect_rtl.add_theme_color_override("default_color", KenneyUI.COL_TEXT_WHITE)
+	vbox.add_child(_inspect_rtl)
+
+	var back_btn := Button.new()
+	back_btn.text = tr("Voltar")
+	back_btn.custom_minimum_size = Vector2(0, 44)
+	KenneyUI.style_framed_button(back_btn, 19, true)
+	KeyboardNav.attach_key_hint(back_btn, "ESC")
+	back_btn.pressed.connect(func():
+		AudioManager.play_ui_cancel()
+		move_to_station(pos_main, main_ui))
+	vbox.add_child(back_btn)
+
+func _try_click_player_sprite(screen_pos: Vector2) -> bool:
+	if is_moving or main_ui == null or not main_ui.visible or GameState.selected_class == null:
+		return false
+	if camera == null or player_node == null or not player_node.visible:
+		return false
+	var ray_origin := camera.project_ray_origin(screen_pos)
+	var ray_dir := camera.project_ray_normal(screen_pos)
+	var center := player_node.global_position + Vector3(0.0, 0.15, 0.0)
+	if is_equal_approx(ray_dir.z, 0.0):
+		return false
+	var t := (center.z - ray_origin.z) / ray_dir.z
+	if t <= 0.0:
+		return false
+	var hit := ray_origin + ray_dir * t
+	if absf(hit.x - center.x) <= 0.75 and absf(hit.y - center.y) <= 1.05:
+		AudioManager.play_ui_click()
+		_update_main_ui_info()
+		move_to_station(_pos_inspect, _inspect_ui)
+		return true
+	return false
+
+func _on_player_area_input(_camera: Node, event: InputEvent, _pos: Vector3, _normal: Vector3, _shape_idx: int) -> void:
+	if is_moving or main_ui == null or not main_ui.visible or GameState.selected_class == null:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		AudioManager.play_ui_click()
+		_update_main_ui_info()
+		move_to_station(_pos_inspect, _inspect_ui)
 
 func _play_intro() -> void:
 	var tween = create_tween().set_parallel(true)
@@ -374,6 +550,7 @@ func _show_attribute_roll_ui() -> void:
 
 
 func _on_roll_confirmed_in_lobby() -> void:
+	GameState.grant_starting_kit_for_class(GameState.selected_class)
 	if not SaveManager.save_active_run(GameState.selected_class, GameState.rolled_attributes):
 		_show_save_error()
 		return
@@ -415,11 +592,15 @@ func _switch_ui(active_ui: Control) -> void:
 	if main_ui: main_ui.hide()
 	if roll_ui: roll_ui.hide()
 	if save_ui: save_ui.hide()
+	if _inspect_ui: _inspect_ui.hide()
 	
 	if active_ui:
 		active_ui.show()
 		active_ui.modulate.a = 1.0
 		if active_ui == main_ui:
+			_update_main_ui_info()
+			_update_stash_badge()
+		elif active_ui == _inspect_ui:
 			_update_main_ui_info()
 		elif active_ui == stash_ui:
 			stash_ui.refresh_from_profile()

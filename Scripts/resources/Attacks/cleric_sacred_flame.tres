@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"cleric_sacred_flame"
 display_name = "Chama Sagrada"
-description = "Ataque espiritual intenso com 85% de precisão."
+description = "Causa 145% +1 de dano mágico. Tem 85% de precisão."
 power_multiplier = 1.45
 flat_bonus = 1
 accuracy = 85

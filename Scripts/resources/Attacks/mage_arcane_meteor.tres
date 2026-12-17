@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"mage_arcane_meteor"
 display_name = "Meteoro Arcano"
-description = "Explosão arcana devastadora com 75% de precisão."
+description = "Causa 210% +2 de dano mágico. Alto risco: 75% de precisão."
 power_multiplier = 2.1
 flat_bonus = 2
 accuracy = 75

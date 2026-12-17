@@ -281,17 +281,24 @@ func _test_flow() -> void:
 	roll.confirm_button.pressed.emit()
 	await get_tree().create_timer(1.0).timeout
 	check(lobby.main_ui.visible and GameState.can_enter_battle(), "Character reaches lobby ready for combat")
+	var kit_bag_count := GameState.inventory.size()
+	var kit_eq_count := GameState.get_equipped_count()
+	check(kit_bag_count >= 1 and kit_eq_count >= 1, "Class starting kit populates backpack and equipment")
 	SaveManager.add_coins(100)
 	GameState.add_item(potion)
 	lobby.stash_ui.refresh_from_profile()
-	lobby.stash_ui._on_backpack_item_clicked(potion)
-	check(GameState.inventory.is_empty() and SaveManager.get_saved_stash().size() == 1, "Transfer backpack to stash")
-	lobby.stash_ui._on_stash_item_clicked(potion)
-	check(GameState.inventory.size() == 1 and SaveManager.get_saved_stash().is_empty(), "Transfer stash to backpack")
+	lobby.stash_ui.move_backpack_to_stash(potion)
+	check(GameState.inventory.size() == kit_bag_count and SaveManager.get_saved_stash().size() == 1, "Transfer backpack to stash")
+	lobby.stash_ui.move_stash_to_backpack(potion)
+	check(GameState.inventory.size() == kit_bag_count + 1 and SaveManager.get_saved_stash().is_empty(), "Transfer stash to backpack")
 	var card := Control.new()
 	lobby.stash_ui.add_child(card)
 	check(lobby.stash_ui.buy_item(potion, card), "Shop purchase succeeds")
-	check(SaveManager.get_coins() == 100 - potion.cost and SaveManager.get_saved_backpack().size() == 2, "Purchase persists coins and item together")
+	check(SaveManager.get_coins() == 100 - potion.cost and SaveManager.get_saved_backpack().size() == kit_bag_count + 2, "Purchase persists coins and item together")
+	# Testa venda no estoque e retorno de moeda
+	var coins_before_sell := SaveManager.get_coins()
+	lobby.stash_ui._sell_item(potion, "backpack")
+	check(SaveManager.get_coins() == coins_before_sell + maxi(1, int(potion.cost / 2)) and GameState.inventory.size() == kit_bag_count + 1, "Sell item from backpack in camp")
 	lobby.battle_button.pressed.emit()
 	if not await wait_until(func(): return get_tree().current_scene is BattleController3D, "Enter battle through lobby button"):
 		return
@@ -303,6 +310,7 @@ func _test_flow() -> void:
 	battle.use_item_from_inventory(potion)
 	check(GameState.inventory.size() == item_count, "Full-health potion is not consumed")
 	# Exercise a real enemy turn following a consumable, with deterministic damage.
+	battle.player_node.health_component.shield = 0
 	battle.player_node.health_component.take_damage(2)
 	battle.enemy_node.stats_component.stats.attack = 1
 	await battle.use_item_from_inventory(potion)
@@ -368,6 +376,7 @@ func _test_flow() -> void:
 	var coins_before_death := SaveManager.get_coins()
 	SaveManager.profile_data.backpack_level = 3
 	# Testa sacrifício de Traço (Último Suspiro) antes da morte definitiva
+	GameState.unequip_slot("defense")
 	var test_trait := ItemCatalog.get_item("geladinho", "rare")
 	GameState.equip_item(test_trait)
 	battle._sync_player_equipment_stats(true)
